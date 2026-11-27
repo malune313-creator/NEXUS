@@ -68,6 +68,19 @@ class ReasoningBoundaryTests(unittest.TestCase):
         }, self.constraints)
         self.assertEqual(result["status"], "BLOCKED")
 
+    def test_no_route_flag_cannot_conflict_with_candidate_routes(self):
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [],
+            }],
+            "uncertainties": [], "no_feasible_route": True,
+            "no_feasible_route_rationale": "No route",
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
 
 if __name__ == "__main__":
     unittest.main()
