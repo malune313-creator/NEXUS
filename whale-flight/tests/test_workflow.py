@@ -132,6 +132,47 @@ class WorkflowTests(unittest.TestCase):
         self.assertIsNone(original["current_stage"])
         self.assertEqual(updated["current_stage"], "WF-1")
 
+    def test_pending_experiment_authorization_cannot_be_used_as_execution_approval(self):
+        run = complete_prefix()
+        run = advance_stage(run, "WF-5", {
+            "decision": "select_route", "selected_route_id": "R-1",
+            "rationale": "Reversible staging experiment",
+            "experiment": {
+                "hypothesis": "Worker tuning reduces latency",
+                "smallest_safe_test": "Run isolated staging benchmark",
+                "baseline": "Baseline run 1",
+                "comparator": "Baseline run 2",
+                "environment": "Isolated staging",
+                "success_threshold": "p95 improves by 10%",
+                "failure_threshold": "Any message loss",
+                "inconclusive_threshold": "Change within noise",
+                "resource_budget": "One staging run",
+                "guardrails": ["No production traffic"],
+                "stop_conditions": ["Any data integrity issue"],
+                "rollback_plan": "Restore prior worker configuration",
+                "owner": "service owner",
+                "authorization_status": "pending",
+            },
+        })
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-6", {
+                "execution_status": "executed", "disposition": "adopt",
+                "reopen_trigger": "Latency regresses", "owner": "service owner",
+                "actual_results": {"p95_ms": 500},
+                "evidence": [{"ref": "run-3"}],
+                "execution_authorization_reference": "approval-not-issued",
+                "execution_performed_by": "operator",
+            })
+
+    def test_unknown_constraint_reference_is_rejected(self):
+        run = complete_prefix()
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-5", {
+                "decision": "select_route", "selected_route_id": "R-1",
+                "rationale": "Test invalid reference",
+                "experiment": None,
+            })
+
 
 if __name__ == "__main__":
     unittest.main()
