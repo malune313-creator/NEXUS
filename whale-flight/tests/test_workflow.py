@@ -85,19 +85,21 @@ class WorkflowTests(unittest.TestCase):
     def test_wf5_must_select_known_route(self):
         run = complete_prefix()
         with self.assertRaises(WorkflowError):
-            advance_stage(run, "WF-5", {"decision": "select_route", "selected_route_id": "missing"})
+            advance_stage(run, "WF-5", {"decision": "select_route", "selected_route_id": "missing", "decision_owner": "owner", "rationale": "test", "criteria": ["safety"], "tradeoffs": ["time"], "residual_risks": []})
 
     def test_wf6_requires_execution_evidence(self):
         run = complete_prefix()
         run = advance_stage(run, "WF-5", {
             "decision": "select_route", "selected_route_id": "R-1",
-            "rationale": "Lowest-risk reversible route", "experiment": None,
+            "rationale": "Lowest-risk reversible route", "decision_owner": "service owner", "criteria": ["reversibility"], "tradeoffs": ["time"], "residual_risks": ["memory use"], "experiment": None,
         })
         with self.assertRaises(WorkflowError):
             advance_stage(run, "WF-6", {
                 "execution_status": "executed", "disposition": "adopt",
                 "reopen_trigger": "New regression", "owner": "owner",
-                "actual_results": {}, "evidence": [],
+                "actual_results": {}, "baseline_comparison": {"summary": "No comparison"},
+                "unexpected_effects": [], "recovery_status": "not_needed",
+                "evidence": [],
                 "execution_authorization_reference": "approval-1",
                 "execution_performed_by": "operator",
             })
@@ -106,12 +108,14 @@ class WorkflowTests(unittest.TestCase):
         run = complete_prefix()
         run = advance_stage(run, "WF-5", {
             "decision": "select_route", "selected_route_id": "R-1",
-            "rationale": "Bounded and reversible", "experiment": None,
+            "rationale": "Bounded and reversible", "decision_owner": "service owner", "criteria": ["safety"], "tradeoffs": ["latency"], "residual_risks": [], "experiment": None,
         })
         run = advance_stage(run, "WF-6", {
             "execution_status": "executed", "disposition": "adopt",
             "reopen_trigger": "Queue p95 exceeds threshold", "owner": "service owner",
             "actual_results": {"p95_ms": 600},
+            "baseline_comparison": {"summary": "p95 improved from 900ms to 600ms"},
+            "unexpected_effects": [], "recovery_status": "not_needed",
             "evidence": [{"ref": "staging-run-22"}],
             "execution_authorization_reference": "approval-22",
             "execution_performed_by": "operator-1",
@@ -137,6 +141,10 @@ class WorkflowTests(unittest.TestCase):
         run = advance_stage(run, "WF-5", {
             "decision": "select_route", "selected_route_id": "R-1",
             "rationale": "Reversible staging experiment",
+            "decision_owner": "service owner",
+            "criteria": ["safety", "reversibility"],
+            "tradeoffs": ["test duration"],
+            "residual_risks": ["staging variance"],
             "experiment": {
                 "hypothesis": "Worker tuning reduces latency",
                 "smallest_safe_test": "Run isolated staging benchmark",
@@ -159,6 +167,8 @@ class WorkflowTests(unittest.TestCase):
                 "execution_status": "executed", "disposition": "adopt",
                 "reopen_trigger": "Latency regresses", "owner": "service owner",
                 "actual_results": {"p95_ms": 500},
+                "baseline_comparison": {"summary": "Measured against baseline"},
+                "unexpected_effects": [], "recovery_status": "not_needed",
                 "evidence": [{"ref": "run-3"}],
                 "execution_authorization_reference": "approval-not-issued",
                 "execution_performed_by": "operator",
