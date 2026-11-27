@@ -153,6 +153,31 @@ class ValidationTests(unittest.TestCase):
         report = validate_case(case)
         self.assertEqual(report.status, "BLOCKED")
 
+    def test_malformed_nested_types_block_without_raising(self):
+        case = valid_case()
+        case["constraints"][0]["class"] = []
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
+        case = valid_case()
+        case["routes"][0]["strategy"] = []
+        case["routes"][0]["reversibility"] = {}
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
+        case = valid_case()
+        case["experiment"] = {
+            "hypothesis": "Test", "smallest_safe_test": "Sandbox",
+            "baseline": "A", "comparator": "B", "environment": "Sandbox",
+            "success_threshold": "Pass", "failure_threshold": "Fail",
+            "inconclusive_threshold": "Unknown", "resource_budget": "Small",
+            "guardrails": ["No production"], "rollback_plan": "Restore",
+            "stop_conditions": ["Stop on error"], "owner": "Owner",
+            "authorization_status": [],
+        }
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
     def test_duplicate_route_ids_block(self):
         case = valid_case()
         duplicate = dict(case["routes"][0])

@@ -126,7 +126,7 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
         elif cid in constraint_classes:
             errors.append(f"duplicate constraint id: {cid}")
         else:
-            if cls in CONSTRAINT_CLASSES:
+            if isinstance(cls, str) and cls in CONSTRAINT_CLASSES:
                 constraint_classes[cid] = cls
             else:
                 errors.append(f"{prefix}.class must be one of C1-C7")
@@ -137,7 +137,7 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             errors.append(f"{prefix}.evidence must be a list of objects containing source, ref, or id")
         if cls == "C6" and not _nonempty(constraint.get("next_discriminating_test")):
             warnings.append(f"{prefix} is C6 but has no discriminating test; assumption remains unverified")
-        if cls in HARD_CLASSES and not _list(evidence):
+        if isinstance(cls, str) and cls in HARD_CLASSES and not _list(evidence):
             warnings.append(f"{prefix} is a hard-boundary record without evidence references")
 
     routes = case.get("routes")
@@ -168,11 +168,13 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             errors.append(f"duplicate route id: {route_id}")
         else:
             route_ids.add(route_id)
-        if route.get("strategy") not in STRATEGIES:
+        strategy = route.get("strategy")
+        if not isinstance(strategy, str) or strategy not in STRATEGIES:
             errors.append(f"{prefix}.strategy is not a recognized WFE strategy")
         if not _nonempty(route.get("description")):
             errors.append(f"{prefix}.description is required")
-        if route.get("reversibility") not in REVERSIBILITY:
+        reversibility = route.get("reversibility")
+        if not isinstance(reversibility, str) or reversibility not in REVERSIBILITY:
             errors.append(f"{prefix}.reversibility must be one of {sorted(REVERSIBILITY)}")
         for field in ("constraint_ids", "assumptions", "risks"):
             if not _string_list(route.get(field)):
@@ -216,7 +218,7 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
                 elif not _nonempty(value):
                     errors.append(f"experiment.{field} is required")
             auth = experiment.get("authorization_status")
-            if auth not in AUTHORIZATION_STATES:
+            if not isinstance(auth, str) or auth not in AUTHORIZATION_STATES:
                 errors.append("experiment.authorization_status is invalid")
             elif auth == "denied":
                 errors.append("experiment authorization is denied; execution must not proceed")
