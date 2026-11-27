@@ -27,6 +27,8 @@ The initial implementation increment contains deterministic record validation an
 - [14-stage delivery plan](whale-flight/docs/14_STAGE_DELIVERY_PLAN.md)
 - [Validation strategy](whale-flight/docs/VALIDATION_STRATEGY.md)
 - [WFE distinctiveness benchmark](whale-flight/docs/WFE_DISTINCTIVENESS_BENCHMARK.md)
+- [WFE research findings](whale-flight/docs/RESEARCH_FINDINGS.md)
+- [WFE workflow state model](whale-flight/docs/STATE_MODEL.md)
 
 ## Engineering governance
 
