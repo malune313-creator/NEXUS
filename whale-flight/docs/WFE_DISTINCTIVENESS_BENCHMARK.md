@@ -3,6 +3,8 @@
 **Status:** Protocol proposal; benchmark not yet executed  
 **Purpose:** Test whether the integrated WF-1…WF-6 method adds measurable decision value beyond established structured problem-solving methods.
 
+See also [RESEARCH_FINDINGS.md](RESEARCH_FINDINGS.md) for the desk-research synthesis and design implications.
+
 ## 1. Research question
 
 Under what problem conditions, if any, does WHALE FLIGHT improve the quality, feasibility, safety, reversibility, or speed of constraint-aware decisions compared with:
