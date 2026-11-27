@@ -118,6 +118,8 @@ def validate_reasoning_response(
         errors.append("no_feasible_route must be boolean")
     if no_route and (not isinstance(response.get("no_feasible_route_rationale"), str) or not response["no_feasible_route_rationale"].strip()):
         errors.append("no_feasible_route_rationale is required when no_feasible_route is true")
+    if no_route and routes:
+        errors.append("no_feasible_route=true conflicts with a non-empty candidate route list")
     if not routes and not no_route:
         errors.append("provide candidate routes or explicitly report no_feasible_route")
     uncertainties = response.get("uncertainties", [])
