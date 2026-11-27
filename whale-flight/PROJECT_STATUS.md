@@ -76,6 +76,6 @@ No task is considered verified or accepted merely because a file or commit exist
 
 ## Validation status correction
 
-Thirty-two test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070415140 completed successfully on Python 3.11 after upgrading both CI actions to Node 24-compatible major versions: all 32 tests passed, with no Node 20 deprecation warning. This is L0/L1 offline evidence only; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
+Thirty-two test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070415140 completed successfully on Python 3.11 after upgrading both CI actions to Node 24-compatible major versions: all 32 tests passed, with no Node 20 deprecation warning. This is L0/L1 plus narrow L2 offline evidence for the in-memory state machine; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
 
 The draft PR remains open and unmerged. Main is unchanged.
