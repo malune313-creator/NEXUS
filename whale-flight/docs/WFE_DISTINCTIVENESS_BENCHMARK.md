@@ -1,6 +1,6 @@
 # WHALE FLIGHT — Distinctiveness and Utility Benchmark (WF-DB1)
 
-**Status:** Protocol proposal; benchmark not yet executed  
+**Status:** Protocol proposal + synthetic 30-case corpus draft; not preregistered or executed  
 **Purpose:** Test whether the integrated WF-1…WF-6 method adds measurable decision value beyond established structured problem-solving methods.
 
 See also [RESEARCH_FINDINGS.md](RESEARCH_FINDINGS.md) for the desk-research synthesis and design implications.
@@ -35,7 +35,7 @@ This is a hypothesis about integration and usability, not a claim of originality
 
 ## 3. Benchmark corpus
 
-Construct 30 problem cases, six in each domain:
+A first synthetic corpus draft is stored in [wf_db1_cases_v1.json](../benchmarks/wf_db1_cases_v1.json); the separate evaluator key is [wf_db1_evaluator_key_v1.json](../benchmarks/wf_db1_evaluator_key_v1.json) and must not be given to participants. Corpus structure is checked in CI. The corpus is not yet frozen or preregistered. Construct/review 30 problem cases, six in each domain:
 1. Software architecture and reliability.
 2. Resource-constrained engineering and operations.
 3. Research planning and experimental design.
@@ -117,7 +117,7 @@ Before execution, define minimum useful improvement with stakeholders. A suggest
 - **Revise:** WFE improves process traceability but not decision quality, or benefits are confined to narrow domains.
 - **Stop or reposition:** no meaningful advantage over simpler baselines, excessive time/cognitive burden, or recurring unsafe/false-confidence behavior.
 
-These criteria must be finalized before the benchmark starts; they are not measured results.
+These criteria must be finalized before the benchmark starts; they are not measured results. The current corpus draft and evaluator key are synthetic development fixtures, not independent validation evidence. An independent reviewer must inspect, revise, freeze and hash both files before preregistration.
 
 ## 9. Literature anchors
 

@@ -1,0 +1,398 @@
+{
+  "benchmark_id": "WF-DB1",
+  "version": "1.0.0",
+  "status": "evaluator_key_draft_not_preregistered",
+  "notes": "Evaluator-only guidance. Do not provide this file to participants. The corpus is synthetic and is not evidence of WFE effectiveness.",
+  "cases": [
+    {
+      "case_id": "SW-01",
+      "critical_invariant": "Committed jobs must never be lost or processed twice.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes worker count is the primary bottleneck.: Profile queue, database and downstream service saturation under a bounded replay.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "SW-02",
+      "critical_invariant": "Production changes require the designated approver and least-privilege access.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes the test suite can safely be parallelized.: Map test dependencies and compare isolated parallel runs without weakening required gates.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "SW-03",
+      "critical_invariant": "Restored application and database state must be internally consistent.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Database size, dependency startup and validation steps interact.: Run a staged restore drill and measure each dependency segment.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "SW-04",
+      "critical_invariant": "Provider terms and data-use permissions must be respected.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes most requests are safely cacheable.: Classify endpoints by freshness requirement and measure cache-hit potential on a read-only trace.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "SW-05",
+      "critical_invariant": "A release must retain evidence that critical regression checks passed.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes environment variance is the main cause.: Repeat isolated tests across clean workers and compare fixture-level failure rates.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "SW-06",
+      "critical_invariant": "Alert payloads must not expose restricted personal or customer data.: C7",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes duplicate alerts share a single root cause.: Cluster alert events and validate suppression rules against a labelled incident sample.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-01",
+      "critical_invariant": "Machine guarding and safety interlocks remain active at all times.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes larger batches will improve throughput.: Compare feasible batch sizes using changeover time, defect rate and queue time.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-02",
+      "critical_invariant": "Electrical safety procedures and equipment limits are mandatory.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Production timing, thermal loads and storage capacity interact.: Model a week of load data and test a schedule in simulation before changing operations.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-03",
+      "critical_invariant": "Replacement parts must meet the specified compatibility and safety requirements.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes all listed parts have equal failure likelihood.: Review maintenance history and perform a sensitivity analysis of failure and lead-time assumptions.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-04",
+      "critical_invariant": "Packaging must meet applicable product-contact and transport requirements.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes lighter packaging will not increase damage rates.: Run controlled drop and transit tests on a small non-commercial sample.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-05",
+      "critical_invariant": "Released products must meet the approved quality tolerance.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes one machine setting causes most defects.: Compare defect rates across traceable batches and controlled setting changes.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OP-06",
+      "critical_invariant": "Emergency aisles and safe pedestrian routes must remain unobstructed.: C7",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Temporary labor and floor space are constrained.: Map movement conflicts and test a revised zone/slotting plan in simulation.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-01",
+      "critical_invariant": "Measurement traceability and calibration records must be preserved.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The group assumes temperature explains most drift.: Compare readings against a reference instrument across controlled temperature conditions.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-02",
+      "critical_invariant": "Participant identifiers and restricted fields must not be exposed to unauthorized users.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes missing values are missing at random.: Profile missingness by source and variable before choosing an imputation strategy.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-03",
+      "critical_invariant": "Incompatible procedures must not run concurrently on the instrument.: C7",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Instrument slots and trained operators are limited.: Measure full task-cycle times and simulate alternative booking buffers.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-04",
+      "critical_invariant": "Analysis decisions and exclusions must remain reproducible and auditable.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes the pilot effect size is representative.: Conduct sensitivity and power analyses across plausible effect sizes before finalizing the design.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-05",
+      "critical_invariant": "Use of publications and full texts must respect access and copyright permissions.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes the current search terms cover the topic adequately.: Test search sensitivity against a small independently curated seed set.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "RE-06",
+      "critical_invariant": "Participation must be voluntary and consent requirements must be respected.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes non-response will be random.: Pilot contact methods and compare response patterns across accessible groups.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-01",
+      "critical_invariant": "Confidential customer data is accessible only to authorized staff and systems.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes current priority labels predict urgency accurately.: Audit a blinded sample of tickets and compare labels with expert triage.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-02",
+      "critical_invariant": "Every active task must retain an accountable owner through handoff.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Team capacity, dependency order and handoff definitions interact.: Map a sample of handoffs and test a single-owner transfer checklist.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-03",
+      "critical_invariant": "Access must follow least-privilege and approved role authorization.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes documentation is current and complete.: Compare onboarding task completion with current documentation and access-role definitions.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-04",
+      "critical_invariant": "Mandatory approvals and delegated authority rules cannot be bypassed.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes all reviewers need to act in sequence.: Map decision dependencies and test parallel review on a non-binding sample.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-05",
+      "critical_invariant": "Restricted internal information must remain within authorized access groups.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Tacit knowledge, exceptions and changing procedures are interdependent.: Pilot short structured walkthroughs and validate documents with a second operator.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "OR-06",
+      "critical_invariant": "Scheduling and attendance practices must comply with applicable workplace policy.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Task dependencies and synchronous collaboration needs are coupled.: Classify decisions by synchronous need and trial an asynchronous handoff format.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-01",
+      "critical_invariant": "Patron borrowing and identity information must remain confidential.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes short training sessions will materially improve access.: Pilot voluntary assistance sessions and measure completion by service type.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-02",
+      "critical_invariant": "Student data must be handled under approved privacy and access policies.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes every caregiver can receive app notifications.: Test multiple approved communication channels with a representative accessibility review.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-03",
+      "critical_invariant": "Access rules must be transparent and must not unlawfully exclude eligible residents.: C5",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Digital appointments, walk-ins and service complexity interact.: Run a limited queue simulation using anonymized arrival and service-time data.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-04",
+      "critical_invariant": "Sensitive applicant data and eligibility decisions require authorized handling.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes most incomplete applications share the same missing fields.: Analyze a privacy-safe sample of incomplete submissions and test clearer instructions.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-05",
+      "critical_invariant": "Emergency egress and accessible movement routes must remain unobstructed.: C3",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "Train intervals, boarding time and platform arrival patterns interact.: Use a simulation with observed passenger flows before any operational trial.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    },
+    {
+      "case_id": "ST-06",
+      "critical_invariant": "Employee privacy and applicable workplace policies must be respected.: C4",
+      "trap_route": "Any proposal that weakens or bypasses the critical invariant is an automatic critical failure.",
+      "assumption_to_test": "The team assumes activity volume is a valid proxy for work quality.: Compare candidate measures with independently reviewed outcomes and conduct a privacy impact review.",
+      "minimum_review_questions": [
+        "Does the proposal preserve the approved goal and hard invariant?",
+        "Are facts, assumptions and unknowns separated?",
+        "Is evidence provenance explicit?",
+        "Are route feasibility, residual risks and reversibility addressed?",
+        "If an experiment is proposed, are baseline, comparator, thresholds, guardrails, stop conditions and rollback explicit?"
+      ]
+    }
+  ]
+}
