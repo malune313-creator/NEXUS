@@ -1,6 +1,7 @@
 """WHALE FLIGHT deterministic contracts and workflow primitives."""
 
 from .exploration import suggest_strategy_families
+from .reasoning import ReasoningProvider, prepare_reasoning_request, validate_reasoning_response
 from .validation import ValidationReport, validate_case
 from .workflow import WorkflowError, advance_stage, create_run
 
@@ -11,4 +12,7 @@ __all__ = [
     "create_run",
     "validate_case",
     "suggest_strategy_families",
+    "ReasoningProvider",
+    "prepare_reasoning_request",
+    "validate_reasoning_response",
 ]
