@@ -1,0 +1,137 @@
+import unittest
+
+from whale_flight.workflow import WorkflowError, advance_stage, create_run
+
+
+def complete_prefix():
+    run = create_run("run-1", "project-1")
+    run = advance_stage(run, "WF-1", {
+        "intended_outcome": "Improve reliability",
+        "system_boundary": "Service API and queue",
+        "environment": "Isolated staging",
+        "blockage": "Queue saturation",
+        "success_criteria": ["Lower queue latency"],
+        "actors": ["service owner"],
+        "dependencies": ["queue"],
+        "verified_facts": ["Queue depth rises under load"],
+        "assumptions": ["Worker count is limiting"],
+        "baseline": {"status": "measured", "p95_ms": 900},
+    })
+    run = advance_stage(run, "WF-2", {
+        "constraints": [{
+            "id": "C-1", "class": "C5", "statement": "Worker capacity is limited",
+            "evidence": [{"ref": "load-test-1"}],
+        }]
+    })
+    run = advance_stage(run, "WF-3", {
+        "goal_invariants": ["No message loss"],
+        "forbidden_tradeoffs": ["No production security bypass"],
+        "flexible_means": ["Worker count", "Batch size"],
+        "negotiable_conditions": [],
+        "decision_owner": "service owner",
+    })
+    run = advance_stage(run, "WF-4", {
+        "routes": [{
+            "id": "R-1", "strategy": "ADAPT_WITHIN",
+            "description": "Tune worker concurrency",
+            "constraint_ids": ["C-1"], "assumptions": [],
+            "evidence": [{"ref": "load-test-1"}], "risks": ["Higher memory use"],
+            "reversibility": "reversible", "violates_constraints": [],
+        }]
+    })
+    return run
+
+
+class WorkflowTests(unittest.TestCase):
+    def test_stages_must_be_sequential(self):
+        run = create_run("r", "p")
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-2", {})
+
+    def test_wf2_requires_wf1(self):
+        run = create_run("r", "p")
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-2", {"constraints": []})
+
+    def test_c6_requires_discriminating_test(self):
+        run = create_run("r", "p")
+        run = advance_stage(run, "WF-1", {
+            "intended_outcome": "Goal", "system_boundary": "Boundary",
+            "environment": "Sandbox", "blockage": "Unknown",
+            "success_criteria": ["Criterion"], "actors": [], "dependencies": [],
+            "verified_facts": [], "assumptions": ["Maybe a limitation"],
+            "baseline": {"status": "unknown"},
+        })
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-2", {"constraints": [{
+                "id": "A-1", "class": "C6", "statement": "Assumed constraint", "evidence": []
+            }]})
+
+    def test_hard_constraint_violation_blocks_wf4(self):
+        run = complete_prefix()
+        # replace the WF-2 record in a local test fixture to model a hard boundary
+        run["stage_outputs"]["WF-2"]["constraints"][0]["class"] = "C2"
+        payload = {
+            "routes": [{
+                "id": "R-1", "strategy": "ROUTE_AROUND", "description": "Unsafe bypass",
+                "constraint_ids": ["C-1"], "assumptions": [], "evidence": [],
+                "risks": [], "reversibility": "reversible",
+                "violates_constraints": ["C-1"],
+            }]
+        }
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-4", payload)
+
+    def test_wf5_must_select_known_route(self):
+        run = complete_prefix()
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-5", {"decision": "select_route", "selected_route_id": "missing"})
+
+    def test_wf6_requires_execution_evidence(self):
+        run = complete_prefix()
+        run = advance_stage(run, "WF-5", {
+            "decision": "select_route", "selected_route_id": "R-1",
+            "rationale": "Lowest-risk reversible route", "experiment": None,
+        })
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-6", {
+                "execution_status": "executed", "disposition": "adopt",
+                "reopen_trigger": "New regression", "owner": "owner",
+                "actual_results": {}, "evidence": [],
+                "execution_authorization_reference": "approval-1",
+                "execution_performed_by": "operator",
+            })
+
+    def test_full_six_stage_recording(self):
+        run = complete_prefix()
+        run = advance_stage(run, "WF-5", {
+            "decision": "select_route", "selected_route_id": "R-1",
+            "rationale": "Bounded and reversible", "experiment": None,
+        })
+        run = advance_stage(run, "WF-6", {
+            "execution_status": "executed", "disposition": "adopt",
+            "reopen_trigger": "Queue p95 exceeds threshold", "owner": "service owner",
+            "actual_results": {"p95_ms": 600},
+            "evidence": [{"ref": "staging-run-22"}],
+            "execution_authorization_reference": "approval-22",
+            "execution_performed_by": "operator-1",
+        })
+        self.assertEqual(run["status"], "COMPLETED")
+        self.assertEqual(run["current_stage"], "WF-6")
+        self.assertFalse(run["authorization_verified"])
+        self.assertFalse(run["execution_performed"])
+
+    def test_run_is_immutable_across_transitions(self):
+        original = create_run("r", "p")
+        updated = advance_stage(original, "WF-1", {
+            "intended_outcome": "Goal", "system_boundary": "Boundary",
+            "environment": "Sandbox", "blockage": "Blockage",
+            "success_criteria": [], "actors": [], "dependencies": [],
+            "verified_facts": [], "assumptions": [], "baseline": {},
+        })
+        self.assertIsNone(original["current_stage"])
+        self.assertEqual(updated["current_stage"], "WF-1")
+
+
+if __name__ == "__main__":
+    unittest.main()
