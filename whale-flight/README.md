@@ -22,7 +22,7 @@ The first software increment provides deterministic record validation and hard-b
 ## Current implementation
 - src/whale_flight/: deterministic validation primitives
 - tests/: offline unit tests
-- docs/: protocol, architecture, delivery plan, validation strategy
+- docs/: protocol, architecture, delivery plan, validation strategy, state model, research, benchmark
 
 ## Install and run tests
 From the repository root:
