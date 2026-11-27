@@ -2,7 +2,7 @@
 
 **Contract version:** 0.1.0  
 **Target architecture:** NEXUS v4.6.0-candidate  
-**WFE package:** 0.2.0  
+**WFE package:** 0.3.0  
 **Status:** Design contract only — no executable PNE/CIE adapter is implemented.
 
 ## 1. Authority and component ownership

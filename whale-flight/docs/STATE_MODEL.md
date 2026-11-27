@@ -1,6 +1,6 @@
 # WHALE FLIGHT — Workflow State Model
 
-**Version:** 0.2.0 prototype  
+**Version:** 0.3.0 prototype  
 **Status:** Design model; transition implementation exists, persistence and concurrency are external.
 
 ## 1. Run envelope
@@ -70,7 +70,7 @@ The current prototype has no in-place backward transition. If new evidence inval
 The prototype has no durable persistence, locking, optimistic concurrency, or immutable storage. Those guarantees belong to a host integration and are required before multi-user or production use.
 
 
-## Revision and concurrency contract (0.2.0)
+## Revision and concurrency contract (0.3.0)
 
 The in-memory workflow envelope carries a monotonically increasing integer revision.
 Each accepted stage transition increments it by exactly one and appends a history

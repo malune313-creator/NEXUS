@@ -2,7 +2,7 @@
 
 **Snapshot:** 2026-11-28  
 **Branch:** `feature/whale-flight-core`  
-**Status:** FOUNDATION / PROTOTYPE v0.2.0 — NOT RELEASE-READY  
+**Status:** FOUNDATION / PROTOTYPE v0.3.0 — NOT RELEASE-READY  
 **NEXUS baseline:** v4.6.0-candidate  
 **Authority:** This is a provisional engineering snapshot, not the canonical NEXUS Project Intelligence Map.
 
