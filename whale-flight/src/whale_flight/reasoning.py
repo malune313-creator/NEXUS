@@ -136,3 +136,86 @@ def validate_reasoning_response(
         "execution_performed": False,
         "authorization_granted": False,
     }
+
+
+
+def explore_with_provider(
+    provider: ReasoningProvider,
+    *,
+    goal_contract: Mapping[str, Any],
+    ocean_map: Mapping[str, Any],
+    constraints: list[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Invoke a configured provider and validate its output as proposals only.
+
+    Provider invocation may perform external computation/network activity
+    depending on the supplied adapter. This package does not configure a
+    provider or grant permission to access external systems.
+    """
+    provider_id = getattr(provider, "provider_id", None)
+    if not isinstance(provider_id, str) or not provider_id.strip():
+        return {
+            "status": "BLOCKED",
+            "errors": ["reasoning provider must expose a non-empty provider_id"],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "authorization_granted": False,
+            "execution_performed": False,
+        }
+    if not callable(getattr(provider, "propose_routes", None)):
+        return {
+            "status": "BLOCKED",
+            "errors": ["reasoning provider must implement propose_routes(request)"],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "authorization_granted": False,
+            "execution_performed": False,
+        }
+
+    request = prepare_reasoning_request(
+        goal_contract=goal_contract,
+        ocean_map=ocean_map,
+        constraints=constraints,
+    )
+    try:
+        raw_response = provider.propose_routes(request)
+    except Exception as exc:  # provider failures are contained as a failed proposal
+        return {
+            "status": "PROVIDER_ERROR",
+            "errors": [f"provider invocation failed: {type(exc).__name__}"],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "authorization_granted": False,
+            "execution_performed": False,
+        }
+
+    if not isinstance(raw_response, Mapping):
+        return {
+            "status": "BLOCKED",
+            "errors": ["provider response must be an object"],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "authorization_granted": False,
+            "execution_performed": False,
+        }
+    response = dict(raw_response)
+    response_provider_id = response.get("provider_id")
+    if response_provider_id is None:
+        response["provider_id"] = provider_id
+    elif response_provider_id != provider_id:
+        return {
+            "status": "BLOCKED",
+            "errors": ["provider_id in response does not match the invoked provider"],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "authorization_granted": False,
+            "execution_performed": False,
+        }
+
+    validation = validate_reasoning_response(response, constraints)
+    return {
+        "request": request,
+        "provider_response": response,
+        "validation": validation,
+        **validation,
+    }
