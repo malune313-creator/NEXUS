@@ -1,0 +1,31 @@
+# WHALE FLIGHT ENGINE (WFE)
+
+**Status:** Independent implementation — foundation phase  
+**Compatibility target:** NEXUS v4.6.0-candidate  
+**Normative protocol:** WF-1 to WF-6 in docs/PROTOCOL.md
+
+WHALE FLIGHT is an independent, bounded constraint-adaptation and route-discovery engine. It supports diagnosis, evidence gathering, route exploration, experiment design, and learning. It is not a lifecycle, orchestrator, policy authority, risk engine, or execution controller.
+
+## Core sequence
+1. WF-1 — Map the Ocean → Ocean Map
+2. WF-2 — Identify and Test the Boundary → Constraint Register
+3. WF-3 — Preserve the Destination → Goal and Invariant Contract
+4. WF-4 — Select a Constraint Relationship → Constraint Strategy Portfolio
+5. WF-5 — Choose and Prepare the Leap → Selected Route / Ascent Experiment Contract
+6. WF-6 — Execute, Return and Learn → Ascent Review and Recovery Record
+
+The six-stage protocol and C1–C7 taxonomy are preserved from the prior WFE specification. The original source protocol is retained in this repository as a versioned project document.
+
+## Implementation boundary
+The first software increment provides deterministic record validation and hard-boundary checks. It does not autonomously invent or approve routes, execute experiments, access external systems, or claim that a candidate route is safe merely because its record passes validation.
+
+## Current implementation
+- src/whale_flight/: deterministic validation primitives
+- tests/: offline unit tests
+- docs/: protocol, architecture, delivery plan, validation strategy
+
+## Run tests
+    python -m unittest discover -s tests -v
+
+## Readiness
+Foundation only. Passing local record-validation tests does not establish reasoning quality, real-world effectiveness, integration, security assurance, or production readiness.
