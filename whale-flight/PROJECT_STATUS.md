@@ -67,7 +67,7 @@ No task is considered verified or accepted merely because a file or commit exist
 - Added WF-6 baseline comparison, unexpected-effect, recovery-status, execution-evidence, and reopening-trigger requirements.
 - Linked WF-5 experiment approval references to WF-6 execution records; WFE still does not verify the external authority or execute the experiment.
 - Added deterministic C1–C7 strategy-family exploration prompts.
-- Added a model-agnostic ReasoningProvider protocol and deterministic validation boundary for untrusted proposals. No provider is bundled or invoked.
+- Added a model-agnostic ReasoningProvider protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation boundary for untrusted proposals. No concrete provider is bundled or configured.
 - Added a proposed 30-case distinctiveness/utility benchmark and literature anchors.
 - Added desk-research synthesis and an explicit six-stage workflow state model.
 - Authored 30 offline unit-test cases across validation, workflow, exploration, and reasoning-provider modules.
