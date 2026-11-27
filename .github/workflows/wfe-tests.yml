@@ -1,0 +1,33 @@
+name: WHALE FLIGHT tests
+
+on:
+  push:
+    branches:
+      - feature/whale-flight-core
+      - main
+    paths:
+      - "whale-flight/**"
+      - ".github/workflows/wfe-tests.yml"
+  pull_request:
+    paths:
+      - "whale-flight/**"
+      - ".github/workflows/wfe-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install package
+        run: python -m pip install --upgrade pip && python -m pip install -e ./whale-flight
+      - name: Run unit tests
+        run: python -m unittest discover -s whale-flight/tests -v
