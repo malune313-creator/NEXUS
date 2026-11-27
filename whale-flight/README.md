@@ -30,3 +30,11 @@ The first software increment provides deterministic record validation and hard-b
 
 ## Readiness
 Foundation only. Passing local record-validation tests does not establish reasoning quality, real-world effectiveness, integration, security assurance, or production readiness.
+
+## Creative reasoning boundary
+
+WFE uses a pluggable `ReasoningProvider` interface. The provider can be an LLM, a deterministic solver, or a human-assisted process, but no provider is bundled or invoked yet. The core constructs strategy-family exploration prompts, validates provider proposals, and retains hard-boundary enforcement. See `src/whale_flight/exploration.py` and `src/whale_flight/reasoning.py`.
+
+## Research and evaluation
+
+See `docs/WFE_DISTINCTIVENESS_BENCHMARK.md` for the proposed comparison against structured baseline problem-solving and TRIZ-informed methods. The benchmark has not been executed; WFE makes no superiority or uniqueness claim.
