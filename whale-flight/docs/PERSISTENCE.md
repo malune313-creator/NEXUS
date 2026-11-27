@@ -21,6 +21,8 @@ the reasoning core dependent on a hosted database or external service.
 - SQL triggers reject ordinary UPDATE and DELETE operations on event rows.
 - Reads verify state hash, event chain, contiguous revisions, and consistency
   between event summaries and the run's history.
+- A consistent SQLite backup can be created to a new path; the copied database is
+  reopened and all runs are verified before the backup call succeeds.
 - Failed stage validation rolls back without appending an event.
 
 ## Minimal usage
@@ -76,8 +78,9 @@ RevisionConflict; reload and reconcile instead of retrying with a stale revision
 ## Validation coverage
 
 The test suite covers create/reload, stage persistence, stale writers across two
-store instances, failed-transition rollback, state-hash tampering, append-only
-event triggers, duplicate IDs and rejection of in-memory databases.
+store instances, simultaneous competing writers, failed-transition rollback,
+state-hash tampering, append-only event triggers, duplicate IDs, rejection of
+in-memory databases, and verified backup/restore via a copied database.
 
 These are local unit tests, not a production security audit, crash-consistency
 campaign, load test or multi-host integration test.

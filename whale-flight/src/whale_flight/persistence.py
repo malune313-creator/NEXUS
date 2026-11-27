@@ -56,6 +56,8 @@ class SQLiteRunStore:
     def __init__(self, path: str | Path, timeout: float = 10.0) -> None:
         if str(path) == ":memory:":
             raise ValueError("use a file-backed SQLite database for durable run storage")
+        if timeout <= 0:
+            raise ValueError("timeout must be positive")
         self.path = str(path)
         self.timeout = timeout
         Path(self.path).parent.mkdir(parents=True, exist_ok=True)
@@ -277,3 +279,49 @@ class SQLiteRunStore:
             return True
         finally:
             conn.close()
+
+    def verify_all(self) -> int:
+        """Verify every run in the database and return the number checked."""
+        conn = self._connect()
+        try:
+            run_ids = [
+                row["run_id"]
+                for row in conn.execute("SELECT run_id FROM runs ORDER BY run_id").fetchall()
+            ]
+            for run_id in run_ids:
+                self._read_verified(conn, run_id)
+            return len(run_ids)
+        finally:
+            conn.close()
+
+    def backup_to(self, destination: str | Path) -> Path:
+        """Create a consistent SQLite backup and verify every copied run.
+
+        Existing destinations and the live database path are never overwritten.
+        """
+        target_path = Path(destination)
+        if target_path.resolve() == Path(self.path).resolve():
+            raise PersistenceError("backup destination must differ from the live database")
+        if target_path.exists():
+            raise PersistenceError("backup destination already exists")
+        target_path.parent.mkdir(parents=True, exist_ok=True)
+        self.verify_all()
+        source = self._connect()
+        target = sqlite3.connect(str(target_path), timeout=self.timeout)
+        try:
+            source.backup(target)
+        except Exception:
+            target.close()
+            source.close()
+            target_path.unlink(missing_ok=True)
+            raise
+        else:
+            target.close()
+            source.close()
+        try:
+            copied = SQLiteRunStore(target_path, timeout=self.timeout)
+            copied.verify_all()
+        except Exception:
+            target_path.unlink(missing_ok=True)
+            raise
+        return target_path

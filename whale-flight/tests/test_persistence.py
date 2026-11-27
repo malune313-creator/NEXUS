@@ -1,7 +1,9 @@
 import sqlite3
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 
 from whale_flight.persistence import (
     IntegrityError,
@@ -90,6 +92,44 @@ class SQLiteRunStoreTests(unittest.TestCase):
         finally:
             conn.close()
         self.assertTrue(self.store.verify("run-6"))
+
+    def test_concurrent_writers_from_same_revision_have_one_winner(self):
+        self.store.create(create_run("run-concurrent", "project-1"))
+        second_store = SQLiteRunStore(self.path)
+        barrier = Barrier(2)
+
+        def write(store):
+            barrier.wait()
+            try:
+                store.append_stage("run-concurrent", "WF-1", wf1_payload(), expected_revision=0)
+                return "committed"
+            except RevisionConflict:
+                return "conflict"
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(write, [self.store, second_store]))
+        self.assertEqual(results.count("committed"), 1)
+        self.assertEqual(results.count("conflict"), 1)
+        self.assertEqual(self.store.load("run-concurrent")["revision"], 1)
+        self.assertEqual(len(self.store.events("run-concurrent")), 1)
+
+    def test_backup_is_consistent_and_verified(self):
+        self.store.create(create_run("run-backup", "project-1"))
+        expected = self.store.append_stage("run-backup", "WF-1", wf1_payload(), expected_revision=0)
+        backup_path = Path(self.temp.name) / "backup.sqlite3"
+        self.assertEqual(self.store.backup_to(backup_path), backup_path)
+        restored = SQLiteRunStore(backup_path)
+        self.assertEqual(restored.load("run-backup"), expected)
+        self.assertEqual(restored.verify_all(), 1)
+
+    def test_backup_refuses_to_overwrite_live_or_existing_database(self):
+        self.store.create(create_run("run-backup-guard", "project-1"))
+        with self.assertRaises(PersistenceError):
+            self.store.backup_to(self.path)
+        existing = Path(self.temp.name) / "already-there.sqlite3"
+        existing.touch()
+        with self.assertRaises(PersistenceError):
+            self.store.backup_to(existing)
 
     def test_duplicate_run_id_is_rejected(self):
         initial = create_run("run-7", "project-1")
