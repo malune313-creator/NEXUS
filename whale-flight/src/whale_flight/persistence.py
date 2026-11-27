@@ -11,7 +11,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Mapping
 
-from .workflow import WorkflowError, advance_stage
+from .workflow import STAGES, WorkflowError, advance_stage
 
 
 class PersistenceError(RuntimeError):
@@ -119,8 +119,12 @@ class SQLiteRunStore:
         if not isinstance(run, Mapping):
             raise PersistenceError("run must be an object")
         candidate = dict(run)
+        revision = candidate.get("revision")
         if (
-            candidate.get("revision") != 0
+            isinstance(revision, bool)
+            or revision != 0
+            or not isinstance(candidate.get("protocol_version"), str)
+            or not candidate.get("protocol_version", "").strip()
             or candidate.get("current_stage") is not None
             or candidate.get("status") != "IN_PROGRESS"
             or candidate.get("stage_outputs") != {}
@@ -163,8 +167,15 @@ class SQLiteRunStore:
             raise IntegrityError("stored run state is not an object")
         if state.get("run_id") != run_id or state.get("project_id") != row["project_id"]:
             raise IntegrityError("stored run identity does not match its index")
-        if state.get("revision") != row["revision"]:
+        state_revision = state.get("revision")
+        if (
+            isinstance(state_revision, bool)
+            or not isinstance(state_revision, int)
+            or state_revision != row["revision"]
+        ):
             raise IntegrityError("stored run revision does not match its index")
+        if state.get("authorization_verified") is not False or state.get("execution_performed") is not False:
+            raise IntegrityError("WFE run state cannot assert authorization or external execution")
 
         events = conn.execute(
             "SELECT * FROM events WHERE run_id = ? ORDER BY revision", (run_id,)
@@ -185,7 +196,15 @@ class SQLiteRunStore:
             expected_hash = _sha256(previous_hash + "\n" + _canonical(event))
             if event_row["event_hash"] != expected_hash:
                 raise IntegrityError("event hash mismatch")
-            if event.get("revision") != expected_revision or event.get("stage") != event_row["stage"]:
+            event_revision = event.get("revision")
+            if (
+                isinstance(event_revision, bool)
+                or not isinstance(event_revision, int)
+                or event_revision != expected_revision
+                or event.get("stage") != event_row["stage"]
+                or event.get("stage") != STAGES[expected_revision - 1]
+                or not isinstance(event.get("payload"), dict)
+            ):
                 raise IntegrityError("event index does not match event content")
             if event.get("status") != "recorded":
                 raise IntegrityError("event status is invalid")

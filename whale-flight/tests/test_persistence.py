@@ -131,6 +131,22 @@ class SQLiteRunStoreTests(unittest.TestCase):
         with self.assertRaises(PersistenceError):
             self.store.backup_to(existing)
 
+    def test_initial_run_rejects_boolean_revision_and_authority_claims(self):
+        bad = create_run("bad-run", "project-1")
+        bad["revision"] = False
+        with self.assertRaises(PersistenceError):
+            self.store.create(bad)
+        bad = create_run("bad-run-2", "project-1")
+        bad["authorization_verified"] = True
+        with self.assertRaises(PersistenceError):
+            self.store.create(bad)
+
+    def test_initial_run_requires_protocol_version(self):
+        bad = create_run("bad-run-3", "project-1")
+        bad["protocol_version"] = ""
+        with self.assertRaises(PersistenceError):
+            self.store.create(bad)
+
     def test_duplicate_run_id_is_rejected(self):
         initial = create_run("run-7", "project-1")
         self.store.create(initial)
