@@ -206,12 +206,15 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
             raise WorkflowError("WF-6 executed outcomes require evidence references")
         experiment = prior_decision.get("experiment")
         if isinstance(experiment, Mapping):
-            if experiment.get("authorization_status") != "approved":
-                raise WorkflowError("WF-6 execution cannot follow an experiment without recorded external approval")
-            if p.get("execution_authorization_reference") != experiment.get("authorization_reference"):
+            auth_status = experiment.get("authorization_status")
+            if auth_status not in {"approved", "not_required"}:
+                raise WorkflowError("WF-6 execution cannot follow a pending, denied, or unknown experiment authorization")
+            if auth_status == "approved" and p.get("execution_authorization_reference") != experiment.get("authorization_reference"):
                 raise WorkflowError("WF-6 authorization reference does not match the WF-5 approved experiment contract")
     if p["execution_status"] == "not_executed" and p.get("disposition") in {"adopt", "iterate", "rollback"}:
         raise WorkflowError("WF-6 cannot adopt, iterate, or rollback work that was not executed")
+    if p.get("recovery_status") in {"pending", "failed"}:
+        raise WorkflowError("WF-6 cannot close while recovery is pending or failed")
     if p.get("disposition") == "rollback" and p.get("recovery_status") != "restored":
         raise WorkflowError("WF-6 rollback disposition requires recovery_status=restored")
     if p["execution_status"] == "not_executed" and p.get("recovery_status") not in {"not_applicable", "not_needed"}:
