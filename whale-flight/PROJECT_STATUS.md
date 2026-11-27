@@ -69,6 +69,7 @@ No task is considered verified or accepted merely because a file or commit exist
 - Added deterministic C1–C7 strategy-family exploration prompts.
 - Added a model-agnostic ReasoningProvider protocol and deterministic validation boundary for untrusted proposals. No provider is bundled or invoked.
 - Added a proposed 30-case distinctiveness/utility benchmark and literature anchors.
+- Added desk-research synthesis and an explicit six-stage workflow state model.
 - Authored 29 offline unit-test cases across validation, workflow, exploration, and reasoning-provider modules.
 - Parsed the case JSON Schema and minimal example as valid JSON; this is syntax validation only, not full JSON Schema validation.
 
