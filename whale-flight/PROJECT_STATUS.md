@@ -58,3 +58,20 @@ Deliver WHALE FLIGHT as an independently specified, validated, and maintainable 
 7. Run CI and record L0–L3 evidence before proposing integration into main.
 
 No task is considered verified or accepted merely because a file or commit exists.
+
+
+## Additional engineering work since initial snapshot
+
+- Added a pure WF-1…WF-6 state machine with strict sequential transitions.
+- Added C1/C2 route rejection, C6 discriminating-test requirements, route-reference checks, and explicit WF-5 decision-owner/rationale/trade-off records.
+- Added WF-6 baseline comparison, unexpected-effect, recovery-status, execution-evidence, and reopening-trigger requirements.
+- Linked WF-5 experiment approval references to WF-6 execution records; WFE still does not verify the external authority or execute the experiment.
+- Added deterministic C1–C7 strategy-family exploration prompts.
+- Added a model-agnostic ReasoningProvider protocol and deterministic validation boundary for untrusted proposals. No provider is bundled or invoked.
+- Added a proposed 30-case distinctiveness/utility benchmark and literature anchors.
+
+## Validation status correction
+
+Test files have been authored for validation, workflow, exploration, and reasoning-provider boundaries. A green GitHub Actions run has not been observed in the repository status checks at this snapshot. Therefore these tests are **AUTHORED / NOT VERIFIED AS EXECUTED**. Do not report them as passing.
+
+The draft PR remains open and unmerged. Main is unchanged.
