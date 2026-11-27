@@ -71,6 +71,6 @@ No autonomous agent orchestration, no capability installation engine, no USSE no
 
 WFE exposes a model-agnostic `ReasoningProvider` protocol. A provider may be model-based, rule-based, or human-assisted. The core prepares a structured request containing the Ocean Map, approved goal, constraint register, strategy-family prompts, and non-bypassable C1/C2 boundaries. Provider output is treated as untrusted candidate material and passes deterministic proposal validation before it can enter WF-4.
 
-No provider is bundled or called by this increment. This keeps the architecture open to creative reasoning without coupling the core to one model vendor or treating generated output as fact. Provider identity and uncertainty must be recorded. A provider cannot approve, authorize, rank by hidden criteria, or execute a route.
+No concrete provider implementation is bundled or configured. The core exposes an explicit invocation wrapper for a caller-supplied provider; the wrapper treats its output as untrusted, validates it, and returns proposal-only results. Depending on the supplied adapter, invocation may use external services, so the caller must configure and authorize that provider separately. Provider identity and uncertainty must be recorded. A provider cannot approve, authorize, rank by hidden criteria, or execute a route.
 
 The deterministic exploration scaffold maps C1–C7 classes to relevant strategy families and contextual questions. It expands the search prompt space; it does not claim to generate novel or optimal solutions.
