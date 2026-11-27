@@ -24,7 +24,8 @@ The first software increment provides deterministic record validation and hard-b
 - tests/: offline unit tests
 - docs/: protocol, architecture, delivery plan, validation strategy
 
-## Run tests
+## Install and run tests
+    python -m pip install -e .
     python -m unittest discover -s tests -v
 
 ## Readiness
