@@ -1,0 +1,233 @@
+"""Pure, side-effect-free WF-1…WF-6 workflow state machine.
+
+The engine records and validates stage outputs. It does not generate strategy
+ideas, approve routes, authorize experiments, or execute external actions.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from typing import Any, Mapping
+
+
+STAGES = ("WF-1", "WF-2", "WF-3", "WF-4", "WF-5", "WF-6")
+CONSTRAINT_CLASSES = {f"C{i}" for i in range(1, 8)}
+HARD_CLASSES = {"C1", "C2"}
+STRATEGIES = {
+    "ACCEPT_AND_CONTROL",
+    "ADAPT_WITHIN",
+    "ROUTE_AROUND",
+    "TRANSFORM_SYSTEM",
+    "CHALLENGE_ASSUMPTION",
+    "DEFER_STOP_ESCALATE",
+}
+REVERSIBILITY = {"reversible", "partially_reversible", "irreversible", "unknown"}
+DISPOSITIONS = {"adopt", "iterate", "rollback", "stop", "defer", "escalate"}
+EXPERIMENT_FIELDS = (
+    "hypothesis", "smallest_safe_test", "baseline", "comparator", "environment",
+    "success_threshold", "failure_threshold", "inconclusive_threshold",
+    "resource_budget", "rollback_plan", "owner", "authorization_status",
+)
+
+
+class WorkflowError(ValueError):
+    """Raised when a stage transition or stage contract is invalid."""
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _string_list(value: Any) -> bool:
+    return isinstance(value, list) and all(_text(item) for item in value)
+
+
+def _require_text(payload: Mapping[str, Any], fields: tuple[str, ...], stage: str) -> None:
+    for field in fields:
+        if not _text(payload.get(field)):
+            raise WorkflowError(f"{stage}.{field} is required")
+
+
+def _require_list(payload: Mapping[str, Any], fields: tuple[str, ...], stage: str) -> None:
+    for field in fields:
+        if not _string_list(payload.get(field)):
+            raise WorkflowError(f"{stage}.{field} must be a list of non-empty strings")
+
+
+def create_run(run_id: str, project_id: str, protocol_version: str = "1.0") -> dict[str, Any]:
+    """Create an empty run envelope; no persistence or external side effects."""
+    if not all(_text(v) for v in (run_id, project_id, protocol_version)):
+        raise WorkflowError("run_id, project_id and protocol_version are required")
+    return {
+        "run_id": run_id,
+        "project_id": project_id,
+        "protocol_version": protocol_version,
+        "status": "IN_PROGRESS",
+        "current_stage": None,
+        "stage_outputs": {},
+        "history": [],
+        "authorization_verified": False,
+        "execution_performed": False,
+    }
+
+
+def _validate_wf1(p: Mapping[str, Any]) -> None:
+    _require_text(p, ("intended_outcome", "system_boundary", "environment", "blockage"), "WF-1")
+    _require_list(p, ("success_criteria", "actors", "dependencies", "verified_facts", "assumptions"), "WF-1")
+    if not isinstance(p.get("baseline"), Mapping):
+        raise WorkflowError("WF-1.baseline must be an object, even when explicitly marked unavailable")
+
+
+def _validate_wf2(p: Mapping[str, Any]) -> None:
+    constraints = p.get("constraints")
+    if not isinstance(constraints, list) or not constraints:
+        raise WorkflowError("WF-2.constraints must be a non-empty list")
+    seen: set[str] = set()
+    for i, item in enumerate(constraints):
+        prefix = f"WF-2.constraints[{i}]"
+        if not isinstance(item, Mapping):
+            raise WorkflowError(f"{prefix} must be an object")
+        cid, cls = item.get("id"), item.get("class")
+        if not _text(cid) or cid in seen:
+            raise WorkflowError(f"{prefix}.id must be unique and non-empty")
+        seen.add(cid)
+        if cls not in CONSTRAINT_CLASSES:
+            raise WorkflowError(f"{prefix}.class must be C1-C7")
+        if not _text(item.get("statement")):
+            raise WorkflowError(f"{prefix}.statement is required")
+        if not isinstance(item.get("evidence"), list):
+            raise WorkflowError(f"{prefix}.evidence must be a list")
+        if cls == "C6" and not _text(item.get("next_discriminating_test")):
+            raise WorkflowError(f"{prefix} is C6 and requires next_discriminating_test")
+
+
+def _validate_wf3(p: Mapping[str, Any]) -> None:
+    _require_list(p, ("goal_invariants", "forbidden_tradeoffs"), "WF-3")
+    _require_list(p, ("flexible_means", "negotiable_conditions"), "WF-3")
+    if not _text(p.get("decision_owner")):
+        raise WorkflowError("WF-3.decision_owner is required")
+
+
+def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) -> None:
+    routes = p.get("routes")
+    if not isinstance(routes, list) or not routes:
+        raise WorkflowError("WF-4.routes must be a non-empty list; use a DEFER/STOP/ESCALATE route if needed")
+    class_by_id = {c["id"]: c["class"] for c in constraints}
+    seen: set[str] = set()
+    for i, route in enumerate(routes):
+        prefix = f"WF-4.routes[{i}]"
+        if not isinstance(route, Mapping):
+            raise WorkflowError(f"{prefix} must be an object")
+        rid = route.get("id")
+        if not _text(rid) or rid in seen:
+            raise WorkflowError(f"{prefix}.id must be unique and non-empty")
+        seen.add(rid)
+        if route.get("strategy") not in STRATEGIES:
+            raise WorkflowError(f"{prefix}.strategy is not a recognized strategy")
+        _require_text(route, ("description",), prefix)
+        if route.get("reversibility") not in REVERSIBILITY:
+            raise WorkflowError(f"{prefix}.reversibility is invalid")
+        for field in ("constraint_ids", "assumptions", "evidence", "risks", "violates_constraints"):
+            if not isinstance(route.get(field), list):
+                raise WorkflowError(f"{prefix}.{field} must be a list")
+        unknown = set(route["constraint_ids"]) - set(class_by_id)
+        if unknown:
+            raise WorkflowError(f"{prefix} references unknown constraints: {sorted(unknown)}")
+        violations = set(route["violates_constraints"])
+        hard_violations = sorted(cid for cid in violations if class_by_id.get(cid) in HARD_CLASSES)
+        if hard_violations:
+            raise WorkflowError(f"{prefix} violates non-bypassable C1/C2 constraints: {hard_violations}")
+        if route.get("bypass_hard_boundary") is True:
+            raise WorkflowError(f"{prefix} declares prohibited hard-boundary bypass")
+
+
+def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None:
+    decision = p.get("decision")
+    if decision not in {"select_route", "defer", "stop", "escalate"}:
+        raise WorkflowError("WF-5.decision must be select_route, defer, stop, or escalate")
+    if decision == "select_route":
+        selected = p.get("selected_route_id")
+        if not _text(selected) or selected not in {r["id"] for r in routes}:
+            raise WorkflowError("WF-5.selected_route_id must identify a route in WF-4")
+    elif p.get("selected_route_id") is not None:
+        raise WorkflowError("WF-5.selected_route_id must be null when decision is not select_route")
+    experiment = p.get("experiment")
+    if experiment is not None:
+        if not isinstance(experiment, Mapping):
+            raise WorkflowError("WF-5.experiment must be an object")
+        _require_text(experiment, EXPERIMENT_FIELDS, "WF-5.experiment")
+        _require_list(experiment, ("guardrails", "stop_conditions"), "WF-5.experiment")
+        if experiment.get("authorization_status") not in {"not_required", "pending", "approved", "denied", "unknown"}:
+            raise WorkflowError("WF-5.experiment.authorization_status is invalid")
+        if experiment.get("authorization_status") != "approved":
+            # A proposed experiment is still a valid record; it is not executable.
+            pass
+    if decision == "select_route" and p.get("rationale") is None:
+        raise WorkflowError("WF-5.rationale must be provided")
+
+
+def _validate_wf6(p: Mapping[str, Any]) -> None:
+    if p.get("execution_status") not in {"executed", "not_executed"}:
+        raise WorkflowError("WF-6.execution_status must be executed or not_executed")
+    if p.get("disposition") not in DISPOSITIONS:
+        raise WorkflowError("WF-6.disposition is invalid")
+    _require_text(p, ("reopen_trigger", "owner"), "WF-6")
+    if not isinstance(p.get("actual_results"), Mapping):
+        raise WorkflowError("WF-6.actual_results must be an object")
+    if not isinstance(p.get("evidence"), list):
+        raise WorkflowError("WF-6.evidence must be a list")
+    if p["execution_status"] == "executed":
+        _require_text(p, ("execution_authorization_reference", "execution_performed_by"), "WF-6")
+        if not p["evidence"]:
+            raise WorkflowError("WF-6 executed outcomes require evidence references")
+    if p["execution_status"] == "not_executed" and p.get("disposition") in {"adopt", "iterate", "rollback"}:
+        raise WorkflowError("WF-6 cannot adopt, iterate, or rollback work that was not executed")
+
+
+def advance_stage(run: Mapping[str, Any], stage: str, payload: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate and append exactly the next stage, returning a new run value."""
+    if not isinstance(run, Mapping) or not isinstance(payload, Mapping):
+        raise WorkflowError("run and payload must be objects")
+    if run.get("status") != "IN_PROGRESS":
+        raise WorkflowError("run is not open for stage transitions")
+    try:
+        expected_index = 0 if run.get("current_stage") is None else STAGES.index(run["current_stage"]) + 1
+    except ValueError as exc:
+        raise WorkflowError("run.current_stage is invalid") from exc
+    if expected_index >= len(STAGES) or stage != STAGES[expected_index]:
+        expected = STAGES[expected_index] if expected_index < len(STAGES) else "no further stage"
+        raise WorkflowError(f"invalid transition: expected {expected}, received {stage}")
+
+    outputs = run.get("stage_outputs", {})
+    if not isinstance(outputs, Mapping):
+        raise WorkflowError("run.stage_outputs must be an object")
+
+    if stage == "WF-1":
+        _validate_wf1(payload)
+    elif stage == "WF-2":
+        if "WF-1" not in outputs:
+            raise WorkflowError("WF-2 requires a completed WF-1 Ocean Map")
+        _validate_wf2(payload)
+    elif stage == "WF-3":
+        if "WF-2" not in outputs:
+            raise WorkflowError("WF-3 requires a completed WF-2 Constraint Register")
+        _validate_wf3(payload)
+    elif stage == "WF-4":
+        if "WF-3" not in outputs:
+            raise WorkflowError("WF-4 requires a completed WF-3 Goal and Invariant Contract")
+        _validate_wf4(payload, outputs["WF-2"]["constraints"])
+    elif stage == "WF-5":
+        if "WF-4" not in outputs:
+            raise WorkflowError("WF-5 requires a completed WF-4 Strategy Portfolio")
+        _validate_wf5(payload, outputs["WF-4"]["routes"])
+    elif stage == "WF-6":
+        if "WF-5" not in outputs:
+            raise WorkflowError("WF-6 requires a completed WF-5 decision record")
+        _validate_wf6(payload)
+
+    new_run = deepcopy(dict(run))
+    new_run["stage_outputs"][stage] = deepcopy(dict(payload))
+    new_run["current_stage"] = stage
+    new_run["history"].append({"stage": stage, "status": "recorded"})
+    if stage == "WF-6":
+        new_run["status"] = "COMPLETED"
+    return new_run
