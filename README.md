@@ -1,1 +1,58 @@
 # NEXUS
+
+**Repository status:** Architecture and specialist-engine foundation  
+**Current architecture target:** NEXUS v4.6.0-candidate  
+**Default branch:** main (protected from this development stream)
+
+NEXUS is an evidence-led project methodology and governance framework. It maintains project orientation, change-impact awareness, validation discipline, and decision handoffs. It is not itself an autonomous runtime, execution orchestrator, policy authority, or risk engine.
+
+## Architecture map
+
+- **Project Intelligence Map:** canonical, versioned project record (migration and durable persistence must be validated).
+- **Project Tree Engine:** project decomposition and hierarchy.
+- **Dependency Engine:** cross-branch dependency relations.
+- **Project Navigation Engine (PNE):** current position, checkpoints, resume, and next justified action.
+- **Change Impact Engine (CIE):** affected branches, interfaces, and regression checks.
+- **WHALE FLIGHT ENGINE (WFE):** independent, conditional specialist for constraint diagnosis, alternative-route design, bounded experiment contracts, and recovery learning.
+- **Human decision owner:** approves consequential decisions and goal/scope changes.
+- **Project orchestrator:** coordinates people, assignments, schedules, and execution tracking.
+
+## WHALE FLIGHT
+
+The WFE implementation is being developed independently under [whale-flight/](whale-flight/). It preserves the six-stage WF-1…WF-6 protocol and C1–C7 constraint taxonomy.
+
+The initial implementation increment contains deterministic record validation and explicit hard-boundary checks. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
+- [WFE protocol](whale-flight/docs/PROTOCOL.md)
+- [WFE architecture and NEXUS handoff](whale-flight/docs/ARCHITECTURE.md)
+- [14-stage delivery plan](whale-flight/docs/14_STAGE_DELIVERY_PLAN.md)
+- [Validation strategy](whale-flight/docs/VALIDATION_STRATEGY.md)
+
+## Engineering governance
+
+Use the 14-stage engineering lifecycle for macro project progress:
+1. System Mapping
+2. Research
+3. Exploration
+4. Evaluation
+5. Requirements & Specification
+6. Modeling
+7. Architecture Design
+8. Engineering
+9. Validation
+10. Problem Diagnosis & Resolution
+11. Integration & System Testing
+12. Optimization
+13. Completion & Release
+14. Monitoring & Maintenance
+
+Keep this lifecycle distinct from the NEXUS five-stage project pipeline, 12-step engagement method, and selective 13-phase problem-solving loop.
+
+## Development policy
+
+- Work in feature branches; do not silently modify main.
+- Preserve source baselines and append evidence-linked history.
+- Mark unverified state explicitly.
+- A completed record is not proof of correctness, testing, acceptance, or readiness.
+- Recommendations are not approvals.
+- Legal, safety, security, privacy, authorization, and financial controls are hard boundaries.
+- Never claim tests or integrations that have not actually been run.
