@@ -147,6 +147,8 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
 
 
 def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None:
+    _require_text(p, ("decision_owner", "rationale"), "WF-5")
+    _require_list(p, ("criteria", "tradeoffs", "residual_risks"), "WF-5")
     decision = p.get("decision")
     if decision not in {"select_route", "defer", "stop", "escalate"}:
         raise WorkflowError("WF-5.decision must be select_route, defer, stop, or escalate")
@@ -169,8 +171,6 @@ def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None
         if experiment.get("authorization_status") != "approved":
             # A proposed experiment is still a valid record; it is not executable.
             pass
-    if decision == "select_route" and not _text(p.get("rationale")):
-        raise WorkflowError("WF-5.rationale must be a non-empty explanation")
     if decision == "select_route" and selected_route["reversibility"] in {"irreversible", "unknown"} and experiment is None:
         raise WorkflowError("WF-5 requires a bounded experiment contract for irreversible or unknown-reversibility routes")
     if isinstance(experiment, Mapping):
@@ -188,6 +188,14 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
     _require_text(p, ("reopen_trigger", "owner"), "WF-6")
     if not isinstance(p.get("actual_results"), Mapping):
         raise WorkflowError("WF-6.actual_results must be an object")
+    if not isinstance(p.get("baseline_comparison"), Mapping):
+        raise WorkflowError("WF-6.baseline_comparison must be an object")
+    if not _text(p["baseline_comparison"].get("summary")):
+        raise WorkflowError("WF-6.baseline_comparison.summary is required")
+    if not _string_list(p.get("unexpected_effects")):
+        raise WorkflowError("WF-6.unexpected_effects must be a list of non-empty strings")
+    if p.get("recovery_status") not in {"not_needed", "restored", "pending", "failed", "not_applicable"}:
+        raise WorkflowError("WF-6.recovery_status is invalid")
     if not isinstance(p.get("evidence"), list):
         raise WorkflowError("WF-6.evidence must be a list")
     if p["execution_status"] == "executed":
@@ -204,6 +212,10 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
                 raise WorkflowError("WF-6 authorization reference does not match the WF-5 approved experiment contract")
     if p["execution_status"] == "not_executed" and p.get("disposition") in {"adopt", "iterate", "rollback"}:
         raise WorkflowError("WF-6 cannot adopt, iterate, or rollback work that was not executed")
+    if p.get("disposition") == "rollback" and p.get("recovery_status") != "restored":
+        raise WorkflowError("WF-6 rollback disposition requires recovery_status=restored")
+    if p["execution_status"] == "not_executed" and p.get("recovery_status") not in {"not_applicable", "not_needed"}:
+        raise WorkflowError("WF-6 non-executed record must use not_applicable or not_needed recovery status")
 
 
 def advance_stage(run: Mapping[str, Any], stage: str, payload: Mapping[str, Any]) -> dict[str, Any]:
