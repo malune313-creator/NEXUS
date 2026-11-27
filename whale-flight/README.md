@@ -35,7 +35,7 @@ Foundation only. Passing local record-validation tests does not establish reason
 
 ## Creative reasoning boundary
 
-WFE uses a pluggable `ReasoningProvider` interface. The provider can be an LLM, a deterministic solver, or a human-assisted process, but no provider is bundled or invoked yet. The core constructs strategy-family exploration prompts, validates provider proposals, and retains hard-boundary enforcement. See `src/whale_flight/exploration.py` and `src/whale_flight/reasoning.py`.
+WFE uses a pluggable `ReasoningProvider` interface. The provider can be an LLM, a deterministic solver, or a human-assisted process, but no concrete provider is bundled or configured. A caller-supplied provider can be invoked through `explore_with_provider`, with proposal-only validation. The core constructs strategy-family exploration prompts, validates provider proposals, and retains hard-boundary enforcement. See `src/whale_flight/exploration.py` and `src/whale_flight/reasoning.py`.
 
 ## Research and evaluation
 
