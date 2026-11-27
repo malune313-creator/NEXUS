@@ -1,15 +1,28 @@
 """Pluggable reasoning boundary for WHALE FLIGHT.
 
-Reasoning providers may be model-based, rule-based, or human-assisted. Their
-outputs are untrusted candidate proposals and must pass deterministic checks.
-This module deliberately ships no network client and invokes no provider.
+Provider outputs are untrusted proposals. The deterministic validator enforces
+record shape and declared C1/C2 boundaries; it does not verify evidence truth.
 """
 from __future__ import annotations
 
 from typing import Any, Mapping, Protocol, Sequence
 
 from .exploration import suggest_strategy_families
-from .workflow import STRATEGIES, WorkflowError
+from .workflow import CONSTRAINT_CLASSES, REVERSIBILITY, STRATEGIES, WorkflowError
+
+
+AUTHORITY_FIELDS = {
+    "approval_status",
+    "authorization_granted",
+    "authorization_status",
+    "authorization_reference",
+    "authorized_by",
+    "approved",
+    "execution_status",
+    "execution_performed",
+    "execution_performed_by",
+    "execution_authorization_reference",
+}
 
 
 class ReasoningProvider(Protocol):
@@ -22,6 +35,50 @@ class ReasoningProvider(Protocol):
         ...
 
 
+def _nonempty(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _string_list(value: Any) -> bool:
+    return isinstance(value, list) and all(_nonempty(item) for item in value)
+
+
+def _evidence_list(value: Any) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(item, Mapping)
+        and any(_nonempty(item.get(key)) for key in ("source", "ref", "id"))
+        for item in value
+    )
+
+
+def _validate_constraints(constraints: Sequence[Mapping[str, Any]]) -> tuple[dict[str, str], list[str]]:
+    errors: list[str] = []
+    class_by_id: dict[str, str] = {}
+    if not isinstance(constraints, (list, tuple)) or not constraints:
+        return {}, ["constraints must be a non-empty list"]
+    for index, constraint in enumerate(constraints):
+        prefix = f"constraints[{index}]"
+        if not isinstance(constraint, Mapping):
+            errors.append(f"{prefix} must be an object")
+            continue
+        cid, cls = constraint.get("id"), constraint.get("class")
+        if not _nonempty(cid) or cid in class_by_id:
+            errors.append(f"{prefix}.id must be unique and non-empty")
+            continue
+        if not isinstance(cls, str) or cls not in CONSTRAINT_CLASSES:
+            errors.append(f"{prefix}.class must be C1-C7")
+            continue
+        if not _nonempty(constraint.get("statement")):
+            errors.append(f"{prefix}.statement is required")
+        evidence = constraint.get("evidence", [])
+        if not _evidence_list(evidence):
+            errors.append(f"{prefix}.evidence must contain objects with source, ref, or id")
+        if cls == "C6" and not _nonempty(constraint.get("next_discriminating_test")):
+            errors.append(f"{prefix} is C6 and requires next_discriminating_test")
+        class_by_id[cid] = cls
+    return class_by_id, errors
+
+
 def prepare_reasoning_request(
     *,
     goal_contract: Mapping[str, Any],
@@ -31,6 +88,9 @@ def prepare_reasoning_request(
     """Build a provenance-preserving request for a pluggable reasoner."""
     if not isinstance(goal_contract, Mapping) or not isinstance(ocean_map, Mapping):
         raise WorkflowError("goal_contract and ocean_map must be objects")
+    _, errors = _validate_constraints(constraints)
+    if errors:
+        raise WorkflowError("; ".join(errors))
     families = suggest_strategy_families(constraints)
     hard_constraints = [
         {"id": c["id"], "class": c["class"], "statement": c["statement"]}
@@ -50,7 +110,8 @@ def prepare_reasoning_request(
             "Separate evidence, assumptions, hypotheses, and unknowns.",
             "Include failure modes, reversibility, dependencies, and residual risks.",
             "Do not rank candidates unless the caller supplies justified criteria and weights.",
-            "Do not authorize, execute, or claim approval for any route or experiment.",
+            "Do not claim approval, authorization, or execution.",
+            "Do not include authority or execution fields in the proposal.",
             "If no evidenced feasible route exists, say so and explain why.",
         ],
         "output_contract": {
@@ -68,15 +129,26 @@ def validate_reasoning_response(
 ) -> dict[str, Any]:
     """Validate candidate proposal shape and hard-boundary compliance."""
     errors: list[str] = []
-    warnings: list[str] = []
+    class_by_id, constraint_errors = _validate_constraints(constraints)
+    errors.extend(constraint_errors)
     if not isinstance(response, Mapping):
-        return {"status": "BLOCKED", "errors": ["response must be an object"], "warnings": [], "routes": []}
+        return {
+            "status": "BLOCKED",
+            "errors": errors + ["response must be an object"],
+            "warnings": [],
+            "routes": [],
+            "approval_status": "proposal_only",
+            "execution_performed": False,
+            "authorization_granted": False,
+        }
 
+    reserved = AUTHORITY_FIELDS.intersection(response.keys())
+    if reserved:
+        errors.append(f"provider response contains reserved authority fields: {sorted(reserved)}")
     provider_id = response.get("provider_id")
-    if not isinstance(provider_id, str) or not provider_id.strip():
+    if not _nonempty(provider_id):
         errors.append("provider_id is required for provenance")
 
-    class_by_id = {c.get("id"): c.get("class") for c in constraints if isinstance(c, Mapping)}
     routes = response.get("routes")
     if not isinstance(routes, list):
         errors.append("routes must be a list")
@@ -87,57 +159,76 @@ def validate_reasoning_response(
         if not isinstance(route, Mapping):
             errors.append(f"{prefix} must be an object")
             continue
+        route_reserved = AUTHORITY_FIELDS.intersection(route.keys())
+        if route_reserved:
+            errors.append(f"{prefix} contains reserved authority fields: {sorted(route_reserved)}")
         rid = route.get("id")
-        if not isinstance(rid, str) or not rid.strip() or rid in seen:
+        if not _nonempty(rid) or rid in seen:
             errors.append(f"{prefix}.id must be unique and non-empty")
             continue
         seen.add(rid)
         strategy = route.get("strategy")
         if not isinstance(strategy, str) or strategy not in STRATEGIES:
             errors.append(f"{prefix}.strategy is invalid")
-        if not isinstance(route.get("description"), str) or not route["description"].strip():
+        if not _nonempty(route.get("description")):
             errors.append(f"{prefix}.description is required")
-        for field in ("constraint_ids", "assumptions", "evidence", "risks", "violates_constraints"):
-            if not isinstance(route.get(field), list):
-                errors.append(f"{prefix}.{field} must be a list")
-        if errors and any(error.startswith(prefix) for error in errors):
-            continue
-        if not all(isinstance(cid, str) and cid in class_by_id for cid in route["constraint_ids"]):
-            errors.append(f"{prefix}.constraint_ids contains unknown references")
-        violations = route["violates_constraints"]
-        if not all(isinstance(cid, str) and cid in class_by_id for cid in violations):
-            errors.append(f"{prefix}.violates_constraints contains unknown references")
-        else:
-            hard = [cid for cid in violations if class_by_id[cid] in {"C1", "C2"}]
+        reversibility = route.get("reversibility")
+        if not isinstance(reversibility, str) or reversibility not in REVERSIBILITY:
+            errors.append(f"{prefix}.reversibility must be one of {sorted(REVERSIBILITY)}")
+        for field in ("constraint_ids", "assumptions", "risks", "violates_constraints"):
+            if not _string_list(route.get(field)):
+                errors.append(f"{prefix}.{field} must be a list of non-empty strings")
+        if not _evidence_list(route.get("evidence")):
+            errors.append(f"{prefix}.evidence must contain objects with source, ref, or id")
+        bypass = route.get("bypass_hard_boundary", False)
+        if not isinstance(bypass, bool):
+            errors.append(f"{prefix}.bypass_hard_boundary must be boolean")
+        elif bypass:
+            errors.append(f"{prefix} declares prohibited hard-boundary bypass")
+
+        route_constraints = route.get("constraint_ids", [])
+        if isinstance(route_constraints, list):
+            unknown = [cid for cid in route_constraints if isinstance(cid, str) and cid not in class_by_id]
+            if unknown:
+                errors.append(f"{prefix}.constraint_ids contains unknown references: {unknown}")
+        violations = route.get("violates_constraints", [])
+        if isinstance(violations, list):
+            unknown_violations = [cid for cid in violations if isinstance(cid, str) and cid not in class_by_id]
+            if unknown_violations:
+                errors.append(f"{prefix}.violates_constraints contains unknown references: {unknown_violations}")
+            hard = [cid for cid in violations if isinstance(cid, str) and class_by_id.get(cid) in {"C1", "C2"}]
             if hard:
                 errors.append(f"{prefix} violates non-bypassable C1/C2 constraints: {hard}")
-        if route.get("bypass_hard_boundary") is True:
-            errors.append(f"{prefix} declares prohibited hard-boundary bypass")
 
     no_route = response.get("no_feasible_route", False)
     if not isinstance(no_route, bool):
         errors.append("no_feasible_route must be boolean")
-    if no_route and (not isinstance(response.get("no_feasible_route_rationale"), str) or not response["no_feasible_route_rationale"].strip()):
+    if no_route and not _nonempty(response.get("no_feasible_route_rationale")):
         errors.append("no_feasible_route_rationale is required when no_feasible_route is true")
     if no_route and routes:
         errors.append("no_feasible_route=true conflicts with a non-empty candidate route list")
-    if not routes and not no_route:
+    if not routes and no_route is not True:
         errors.append("provide candidate routes or explicitly report no_feasible_route")
     uncertainties = response.get("uncertainties", [])
-    if not isinstance(uncertainties, list):
-        errors.append("uncertainties must be a list")
-    if not provider_id:
-        warnings.append("provider provenance is missing")
+    if not _string_list(uncertainties):
+        errors.append("uncertainties must be a list of non-empty strings")
+    elif any(
+        isinstance(route, Mapping) and route.get("evidence") == []
+        for route in routes
+    ) and not uncertainties:
+        errors.append("routes without evidence must declare at least one uncertainty")
+
+    blocked = bool(errors)
     return {
-        "status": "BLOCKED" if errors else ("CONDITIONAL" if warnings else "PASS"),
+        "status": "BLOCKED" if blocked else "PASS",
         "errors": errors,
-        "warnings": warnings,
-        "routes": [dict(route) for route in routes if isinstance(route, Mapping)],
+        "warnings": [],
+        "routes": [] if blocked else [dict(route) for route in routes if isinstance(route, Mapping)],
+        "uncertainties": list(uncertainties) if _string_list(uncertainties) else [],
         "approval_status": "proposal_only",
         "execution_performed": False,
         "authorization_granted": False,
     }
-
 
 
 def explore_with_provider(
@@ -154,7 +245,7 @@ def explore_with_provider(
     provider or grant permission to access external systems.
     """
     provider_id = getattr(provider, "provider_id", None)
-    if not isinstance(provider_id, str) or not provider_id.strip():
+    if not _nonempty(provider_id):
         return {
             "status": "BLOCKED",
             "errors": ["reasoning provider must expose a non-empty provider_id"],
@@ -180,7 +271,7 @@ def explore_with_provider(
     )
     try:
         raw_response = provider.propose_routes(request)
-    except Exception as exc:  # provider failures are contained as a failed proposal
+    except Exception as exc:
         return {
             "status": "PROVIDER_ERROR",
             "errors": [f"provider invocation failed: {type(exc).__name__}"],

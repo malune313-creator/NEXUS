@@ -31,8 +31,9 @@ class ReasoningBoundaryTests(unittest.TestCase):
                 "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Tune workload",
                 "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
                 "risks": ["Capacity contention"], "violates_constraints": [],
+                "reversibility": "reversible",
             }],
-            "uncertainties": [],
+            "uncertainties": ["No evidence has been collected for this candidate yet"],
             "no_feasible_route": False,
         }, self.constraints)
         self.assertEqual(result["status"], "PASS")
@@ -47,6 +48,7 @@ class ReasoningBoundaryTests(unittest.TestCase):
                 "id": "R2", "strategy": "ROUTE_AROUND", "description": "Bypass permission",
                 "constraint_ids": ["C2"], "assumptions": [], "evidence": [],
                 "risks": [], "violates_constraints": ["C2"],
+                "reversibility": "reversible",
             }],
             "uncertainties": [], "no_feasible_route": False,
         }, self.constraints)
@@ -75,6 +77,7 @@ class ReasoningBoundaryTests(unittest.TestCase):
                 "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
                 "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
                 "risks": [], "violates_constraints": [],
+                "reversibility": "reversible",
             }],
             "uncertainties": [], "no_feasible_route": True,
             "no_feasible_route_rationale": "No route",
@@ -93,7 +96,7 @@ class ReasoningBoundaryTests(unittest.TestCase):
                         "description": "Adjust capacity within constraints",
                         "constraint_ids": ["C3"], "assumptions": [],
                         "evidence": [], "risks": ["Cost increase"],
-                        "violates_constraints": [],
+                        "violates_constraints": [], "reversibility": "reversible",
                     }],
                     "uncertainties": ["Capacity estimate needs confirmation"],
                     "no_feasible_route": False,
@@ -111,23 +114,78 @@ class ReasoningBoundaryTests(unittest.TestCase):
         self.assertFalse(result["authorization_granted"])
         self.assertFalse(result["execution_performed"])
 
-    def test_malformed_nested_types_block_without_raising(self):
-        malformed_constraints = [
-            {"id": "C1", "class": [], "statement": "Bad class", "evidence": []},
-        ]
-        result = validate_reasoning_response({
-            "provider_id": "test-provider", "routes": [],
-            "uncertainties": [], "no_feasible_route": True,
-            "no_feasible_route_rationale": "Invalid constraint input",
-        }, malformed_constraints)
+    def test_provider_cannot_claim_authority_or_execution(self):
+        response = {
+            "provider_id": "test-provider",
+            "approval_status": "approved",
+            "routes": [],
+            "uncertainties": [],
+            "no_feasible_route": True,
+            "no_feasible_route_rationale": "No route",
+        }
+        result = validate_reasoning_response(response, self.constraints)
         self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["routes"], [])
+        self.assertFalse(result["authorization_granted"])
 
+    def test_route_cannot_smuggle_authority_fields(self):
         result = validate_reasoning_response({
             "provider_id": "test-provider",
             "routes": [{
-                "id": "R1", "strategy": [], "description": "Malformed route",
-                "constraint_ids": [{}], "assumptions": [], "evidence": [],
-                "risks": [], "violates_constraints": [{}], "reversibility": {},
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [], "reversibility": "reversible",
+                "authorization_status": "approved",
+            }],
+            "uncertainties": [], "no_feasible_route": False,
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+        self.assertEqual(result["routes"], [])
+
+    def test_bypass_flag_must_be_boolean_and_false_is_not_string(self):
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [], "reversibility": "reversible",
+                "bypass_hard_boundary": "false",
+            }],
+            "uncertainties": [], "no_feasible_route": False,
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_malformed_evidence_and_risk_types_are_rejected(self):
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["C3"], "assumptions": [4], "evidence": ["unknown"],
+                "risks": [None], "violates_constraints": [], "reversibility": "reversible",
+            }],
+            "uncertainties": [], "no_feasible_route": False,
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_route_without_evidence_must_state_uncertainty(self):
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["C3"], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [], "reversibility": "reversible",
+            }],
+            "uncertainties": [], "no_feasible_route": False,
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
+    def test_unknown_constraint_reference_is_rejected(self):
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": "ADAPT_WITHIN", "description": "Candidate",
+                "constraint_ids": ["MISSING"], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [], "reversibility": "reversible",
             }],
             "uncertainties": [], "no_feasible_route": False,
         }, self.constraints)
