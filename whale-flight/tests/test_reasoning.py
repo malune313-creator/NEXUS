@@ -1,6 +1,6 @@
 import unittest
 
-from whale_flight.reasoning import prepare_reasoning_request, validate_reasoning_response
+from whale_flight.reasoning import explore_with_provider, prepare_reasoning_request, validate_reasoning_response
 
 
 class ReasoningBoundaryTests(unittest.TestCase):
@@ -80,6 +80,52 @@ class ReasoningBoundaryTests(unittest.TestCase):
             "no_feasible_route_rationale": "No route",
         }, self.constraints)
         self.assertEqual(result["status"], "BLOCKED")
+
+    def test_provider_wrapper_invokes_and_validates_proposal(self):
+        class FakeProvider:
+            provider_id = "fake-provider"
+
+            def propose_routes(self, request):
+                self.request = request
+                return {
+                    "routes": [{
+                        "id": "R-1", "strategy": "ADAPT_WITHIN",
+                        "description": "Adjust capacity within constraints",
+                        "constraint_ids": ["C3"], "assumptions": [],
+                        "evidence": [], "risks": ["Cost increase"],
+                        "violates_constraints": [],
+                    }],
+                    "uncertainties": ["Capacity estimate needs confirmation"],
+                    "no_feasible_route": False,
+                }
+
+        provider = FakeProvider()
+        result = explore_with_provider(
+            provider,
+            goal_contract={"approved_goal": "Maintain availability"},
+            ocean_map={"blockage": "Capacity"},
+            constraints=self.constraints,
+        )
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["provider_response"]["provider_id"], "fake-provider")
+        self.assertFalse(result["authorization_granted"])
+        self.assertFalse(result["execution_performed"])
+
+    def test_provider_failure_is_contained(self):
+        class FailingProvider:
+            provider_id = "failing-provider"
+
+            def propose_routes(self, request):
+                raise RuntimeError("private provider detail")
+
+        result = explore_with_provider(
+            FailingProvider(),
+            goal_contract={"approved_goal": "Maintain availability"},
+            ocean_map={"blockage": "Capacity"},
+            constraints=self.constraints,
+        )
+        self.assertEqual(result["status"], "PROVIDER_ERROR")
+        self.assertNotIn("private provider detail", str(result))
 
 
 if __name__ == "__main__":
