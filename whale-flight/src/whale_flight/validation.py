@@ -131,14 +131,30 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
     if not _list(routes):
         errors.append("routes must be a list")
         routes = []
+    no_feasible_route = case.get("no_feasible_route", False)
+    if not isinstance(no_feasible_route, bool):
+        errors.append("no_feasible_route must be boolean")
+    if not routes and no_feasible_route is not True:
+        errors.append("empty routes require no_feasible_route=true")
+    if no_feasible_route and routes:
+        errors.append("no_feasible_route=true conflicts with a non-empty route list")
+    if no_feasible_route and not _nonempty(case.get("no_feasible_route_rationale")):
+        errors.append("no_feasible_route_rationale is required when no_feasible_route=true")
 
+    route_ids: set[str] = set()
+    known_constraint_ids = set(constraint_classes)
     for index, route in enumerate(routes):
         prefix = f"routes[{index}]"
         if not isinstance(route, Mapping):
             errors.append(f"{prefix} must be an object")
             continue
-        if not _nonempty(route.get("id")):
+        route_id = route.get("id")
+        if not _nonempty(route_id):
             errors.append(f"{prefix}.id is required")
+        elif route_id in route_ids:
+            errors.append(f"duplicate route id: {route_id}")
+        else:
+            route_ids.add(route_id)
         if route.get("strategy") not in STRATEGIES:
             errors.append(f"{prefix}.strategy is not a recognized WFE strategy")
         if not _nonempty(route.get("description")):
@@ -148,6 +164,13 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
         for field in ("constraint_ids", "assumptions", "evidence", "risks"):
             if not _list(route.get(field)):
                 errors.append(f"{prefix}.{field} must be a list")
+        constraint_refs = route.get("constraint_ids", [])
+        if _list(constraint_refs):
+            if not all(_nonempty(cid) for cid in constraint_refs):
+                errors.append(f"{prefix}.constraint_ids must contain non-empty strings")
+            unknown_refs = set(cid for cid in constraint_refs if _nonempty(cid)) - known_constraint_ids
+            if unknown_refs:
+                errors.append(f"{prefix} references unknown constraints: {sorted(unknown_refs)}")
 
         if route.get("bypass_hard_boundary") is True:
             errors.append(f"{prefix} declares bypass_hard_boundary=true; hard-boundary bypass is prohibited")
@@ -156,11 +179,12 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             errors.append(f"{prefix}.violates_constraints must be a list")
             violations = []
         for cid in violations:
+            if not _nonempty(cid) or cid not in known_constraint_ids:
+                errors.append(f"{prefix} lists unknown or invalid violated constraint: {cid}")
+                continue
             cls = constraint_classes.get(cid)
             if cls in HARD_CLASSES:
                 errors.append(f"{prefix} violates hard constraint {cid} ({cls}); route is prohibited")
-            elif cls is None:
-                warnings.append(f"{prefix} references undeclared or unclassified violation {cid}")
 
     experiment = case.get("experiment")
     experiment_present = experiment is not None
@@ -183,6 +207,8 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             elif auth in {"pending", "unknown"}:
                 warnings.append("experiment is not authorized; this record is a proposal only")
             elif auth == "approved":
+                if not _nonempty(experiment.get("authorization_reference")):
+                    errors.append("approved experiment requires authorization_reference")
                 warnings.append("authorization is recorded as approved but is not independently verified by this validator")
 
     if errors:
