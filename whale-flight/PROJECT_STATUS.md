@@ -40,7 +40,7 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 | 6 Modeling | PARTIAL | Six-stage state model, serializable run schema, local SQLite persistence, transactional expected-revision checks, append-only event chain and verified local backup implemented; distributed persistence remains pending |
 | 7 Architecture Design | PARTIAL | Independent WFE architecture and NEXUS integration contract drafted |
 | 8 Engineering | PROTOTYPE | Deterministic validator, workflow, exploration, and provider wrapper implemented |
-| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46071806321 passed 72/72 tests on Python 3.11; schema, corpus and SQLite persistence tests passed; L2 remains local single-host persistence/workflow coverage |
+| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46072263073 passed 72/72 tests on Python 3.11; schema, corpus and SQLite persistence tests passed; L2 remains local single-host persistence/workflow coverage |
 | 10 Problem Diagnosis & Resolution | NOT_STARTED | No formal defect-triage and root-cause cycle completed |
 | 11 Integration & System Testing | NOT_STARTED | No executable PNE/CIE adapter or end-to-end NEXUS integration |
 | 12 Optimization | NOT_STARTED | No performance, usability, or comparative optimization measurements |
@@ -55,10 +55,10 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 - Unit tests: **72/72 passed**.
 - Case and run schemas: validated against the Draft 2020-12 meta-schema; minimal case example and run snapshots conform.
 - Synthetic benchmark corpus: 30 cases across five domains, six per domain; corpus/key consistency and basic structural properties pass CI.
-- CI run 46072263073 passed on push; corresponding pull-request run 46072268406 was running at this snapshot.
+- CI run 46072263073 passed on push; corresponding pull-request run 46072268406 also passed.
 - Latest run uses Node 24-compatible versions of `actions/checkout` and `actions/setup-python`; the prior Node 20 deprecation warning is absent.
 
-This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, live integrations, persistence, or comparative effectiveness.
+This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, distributed/production-grade persistence, live integrations, or comparative effectiveness.
 
 ## Known limitations
 

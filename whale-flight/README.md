@@ -44,12 +44,14 @@ See `docs/WFE_DISTINCTIVENESS_BENCHMARK.md` for the proposed comparison against 
 
 ## Current engineering status
 
-Package version: 0.2.0. The current CI baseline passes 50/50 tests, including
-Draft 2020-12 schema conformance. The workflow has a monotonic in-memory revision
-counter and optional expected-revision guard. Durable persistence, atomic
-compare-and-swap, production adapters, live reasoning providers, comparative
-benchmarking, and NEXUS runtime integration remain out of scope for this
-prototype increment.
+Package version: 0.2.0. The current CI baseline passes 72/72 tests, including
+Draft 2020-12 schema conformance, provider-boundary adversarial tests, benchmark
+corpus integrity, and SQLite persistence tests. The workflow has a monotonic
+revision counter and expected-revision guard. Local SQLite persistence includes
+transactional writes, an append-only event hash chain, concurrent-writer checks,
+and verified local backups. Distributed storage, production adapters, live
+reasoning providers, comparative benchmarking, and NEXUS runtime integration
+remain out of scope for this prototype increment.
 
 
 ## Optional local persistence
