@@ -26,6 +26,7 @@ The initial implementation increment contains deterministic record validation an
 - [WFE architecture and NEXUS handoff](whale-flight/docs/ARCHITECTURE.md)
 - [14-stage delivery plan](whale-flight/docs/14_STAGE_DELIVERY_PLAN.md)
 - [Validation strategy](whale-flight/docs/VALIDATION_STRATEGY.md)
+- [WFE distinctiveness benchmark](whale-flight/docs/WFE_DISTINCTIVENESS_BENCHMARK.md)
 
 ## Engineering governance
 
