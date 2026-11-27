@@ -235,6 +235,24 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
         raise WorkflowError("WF-6 non-executed record must use not_applicable or not_needed recovery status")
 
 
+def _validate_run_prefix(outputs: Mapping[str, Any]) -> None:
+    """Revalidate every completed stage before trusting a caller-supplied snapshot."""
+    if "WF-1" in outputs:
+        _validate_wf1(outputs["WF-1"])
+    if "WF-2" in outputs:
+        _validate_wf2(outputs["WF-2"])
+    if "WF-3" in outputs:
+        _validate_wf3(outputs["WF-3"])
+    if "WF-4" in outputs:
+        _validate_wf4(outputs["WF-4"], outputs["WF-2"]["constraints"])
+    if "WF-5" in outputs:
+        _validate_wf5(
+            outputs["WF-5"],
+            outputs["WF-4"]["routes"],
+            outputs["WF-2"]["constraints"],
+        )
+
+
 def advance_stage(
     run: Mapping[str, Any],
     stage: str,
@@ -282,6 +300,15 @@ def advance_stage(
     history = run.get("history", [])
     if len(history) != expected_index or revision != expected_index:
         raise WorkflowError("run revision/history do not match the completed stage sequence")
+    for index, event in enumerate(history):
+        if (
+            not isinstance(event, Mapping)
+            or event.get("revision") != index + 1
+            or event.get("stage") != STAGES[index]
+            or event.get("status") != "recorded"
+        ):
+            raise WorkflowError("run history contains an invalid or out-of-order event")
+    _validate_run_prefix(outputs)
 
     if stage == "WF-1":
         _validate_wf1(payload)

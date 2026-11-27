@@ -99,6 +99,33 @@ class WorkflowTests(unittest.TestCase):
                 "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
             })
 
+    def test_tampered_constraint_register_is_revalidated(self):
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        run["stage_outputs"]["WF-2"] = dict(run["stage_outputs"]["WF-2"])
+        run["stage_outputs"]["WF-2"]["constraints"] = [
+            dict(run["stage_outputs"]["WF-2"]["constraints"][0], **{"class": "C8"})
+        ]
+        with self.assertRaisesRegex(WorkflowError, "class must be C1-C7"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Tampered constraint register", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
+    def test_tampered_history_event_is_rejected(self):
+        run = complete_prefix()
+        run = dict(run)
+        run["history"] = list(run["history"])
+        run["history"][1] = dict(run["history"][1], stage="WF-5")
+        with self.assertRaisesRegex(WorkflowError, "history contains an invalid"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "History tampered", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
     def test_stages_must_be_sequential(self):
         run = create_run("r", "p")
         with self.assertRaises(WorkflowError):
