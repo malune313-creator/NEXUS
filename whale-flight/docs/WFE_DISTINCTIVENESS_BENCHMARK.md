@@ -3,7 +3,7 @@
 **Status:** Protocol proposal + synthetic 30-case corpus draft; not preregistered or executed  
 **Purpose:** Test whether the integrated WF-1…WF-6 method adds measurable decision value beyond established structured problem-solving methods.
 
-See also [RESEARCH_FINDINGS.md](RESEARCH_FINDINGS.md) for the desk-research synthesis and design implications.
+See also the [scoring rubric](WF_DB1_SCORING_RUBRIC.md) and [RESEARCH_FINDINGS.md](RESEARCH_FINDINGS.md) for the desk-research synthesis and design implications.
 
 ## 1. Research question
 
