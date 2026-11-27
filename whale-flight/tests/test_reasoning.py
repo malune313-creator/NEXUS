@@ -111,6 +111,28 @@ class ReasoningBoundaryTests(unittest.TestCase):
         self.assertFalse(result["authorization_granted"])
         self.assertFalse(result["execution_performed"])
 
+    def test_malformed_nested_types_block_without_raising(self):
+        malformed_constraints = [
+            {"id": "C1", "class": [], "statement": "Bad class", "evidence": []},
+        ]
+        result = validate_reasoning_response({
+            "provider_id": "test-provider", "routes": [],
+            "uncertainties": [], "no_feasible_route": True,
+            "no_feasible_route_rationale": "Invalid constraint input",
+        }, malformed_constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
+        result = validate_reasoning_response({
+            "provider_id": "test-provider",
+            "routes": [{
+                "id": "R1", "strategy": [], "description": "Malformed route",
+                "constraint_ids": [{}], "assumptions": [], "evidence": [],
+                "risks": [], "violates_constraints": [{}], "reversibility": {},
+            }],
+            "uncertainties": [], "no_feasible_route": False,
+        }, self.constraints)
+        self.assertEqual(result["status"], "BLOCKED")
+
     def test_provider_failure_is_contained(self):
         class FailingProvider:
             provider_id = "failing-provider"

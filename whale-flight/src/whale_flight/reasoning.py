@@ -92,7 +92,8 @@ def validate_reasoning_response(
             errors.append(f"{prefix}.id must be unique and non-empty")
             continue
         seen.add(rid)
-        if route.get("strategy") not in STRATEGIES:
+        strategy = route.get("strategy")
+        if not isinstance(strategy, str) or strategy not in STRATEGIES:
             errors.append(f"{prefix}.strategy is invalid")
         if not isinstance(route.get("description"), str) or not route["description"].strip():
             errors.append(f"{prefix}.description is required")
