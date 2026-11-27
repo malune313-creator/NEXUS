@@ -111,6 +111,31 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(report.authorization_verified)
         self.assertFalse(report.execution_performed)
 
+    def test_unknown_constraint_reference_blocks(self):
+        case = valid_case()
+        case["routes"][0]["constraint_ids"] = ["C-MISSING"]
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+        self.assertTrue(any("unknown constraints" in error for error in report.errors))
+
+    def test_no_feasible_route_must_be_explicit(self):
+        case = valid_case()
+        case["routes"] = []
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+        case["no_feasible_route"] = True
+        case["no_feasible_route_rationale"] = "No route currently satisfies the approved invariants"
+        report = validate_case(case)
+        self.assertEqual(report.status, "PASS")
+
+    def test_duplicate_route_ids_block(self):
+        case = valid_case()
+        duplicate = dict(case["routes"][0])
+        case["routes"].append(duplicate)
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+        self.assertTrue(any("duplicate route id" in error for error in report.errors))
+
 
 if __name__ == "__main__":
     unittest.main()
