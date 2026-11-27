@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/nexus/whale-flight/case.schema.json",
+  "title": "WHALE FLIGHT Case Record",
+  "description": "Structural input contract for deterministic WFE record validation. This schema does not validate evidence truth or authorize actions.",
+  "type": "object",
+  "required": ["goal_contract", "constraints", "routes"],
+  "properties": {
+    "case_id": {"type": "string", "minLength": 1},
+    "goal_contract": {
+      "type": "object",
+      "required": ["approved_goal", "success_criteria", "goal_invariants", "forbidden_tradeoffs"],
+      "properties": {
+        "approved_goal": {"type": "string", "minLength": 1},
+        "success_criteria": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "goal_invariants": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+        "forbidden_tradeoffs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      },
+      "additionalProperties": true
+    },
+    "constraints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "statement", "class", "evidence"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "statement": {"type": "string", "minLength": 1},
+          "class": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]},
+          "evidence": {"type": "array"},
+          "next_discriminating_test": {"type": "string"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "strategy", "description", "constraint_ids", "assumptions", "evidence", "risks", "reversibility", "violates_constraints"],
+        "properties": {
+          "id": {"type": "string", "minLength": 1},
+          "strategy": {"enum": ["ACCEPT_AND_CONTROL", "ADAPT_WITHIN", "ROUTE_AROUND", "TRANSFORM_SYSTEM", "CHALLENGE_ASSUMPTION", "DEFER_STOP_ESCALATE"]},
+          "description": {"type": "string", "minLength": 1},
+          "constraint_ids": {"type": "array", "items": {"type": "string"}},
+          "assumptions": {"type": "array"},
+          "evidence": {"type": "array"},
+          "risks": {"type": "array"},
+          "reversibility": {"enum": ["reversible", "partially_reversible", "irreversible", "unknown"]},
+          "violates_constraints": {"type": "array", "items": {"type": "string"}},
+          "bypass_hard_boundary": {"type": "boolean"}
+        },
+        "additionalProperties": true
+      }
+    },
+    "experiment": {"type": ["object", "null"]}
+  },
+  "additionalProperties": true
+}
