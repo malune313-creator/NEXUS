@@ -154,7 +154,13 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
             raise WorkflowError(f"{prefix} declares prohibited hard-boundary bypass")
 
 
-def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None:
+def _validate_wf5(
+    p: Mapping[str, Any],
+    routes: list[Mapping[str, Any]],
+    constraints: list[Mapping[str, Any]],
+) -> None:
+    # Revalidate caller-supplied prior state; a forged/tampered run snapshot is untrusted.
+    _validate_wf4({"routes": routes}, constraints)
     _require_text(p, ("decision_owner", "rationale"), "WF-5")
     _require_list(p, ("criteria", "tradeoffs", "residual_risks"), "WF-5")
     decision = p.get("decision")
@@ -286,10 +292,15 @@ def advance_stage(
     elif stage == "WF-5":
         if "WF-4" not in outputs:
             raise WorkflowError("WF-5 requires a completed WF-4 Strategy Portfolio")
-        _validate_wf5(payload, outputs["WF-4"]["routes"])
+        _validate_wf5(payload, outputs["WF-4"]["routes"], outputs["WF-2"]["constraints"])
     elif stage == "WF-6":
         if "WF-5" not in outputs:
             raise WorkflowError("WF-6 requires a completed WF-5 decision record")
+        _validate_wf5(
+            outputs["WF-5"],
+            outputs["WF-4"]["routes"],
+            outputs["WF-2"]["constraints"],
+        )
         _validate_wf6(payload, outputs["WF-5"])
 
     new_run = deepcopy(dict(run))
