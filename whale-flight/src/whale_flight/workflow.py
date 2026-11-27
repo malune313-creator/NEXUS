@@ -129,10 +129,16 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
         for field in ("constraint_ids", "assumptions", "evidence", "risks", "violates_constraints"):
             if not isinstance(route.get(field), list):
                 raise WorkflowError(f"{prefix}.{field} must be a list")
+        for field in ("constraint_ids", "assumptions", "violates_constraints"):
+            if not all(_text(item) for item in route[field]):
+                raise WorkflowError(f"{prefix}.{field} must contain only non-empty strings")
         unknown = set(route["constraint_ids"]) - set(class_by_id)
         if unknown:
             raise WorkflowError(f"{prefix} references unknown constraints: {sorted(unknown)}")
         violations = set(route["violates_constraints"])
+        unknown_violations = violations - set(class_by_id)
+        if unknown_violations:
+            raise WorkflowError(f"{prefix} lists unknown violated constraints: {sorted(unknown_violations)}")
         hard_violations = sorted(cid for cid in violations if class_by_id.get(cid) in HARD_CLASSES)
         if hard_violations:
             raise WorkflowError(f"{prefix} violates non-bypassable C1/C2 constraints: {hard_violations}")
@@ -144,10 +150,12 @@ def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None
     decision = p.get("decision")
     if decision not in {"select_route", "defer", "stop", "escalate"}:
         raise WorkflowError("WF-5.decision must be select_route, defer, stop, or escalate")
+    selected_route = None
     if decision == "select_route":
         selected = p.get("selected_route_id")
         if not _text(selected) or selected not in {r["id"] for r in routes}:
             raise WorkflowError("WF-5.selected_route_id must identify a route in WF-4")
+        selected_route = next(route for route in routes if route["id"] == selected)
     elif p.get("selected_route_id") is not None:
         raise WorkflowError("WF-5.selected_route_id must be null when decision is not select_route")
     experiment = p.get("experiment")
@@ -161,11 +169,18 @@ def _validate_wf5(p: Mapping[str, Any], routes: list[Mapping[str, Any]]) -> None
         if experiment.get("authorization_status") != "approved":
             # A proposed experiment is still a valid record; it is not executable.
             pass
-    if decision == "select_route" and p.get("rationale") is None:
-        raise WorkflowError("WF-5.rationale must be provided")
+    if decision == "select_route" and not _text(p.get("rationale")):
+        raise WorkflowError("WF-5.rationale must be a non-empty explanation")
+    if decision == "select_route" and selected_route["reversibility"] in {"irreversible", "unknown"} and experiment is None:
+        raise WorkflowError("WF-5 requires a bounded experiment contract for irreversible or unknown-reversibility routes")
+    if isinstance(experiment, Mapping):
+        if experiment.get("authorization_status") == "denied":
+            raise WorkflowError("WF-5 experiment authorization is denied; do not advance with this experiment")
+        if experiment.get("authorization_status") == "approved" and not _text(experiment.get("authorization_reference")):
+            raise WorkflowError("WF-5 approved experiment requires an external authorization_reference")
 
 
-def _validate_wf6(p: Mapping[str, Any]) -> None:
+def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> None:
     if p.get("execution_status") not in {"executed", "not_executed"}:
         raise WorkflowError("WF-6.execution_status must be executed or not_executed")
     if p.get("disposition") not in DISPOSITIONS:
@@ -176,9 +191,17 @@ def _validate_wf6(p: Mapping[str, Any]) -> None:
     if not isinstance(p.get("evidence"), list):
         raise WorkflowError("WF-6.evidence must be a list")
     if p["execution_status"] == "executed":
+        if prior_decision.get("decision") != "select_route":
+            raise WorkflowError("WF-6 cannot record execution when WF-5 did not select a candidate route")
         _require_text(p, ("execution_authorization_reference", "execution_performed_by"), "WF-6")
         if not p["evidence"]:
             raise WorkflowError("WF-6 executed outcomes require evidence references")
+        experiment = prior_decision.get("experiment")
+        if isinstance(experiment, Mapping):
+            if experiment.get("authorization_status") != "approved":
+                raise WorkflowError("WF-6 execution cannot follow an experiment without recorded external approval")
+            if p.get("execution_authorization_reference") != experiment.get("authorization_reference"):
+                raise WorkflowError("WF-6 authorization reference does not match the WF-5 approved experiment contract")
     if p["execution_status"] == "not_executed" and p.get("disposition") in {"adopt", "iterate", "rollback"}:
         raise WorkflowError("WF-6 cannot adopt, iterate, or rollback work that was not executed")
 
@@ -222,7 +245,7 @@ def advance_stage(run: Mapping[str, Any], stage: str, payload: Mapping[str, Any]
     elif stage == "WF-6":
         if "WF-5" not in outputs:
             raise WorkflowError("WF-6 requires a completed WF-5 decision record")
-        _validate_wf6(payload)
+        _validate_wf6(payload, outputs["WF-5"])
 
     new_run = deepcopy(dict(run))
     new_run["stage_outputs"][stage] = deepcopy(dict(payload))
