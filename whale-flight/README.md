@@ -25,8 +25,10 @@ The first software increment provides deterministic record validation and hard-b
 - docs/: protocol, architecture, delivery plan, validation strategy
 
 ## Install and run tests
-    python -m pip install -e .
-    python -m unittest discover -s tests -v
+From the repository root:
+
+    python -m pip install -e ./whale-flight
+    python -m unittest discover -s whale-flight/tests -v
 
 ## Readiness
 Foundation only. Passing local record-validation tests does not establish reasoning quality, real-world effectiveness, integration, security assurance, or production readiness.
