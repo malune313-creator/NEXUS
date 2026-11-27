@@ -2,7 +2,7 @@
 
 **Repository status:** Architecture and specialist-engine foundation  
 **Current architecture target:** NEXUS v4.6.0-candidate  
-**Default branch:** main (protected from this development stream)
+**Default branch:** main (left unchanged by this development stream)
 
 NEXUS is an evidence-led project methodology and governance framework. It maintains project orientation, change-impact awareness, validation discipline, and decision handoffs. It is not itself an autonomous runtime, execution orchestrator, policy authority, or risk engine.
 
