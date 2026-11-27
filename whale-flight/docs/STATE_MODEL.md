@@ -89,3 +89,13 @@ The schema validates the basic stage/status envelope and prevents WFE authorizat
 or execution flags from being asserted as true. The Python workflow also enforces
 revision/history sequence consistency. Neither schema nor in-memory validation
 provides durable storage, cryptographic authenticity, or distributed locking.
+
+
+## Durable local storage adapter
+
+The package now includes an optional SQLiteRunStore adapter. It persists canonical
+run JSON and append-only stage events, checks the caller's expected revision inside
+a SQLite write transaction, and verifies state/event SHA-256 hashes on reads.
+The adapter is local file-backed persistence; it is not a distributed database,
+identity provider, authorization service, encryption layer, or backup system.
+See PERSISTENCE.md for operational boundaries and usage.

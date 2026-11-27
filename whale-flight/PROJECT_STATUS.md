@@ -22,8 +22,9 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 - Added C1–C7 strategy-family exploration prompts.
 - Added a model-agnostic `ReasoningProvider` protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation of untrusted candidate proposals.
 - Added NEXUS PNE/CIE integration contract, state model, 14-stage delivery plan, validation strategy, research synthesis, a 30-case synthetic benchmark corpus, separate evaluator key, and blinded scoring rubric draft.
-- Added 54 offline unit tests across validation, workflow, exploration, provider boundaries, JSON Schema conformance, and benchmark-corpus integrity.
-- Added monotonic in-memory workflow revisions and optional expected-revision stale-write rejection; production adapters must supply the revision they read.
+- Added 62 offline unit tests across validation, workflow, exploration, provider boundaries, JSON Schema conformance, benchmark-corpus integrity and SQLite persistence.
+- Added monotonic workflow revisions and expected-revision stale-write rejection.
+- Added a file-backed SQLiteRunStore with transactional expected-revision checks, append-only event rows, a SHA-256 event hash chain, and state/history integrity verification.
 - Added Draft 2020-12 conformance tests for both case records and serializable workflow-run envelopes; CI installs the schema validator.
 - Added GitHub Actions CI using Node 24-compatible action versions.
 
@@ -36,10 +37,10 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 | 3 Exploration | PROTOTYPE | Strategy-family exploration and provider-neutral reasoning boundary implemented |
 | 4 Evaluation | PREPARATION | 30 synthetic cases (5 domains × 6), separate evaluator key and scoring rubric draft created; not independently reviewed, preregistered or executed |
 | 5 Requirements & Specification | PARTIAL | Protocol, JSON Schema, workflow contracts, and acceptance criteria drafted; formal owner sign-off pending |
-| 6 Modeling | PARTIAL | Six-stage state model, monotonic revision counter, and caller-supplied expected-revision guard implemented; durable storage/atomic concurrency remain pending |
+| 6 Modeling | PARTIAL | Six-stage state model, serializable run schema, local SQLite persistence, transactional expected-revision checks and append-only event chain implemented; distributed persistence remains pending |
 | 7 Architecture Design | PARTIAL | Independent WFE architecture and NEXUS integration contract drafted |
 | 8 Engineering | PROTOTYPE | Deterministic validator, workflow, exploration, and provider wrapper implemented |
-| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46071587823 passed 54/54 tests on Python 3.11; Draft 2020-12 case/run schemas and corpus integrity validated; L2 remains in-memory WF-1…WF-6 transition coverage |
+| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46071806321 passed 62/62 tests on Python 3.11; schema, corpus and SQLite persistence tests passed; L2 remains local single-host persistence/workflow coverage |
 | 10 Problem Diagnosis & Resolution | NOT_STARTED | No formal defect-triage and root-cause cycle completed |
 | 11 Integration & System Testing | NOT_STARTED | No executable PNE/CIE adapter or end-to-end NEXUS integration |
 | 12 Optimization | NOT_STARTED | No performance, usability, or comparative optimization measurements |
@@ -48,13 +49,13 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 
 ## Validation evidence
 
-- GitHub Actions run **46071587823** completed successfully.
+- GitHub Actions run **46071806321** completed successfully.
 - Python version: **3.11**.
 - Package installation: successful.
-- Unit tests: **54/54 passed**.
+- Unit tests: **62/62 passed**.
 - Case and run schemas: validated against the Draft 2020-12 meta-schema; minimal case example and run snapshots conform.
 - Synthetic benchmark corpus: 30 cases across five domains, six per domain; corpus/key consistency and basic structural properties pass CI.
-- CI run 46071587823 passed on push; corresponding pull-request run 46071582439 also passed.
+- CI run 46071806321 passed on push; corresponding pull-request run 46071812653 also passed.
 - Latest run uses Node 24-compatible versions of `actions/checkout` and `actions/setup-python`; the prior Node 20 deprecation warning is absent.
 
 This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, live integrations, persistence, or comparative effectiveness.
@@ -65,9 +66,10 @@ This is offline L0/L1 plus narrow L2 evidence. It does not establish provider re
 - Strategy-family prompts expand exploration but do not prove that proposed routes are novel, optimal, or feasible.
 - Provider outputs are untrusted proposals; WFE does not approve routes, authorize experiments, or execute external actions.
 - A recorded external authorization reference is not independently verified by WFE.
-- No durable persistence, atomic compare-and-swap, distributed locking, immutable event store, or identity verification exists. The optional expected_revision check is an in-process stale-snapshot guard only when the caller supplies the revision it read.
+- Local SQLite durability, transactional expected_revision checks and append-only event hashing are implemented. Distributed/multi-host storage, encryption, identity verification, authorization, backups, disaster recovery and a trusted external audit sink are not implemented.
 - No executable PNE/CIE adapter, NEXUS runtime integration, or orchestrator exists in this branch.
 - The 30-case benchmark corpus and scoring rubric are synthetic drafts; they have not been independently reviewed, frozen, preregistered or executed. No baseline/TRIZ/WFE comparison exists.
+- SQLite hash chains and database triggers are not protection against a privileged attacker who can rewrite the database and all hashes; stronger assurance requires an external signature or trusted immutable audit sink.
 - No L3 integration or L4 full-system evidence exists.
 
 ## Next justified actions
@@ -77,7 +79,8 @@ This is offline L0/L1 plus narrow L2 evidence. It does not establish provider re
 3. Select and implement one reference reasoning provider behind the provider-neutral interface; keep secrets and network permissions outside the core.
 4. Obtain independent review of the synthetic benchmark corpus, evaluator key and scoring rubric; freeze/hash and preregister comparators, thresholds and stopping rules.
 5. Execute the benchmark with blinded review and report negative/inconclusive results.
-6. Build fixture-driven PNE/CIE adapter tests, then perform L3 integration only after WFE's independent contracts stabilize.
-7. Complete independent security/architecture review and owner acceptance before release.
+6. Complete persistence fault/crash tests, backup/restore drills, and independent security review before operational use.
+7. Build fixture-driven PNE/CIE adapter tests, then perform L3 integration only after WFE's independent contracts stabilize.
+8. Complete independent security/architecture review and owner acceptance before release.
 
 The draft PR remains open and unmerged. The default `main` branch is unchanged. No task is accepted or release-ready solely because a file or commit exists.

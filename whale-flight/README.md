@@ -50,3 +50,11 @@ counter and optional expected-revision guard. Durable persistence, atomic
 compare-and-swap, production adapters, live reasoning providers, comparative
 benchmarking, and NEXUS runtime integration remain out of scope for this
 prototype increment.
+
+
+## Optional local persistence
+
+The SQLiteRunStore adapter provides file-backed run persistence, transactional
+expected-revision checks, and an append-only event hash chain. It does not provide
+distributed storage, identity verification, authorization, encryption, or backups.
+See [PERSISTENCE.md](docs/PERSISTENCE.md) before using it beyond local development.
