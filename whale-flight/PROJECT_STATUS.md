@@ -70,11 +70,12 @@ No task is considered verified or accepted merely because a file or commit exist
 - Added a model-agnostic ReasoningProvider protocol and deterministic validation boundary for untrusted proposals. No provider is bundled or invoked.
 - Added a proposed 30-case distinctiveness/utility benchmark and literature anchors.
 - Added desk-research synthesis and an explicit six-stage workflow state model.
-- Authored 29 offline unit-test cases across validation, workflow, exploration, and reasoning-provider modules.
+- Authored 30 offline unit-test cases across validation, workflow, exploration, and reasoning-provider modules.
+- GitHub Actions run 46070203943 completed successfully: package installation succeeded and all 30 unittest cases passed (Python 3.11).
 - Parsed the case JSON Schema and minimal example as valid JSON; this is syntax validation only, not full JSON Schema validation.
 
 ## Validation status correction
 
-Twenty-nine test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. A green GitHub Actions run has not been observed in the repository status checks at this snapshot, and no local Python test run is recorded in this work session. Therefore these tests are **AUTHORED / NOT VERIFIED AS EXECUTED**. Do not report them as passing.
+Thirty test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070203943 completed successfully on Python 3.11: package installation succeeded and all 30 tests passed. This is L0/L1 offline evidence only; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
 
 The draft PR remains open and unmerged. Main is unchanged.
