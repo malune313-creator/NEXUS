@@ -21,7 +21,7 @@ NEXUS is an evidence-led project methodology and governance framework. It mainta
 
 The WFE implementation is being developed independently under [whale-flight/](whale-flight/). It preserves the six-stage WF-1…WF-6 protocol and C1–C7 constraint taxonomy.
 
-The current independent prototype is packaged as WHALE FLIGHT 0.2.0. Its latest CI run passes 44/44 tests, including Draft 2020-12 schema conformance and in-memory revision/stale-write checks. This is not yet a release-ready or integrated runtime. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
+The current independent prototype is packaged as WHALE FLIGHT 0.2.0. Its latest CI run passes 50/50 tests, including Draft 2020-12 schema conformance and in-memory revision/stale-write checks. This is not yet a release-ready or integrated runtime. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
 - [WFE protocol](whale-flight/docs/PROTOCOL.md)
 - [NEXUS PNE/CIE integration contract](whale-flight/docs/NEXUS_INTEGRATION_CONTRACT.md)
 - [WFE architecture and NEXUS handoff](whale-flight/docs/ARCHITECTURE.md)

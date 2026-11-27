@@ -44,7 +44,7 @@ See `docs/WFE_DISTINCTIVENESS_BENCHMARK.md` for the proposed comparison against 
 
 ## Current engineering status
 
-Package version: 0.2.0. The current CI baseline passes 44/44 tests, including
+Package version: 0.2.0. The current CI baseline passes 50/50 tests, including
 Draft 2020-12 schema conformance. The workflow has a monotonic in-memory revision
 counter and optional expected-revision guard. Durable persistence, atomic
 compare-and-swap, production adapters, live reasoning providers, comparative

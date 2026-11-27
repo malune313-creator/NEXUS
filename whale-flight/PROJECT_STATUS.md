@@ -15,16 +15,16 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 - Located and inspected the prior WF-1…WF-6 protocol and C1–C7 taxonomy.
 - Inspected the NEXUS v4.6.0-candidate WFE/PNE/CIE integration definition.
 - Preserved the canonical six-stage protocol in `docs/PROTOCOL.md`.
-- Added independent WFE package structure, Python packaging, case schema, example, and documentation.
+- Added independent WFE package structure, Python packaging, case/run schemas, example, and documentation.
 - Implemented deterministic case validation with strict route references and C1/C2 hard-boundary rejection.
 - Implemented a pure, sequential WF-1…WF-6 state machine.
 - Added C6 discriminating-test gates, decision-owner/rationale/trade-off requirements, experiment authorization-reference linkage, baseline comparison, unexpected-effect recording, recovery gates, and reopening triggers.
 - Added C1–C7 strategy-family exploration prompts.
 - Added a model-agnostic `ReasoningProvider` protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation of untrusted candidate proposals.
 - Added NEXUS PNE/CIE integration contract, state model, 14-stage delivery plan, validation strategy, research synthesis, and 30-case benchmark protocol.
-- Added 44 offline unit tests across validation, workflow, exploration, provider boundaries, and JSON Schema conformance.
+- Added 50 offline unit tests across validation, workflow, exploration, provider boundaries, and JSON Schema conformance.
 - Added monotonic in-memory workflow revisions and optional expected-revision stale-write rejection; production adapters must supply the revision they read.
-- Added full Draft 2020-12 schema conformance tests and CI installation of the schema validator.
+- Added Draft 2020-12 conformance tests for both case records and serializable workflow-run envelopes; CI installs the schema validator.
 - Added GitHub Actions CI using Node 24-compatible action versions.
 
 ## Lifecycle position (14-stage model)
@@ -39,7 +39,7 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 | 6 Modeling | PARTIAL | Six-stage state model, monotonic revision counter, and caller-supplied expected-revision guard implemented; durable storage/atomic concurrency remain pending |
 | 7 Architecture Design | PARTIAL | Independent WFE architecture and NEXUS integration contract drafted |
 | 8 Engineering | PROTOTYPE | Deterministic validator, workflow, exploration, and provider wrapper implemented |
-| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46070967184 passed 44/44 tests on Python 3.11; Draft 2020-12 schema and example are validated; L2 remains in-memory WF-1…WF-6 transition coverage |
+| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46070967184 passed 50/50 tests on Python 3.11; Draft 2020-12 schema and example are validated; L2 remains in-memory WF-1…WF-6 transition coverage |
 | 10 Problem Diagnosis & Resolution | NOT_STARTED | No formal defect-triage and root-cause cycle completed |
 | 11 Integration & System Testing | NOT_STARTED | No executable PNE/CIE adapter or end-to-end NEXUS integration |
 | 12 Optimization | NOT_STARTED | No performance, usability, or comparative optimization measurements |
@@ -51,9 +51,9 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 - GitHub Actions run **46070415140** completed successfully.
 - Python version: **3.11**.
 - Package installation: successful.
-- Unit tests: **44/44 passed**.
+- Unit tests: **50/50 passed**.
 - Case schema: validated against the Draft 2020-12 meta-schema; minimal example conforms to the schema.
-- CI run 46070967184 also passed on the pull-request event; push run 46070961961 passed.
+- CI run 46071295753 passed on the push event; the corresponding pull-request run was still completing at this snapshot.
 - Latest run uses Node 24-compatible versions of `actions/checkout` and `actions/setup-python`; the prior Node 20 deprecation warning is absent.
 
 This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, live integrations, persistence, or comparative effectiveness.

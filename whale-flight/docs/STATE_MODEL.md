@@ -80,3 +80,12 @@ advance_stage. A mismatch is rejected as a stale-write conflict; the core does
 not implement storage, atomic compare-and-swap, distributed locking, or identity
 verification. Omitting expected_revision is retained only for backward-compatible
 single-writer/offline use and must not be treated as concurrency-safe.
+
+
+## Serialized run schema
+
+The repository includes schemas/run.schema.json for the serializable run envelope.
+The schema validates the basic stage/status envelope and prevents WFE authorization
+or execution flags from being asserted as true. The Python workflow also enforces
+revision/history sequence consistency. Neither schema nor in-memory validation
+provides durable storage, cryptographic authenticity, or distributed locking.
