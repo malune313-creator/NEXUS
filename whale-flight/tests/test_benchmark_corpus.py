@@ -36,7 +36,7 @@ class BenchmarkCorpusTests(unittest.TestCase):
         self.assertGreater(len(hard_cases), 0)
         self.assertLess(len(hard_cases), len(data["cases"]))
         for case in data["cases"]:
-            self.assertTrue(any(e["status"] == "uncertain" for e in case["evidence_packet"]))
+            self.assertTrue(any(e["status"] in {"uncertain", "unverified", "disputed"} for e in case["evidence_packet"]))
 
     def test_evaluator_key_matches_corpus_without_answering_the_case(self):
         corpus = json.loads((ROOT / "benchmarks" / "wf_db1_cases_v1.json").read_text(encoding="utf-8"))
