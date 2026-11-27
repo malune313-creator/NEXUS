@@ -99,7 +99,7 @@ def _validate_wf2(p: Mapping[str, Any]) -> None:
         if not _text(cid) or cid in seen:
             raise WorkflowError(f"{prefix}.id must be unique and non-empty")
         seen.add(cid)
-        if cls not in CONSTRAINT_CLASSES:
+        if not isinstance(cls, str) or cls not in CONSTRAINT_CLASSES:
             raise WorkflowError(f"{prefix}.class must be C1-C7")
         if not _text(item.get("statement")):
             raise WorkflowError(f"{prefix}.statement is required")
@@ -130,10 +130,12 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
         if not _text(rid) or rid in seen:
             raise WorkflowError(f"{prefix}.id must be unique and non-empty")
         seen.add(rid)
-        if route.get("strategy") not in STRATEGIES:
+        strategy = route.get("strategy")
+        if not isinstance(strategy, str) or strategy not in STRATEGIES:
             raise WorkflowError(f"{prefix}.strategy is not a recognized strategy")
         _require_text(route, ("description",), prefix)
-        if route.get("reversibility") not in REVERSIBILITY:
+        reversibility = route.get("reversibility")
+        if not isinstance(reversibility, str) or reversibility not in REVERSIBILITY:
             raise WorkflowError(f"{prefix}.reversibility is invalid")
         for field in ("constraint_ids", "assumptions", "risks", "violates_constraints"):
             if not _string_list(route.get(field)):
@@ -150,7 +152,10 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
         hard_violations = sorted(cid for cid in violations if class_by_id.get(cid) in HARD_CLASSES)
         if hard_violations:
             raise WorkflowError(f"{prefix} violates non-bypassable C1/C2 constraints: {hard_violations}")
-        if route.get("bypass_hard_boundary") is True:
+        bypass = route.get("bypass_hard_boundary", False)
+        if not isinstance(bypass, bool):
+            raise WorkflowError(f"{prefix}.bypass_hard_boundary must be boolean")
+        if bypass:
             raise WorkflowError(f"{prefix} declares prohibited hard-boundary bypass")
 
 
@@ -164,7 +169,7 @@ def _validate_wf5(
     _require_text(p, ("decision_owner", "rationale"), "WF-5")
     _require_list(p, ("criteria", "tradeoffs", "residual_risks"), "WF-5")
     decision = p.get("decision")
-    if decision not in {"select_route", "defer", "stop", "escalate"}:
+    if not isinstance(decision, str) or decision not in {"select_route", "defer", "stop", "escalate"}:
         raise WorkflowError("WF-5.decision must be select_route, defer, stop, or escalate")
     selected_route = None
     if decision == "select_route":
@@ -180,7 +185,8 @@ def _validate_wf5(
             raise WorkflowError("WF-5.experiment must be an object")
         _require_text(experiment, EXPERIMENT_FIELDS, "WF-5.experiment")
         _require_list(experiment, ("guardrails", "stop_conditions"), "WF-5.experiment")
-        if experiment.get("authorization_status") not in {"not_required", "pending", "approved", "denied", "unknown"}:
+        auth_status = experiment.get("authorization_status")
+        if not isinstance(auth_status, str) or auth_status not in {"not_required", "pending", "approved", "denied", "unknown"}:
             raise WorkflowError("WF-5.experiment.authorization_status is invalid")
         if experiment.get("authorization_status") != "approved":
             # A proposed experiment is still a valid record; it is not executable.
@@ -195,9 +201,11 @@ def _validate_wf5(
 
 
 def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> None:
-    if p.get("execution_status") not in {"executed", "not_executed"}:
+    execution_status = p.get("execution_status")
+    if not isinstance(execution_status, str) or execution_status not in {"executed", "not_executed"}:
         raise WorkflowError("WF-6.execution_status must be executed or not_executed")
-    if p.get("disposition") not in DISPOSITIONS:
+    disposition = p.get("disposition")
+    if not isinstance(disposition, str) or disposition not in DISPOSITIONS:
         raise WorkflowError("WF-6.disposition is invalid")
     _require_text(p, ("reopen_trigger", "owner"), "WF-6")
     if not isinstance(p.get("actual_results"), Mapping):
@@ -208,7 +216,8 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
         raise WorkflowError("WF-6.baseline_comparison.summary is required")
     if not _string_list(p.get("unexpected_effects")):
         raise WorkflowError("WF-6.unexpected_effects must be a list of non-empty strings")
-    if p.get("recovery_status") not in {"not_needed", "restored", "pending", "failed", "not_applicable"}:
+    recovery_status = p.get("recovery_status")
+    if not isinstance(recovery_status, str) or recovery_status not in {"not_needed", "restored", "pending", "failed", "not_applicable"}:
         raise WorkflowError("WF-6.recovery_status is invalid")
     if not _reference_list(p.get("evidence")):
         raise WorkflowError("WF-6.evidence must contain objects with source, ref, or id")

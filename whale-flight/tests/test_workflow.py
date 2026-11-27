@@ -126,6 +126,68 @@ class WorkflowTests(unittest.TestCase):
                 "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
             })
 
+    def test_malformed_enum_types_fail_closed(self):
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        wf4 = dict(run["stage_outputs"]["WF-4"])
+        wf4["routes"] = [dict(wf4["routes"][0], strategy=[])]
+        run["stage_outputs"]["WF-4"] = wf4
+        with self.assertRaisesRegex(WorkflowError, "strategy is not a recognized"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Invalid prior route", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        wf2 = dict(run["stage_outputs"]["WF-2"])
+        wf2["constraints"] = [dict(wf2["constraints"][0], **{"class": []})]
+        run["stage_outputs"]["WF-2"] = wf2
+        with self.assertRaisesRegex(WorkflowError, "class must be C1-C7"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Invalid prior constraint", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        wf4 = dict(run["stage_outputs"]["WF-4"])
+        wf4["routes"] = [dict(wf4["routes"][0], **{"bypass_hard_boundary": "false"})]
+        run["stage_outputs"]["WF-4"] = wf4
+        with self.assertRaisesRegex(WorkflowError, "bypass_hard_boundary must be boolean"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Invalid bypass type", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
+        run = complete_prefix()
+        with self.assertRaisesRegex(WorkflowError, "decision must be"):
+            advance_stage(run, "WF-5", {
+                "decision": [], "selected_route_id": None,
+                "rationale": "Invalid decision type", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
+        run = complete_prefix()
+        run = advance_stage(run, "WF-5", {
+            "decision": "defer", "selected_route_id": None,
+            "rationale": "No route selected", "decision_owner": "owner",
+            "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+        })
+        with self.assertRaisesRegex(WorkflowError, "disposition is invalid"):
+            advance_stage(run, "WF-6", {
+                "execution_status": "not_executed", "disposition": [],
+                "actual_results": {}, "baseline_comparison": {"summary": "No execution"},
+                "unexpected_effects": [], "recovery_status": "not_applicable",
+                "evidence": [], "owner": "owner", "reopen_trigger": "New evidence",
+            })
+
     def test_stages_must_be_sequential(self):
         run = create_run("r", "p")
         with self.assertRaises(WorkflowError):
