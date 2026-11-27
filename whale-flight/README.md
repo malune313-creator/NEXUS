@@ -44,7 +44,7 @@ See `docs/WFE_DISTINCTIVENESS_BENCHMARK.md` for the proposed comparison against 
 
 ## Current engineering status
 
-Package version: 0.3.0. The current CI baseline passes 72/72 tests, including
+Package version: 0.3.0. The current CI baseline passes 76/76 tests, including
 Draft 2020-12 schema conformance, provider-boundary adversarial tests, benchmark
 corpus integrity, and SQLite persistence tests. The workflow has a monotonic
 revision counter and expected-revision guard. Local SQLite persistence includes

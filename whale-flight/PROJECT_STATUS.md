@@ -22,7 +22,7 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 - Added C1–C7 strategy-family exploration prompts.
 - Added a model-agnostic `ReasoningProvider` protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation of untrusted candidate proposals, including rejection of provider-supplied authority/execution fields and malformed nested data.
 - Added NEXUS PNE/CIE integration contract, state model, 14-stage delivery plan, validation strategy, research synthesis, a 30-case synthetic benchmark corpus, separate evaluator key, and blinded scoring rubric draft.
-- Added 72 offline unit tests across validation, workflow, exploration, provider boundaries, JSON Schema conformance, benchmark-corpus integrity and SQLite persistence.
+- Added 76 offline unit tests across validation, workflow, exploration, provider boundaries, JSON Schema conformance, benchmark-corpus integrity and SQLite persistence.
 - Added monotonic workflow revisions and expected-revision stale-write rejection.
 - Added a file-backed SQLiteRunStore with transactional expected-revision checks, append-only event rows, a SHA-256 event hash chain, state/history integrity verification, concurrent-writer protection and verified database backup.
 - Added Draft 2020-12 conformance tests for both case records and serializable workflow-run envelopes; CI installs the schema validator.
@@ -40,8 +40,8 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 | 6 Modeling | PARTIAL | Six-stage state model, serializable run schema, local SQLite persistence, transactional expected-revision checks, append-only event chain and verified local backup implemented; distributed persistence remains pending |
 | 7 Architecture Design | PARTIAL | Independent WFE architecture and NEXUS integration contract drafted |
 | 8 Engineering | PROTOTYPE | Deterministic validator, workflow, exploration, and provider wrapper implemented |
-| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46072263073 passed 72/72 tests on Python 3.11; schema, corpus and SQLite persistence tests passed; L2 remains local single-host persistence/workflow coverage |
-| 10 Problem Diagnosis & Resolution | NOT_STARTED | No formal defect-triage and root-cause cycle completed |
+| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46072723526 passed 76/76 tests on Python 3.11; schema, corpus and SQLite persistence tests passed; L2 remains local single-host persistence/workflow coverage |
+| 10 Problem Diagnosis & Resolution | PARTIAL | CI exposed schema, stale-state, provider-payload and malformed-type defects; root causes were corrected and regression tests added; formal independent defect review remains open |
 | 11 Integration & System Testing | NOT_STARTED | No executable PNE/CIE adapter or end-to-end NEXUS integration |
 | 12 Optimization | NOT_STARTED | No performance, usability, or comparative optimization measurements |
 | 13 Completion & Release | NOT_STARTED | No release candidate, independent review, or owner acceptance |
@@ -49,13 +49,13 @@ Deliver WHALE FLIGHT as an independently specified, validated, maintainable cons
 
 ## Validation evidence
 
-- GitHub Actions run **46072263073** completed successfully.
+- GitHub Actions run **46072723526** completed successfully.
 - Python version: **3.11**.
 - Package installation: successful.
-- Unit tests: **72/72 passed**.
+- Unit tests: **76/76 passed**.
 - Case and run schemas: validated against the Draft 2020-12 meta-schema; minimal case example and run snapshots conform.
 - Synthetic benchmark corpus: 30 cases across five domains, six per domain; corpus/key consistency and basic structural properties pass CI.
-- CI run 46072263073 passed on push; corresponding pull-request run 46072268406 also passed.
+- CI run 46072723526 passed on push; corresponding pull-request run 46072729798 was still completing at this snapshot.
 - Latest run uses Node 24-compatible versions of `actions/checkout` and `actions/setup-python`; the prior Node 20 deprecation warning is absent.
 
 This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, distributed/production-grade persistence, live integrations, or comparative effectiveness.
