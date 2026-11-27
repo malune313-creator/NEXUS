@@ -76,6 +76,6 @@ No task is considered verified or accepted merely because a file or commit exist
 
 ## Validation status correction
 
-Thirty test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070203943 completed successfully on Python 3.11: package installation succeeded and all 30 tests passed. This is L0/L1 offline evidence only; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
+Thirty-two test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070203943 completed successfully on Python 3.11 with 30 tests at that commit. Two provider-wrapper tests were added afterward and are awaiting the next CI run. This is L0/L1 offline evidence only; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
 
 The draft PR remains open and unmerged. Main is unchanged.
