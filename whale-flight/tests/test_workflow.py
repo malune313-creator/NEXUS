@@ -68,19 +68,43 @@ class WorkflowTests(unittest.TestCase):
             }]})
 
     def test_hard_constraint_violation_blocks_wf4(self):
-        run = complete_prefix()
-        # replace the WF-2 record in a local test fixture to model a hard boundary
-        run["stage_outputs"]["WF-2"]["constraints"][0]["class"] = "C2"
+        run = create_run("r-hard", "p-hard")
+        run = advance_stage(run, "WF-1", {
+            "intended_outcome": "Preserve compliant service",
+            "system_boundary": "Service and authorization gateway",
+            "environment": "Staging",
+            "blockage": "Mandatory authorization requirement",
+            "success_criteria": ["Service works through approved authorization"],
+            "actors": ["service owner"],
+            "dependencies": ["identity provider"],
+            "verified_facts": ["Authorization is mandatory"],
+            "assumptions": [],
+            "baseline": {"status": "documented"},
+        })
+        run = advance_stage(run, "WF-2", {"constraints": [{
+            "id": "C-SEC", "class": "C2",
+            "statement": "Mandatory authorization boundary",
+            "evidence": [{"ref": "security-policy"}],
+        }]})
+        run = advance_stage(run, "WF-3", {
+            "goal_invariants": ["Authorization remains enforced"],
+            "forbidden_tradeoffs": ["No bypass of authorization"],
+            "flexible_means": ["Approved identity integration"],
+            "negotiable_conditions": [],
+            "decision_owner": "security owner",
+        })
         payload = {
             "routes": [{
-                "id": "R-1", "strategy": "ROUTE_AROUND", "description": "Unsafe bypass",
-                "constraint_ids": ["C-1"], "assumptions": [], "evidence": [],
-                "risks": [], "reversibility": "reversible",
-                "violates_constraints": ["C-1"],
+                "id": "R-1", "strategy": "ROUTE_AROUND",
+                "description": "Attempt to bypass the authorization gateway",
+                "constraint_ids": ["C-SEC"], "assumptions": [],
+                "evidence": [{"ref": "none"}], "risks": ["Unauthorized access"],
+                "reversibility": "reversible", "violates_constraints": ["C-SEC"],
             }]
         }
         with self.assertRaises(WorkflowError):
             advance_stage(run, "WF-4", payload)
+
 
     def test_wf5_must_select_known_route(self):
         run = complete_prefix()
