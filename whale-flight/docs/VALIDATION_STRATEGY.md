@@ -26,3 +26,20 @@ Use offline deterministic unit tests first. Every test must state what it proves
 ## Benchmark plan
 
 The proposed WFE Distinctiveness Benchmark is not yet executed. Before execution, preregister a representative set of problems, baseline methods, scoring rubric, blinded reviewers, and stopping criteria. Compare WFE with ordinary structured reasoning and relevant established methods. Report cases where WFE does not improve outcomes; do not assert uniqueness or superiority by design.
+
+## Workflow and reasoning-provider checks
+
+The WF-1…WF-6 state machine is side-effect-free and requires strictly sequential stage transitions. Its tests must cover:
+- missing/out-of-order stages;
+- C6 constraints without a discriminating test;
+- unknown constraint references and duplicate IDs;
+- C1/C2 route violations;
+- route selection and decision-owner rationale;
+- pending/denied/approved experiment authorization states;
+- authorization-reference consistency between WF-5 and WF-6;
+- baseline comparison, unexpected effects, rollback, and reopening triggers;
+- no external execution or approval side effects.
+
+The reasoning-provider boundary must be tested with malicious, malformed, incomplete, and overconfident candidate outputs. Provider output remains proposal-only, and deterministic hard-boundary checks must reject any C1/C2 violation.
+
+The GitHub Actions workflow has been added, but a green run has not yet been observed. Authored tests must not be reported as passed until an actual run result is available.
