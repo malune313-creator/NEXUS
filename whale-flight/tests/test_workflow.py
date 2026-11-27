@@ -224,6 +224,27 @@ class WorkflowTests(unittest.TestCase):
                 "violates_constraints": [],
             }]})
 
+    def test_incomplete_recovery_cannot_close_wf6(self):
+        run = complete_prefix()
+        run = advance_stage(run, "WF-5", {
+            "decision": "select_route", "selected_route_id": "R-1",
+            "rationale": "Bounded and reversible", "decision_owner": "service owner",
+            "criteria": ["safety"], "tradeoffs": [], "residual_risks": [],
+            "experiment": None,
+        })
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-6", {
+                "execution_status": "executed", "disposition": "stop",
+                "reopen_trigger": "Recovery verified", "owner": "service owner",
+                "actual_results": {"status": "failed"},
+                "baseline_comparison": {"summary": "Compared with baseline"},
+                "unexpected_effects": ["Service remained degraded"],
+                "recovery_status": "pending",
+                "evidence": [{"ref": "run-44"}],
+                "execution_authorization_reference": "approval-44",
+                "execution_performed_by": "operator-1",
+            })
+
 
 if __name__ == "__main__":
     unittest.main()
