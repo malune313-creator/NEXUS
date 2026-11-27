@@ -128,6 +128,31 @@ class ValidationTests(unittest.TestCase):
         report = validate_case(case)
         self.assertEqual(report.status, "PASS")
 
+    def test_evidence_entries_need_a_provenance_reference(self):
+        case = valid_case()
+        case["routes"][0]["evidence"] = ["unattributed claim"]
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+        self.assertTrue(any("source, ref, or id" in error for error in report.errors))
+
+    def test_route_risks_must_be_non_empty_strings(self):
+        case = valid_case()
+        case["routes"][0]["risks"] = [42]
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
+    def test_bypass_flag_must_be_boolean(self):
+        case = valid_case()
+        case["routes"][0]["bypass_hard_boundary"] = "false"
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
+    def test_goal_criteria_must_contain_non_empty_strings(self):
+        case = valid_case()
+        case["goal_contract"]["success_criteria"] = [""]
+        report = validate_case(case)
+        self.assertEqual(report.status, "BLOCKED")
+
     def test_duplicate_route_ids_block(self):
         case = valid_case()
         duplicate = dict(case["routes"][0])

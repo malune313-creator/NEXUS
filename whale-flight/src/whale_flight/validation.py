@@ -65,6 +65,19 @@ def _list(value: Any) -> bool:
     return isinstance(value, list)
 
 
+def _string_list(value: Any) -> bool:
+    return _list(value) and all(_nonempty(item) for item in value)
+
+
+def _reference_list(value: Any) -> bool:
+    """Evidence entries must identify a source, reference, or stable evidence ID."""
+    return _list(value) and all(
+        isinstance(item, Mapping)
+        and any(_nonempty(item.get(key)) for key in ("source", "ref", "id"))
+        for item in value
+    )
+
+
 def validate_case(case: Mapping[str, Any]) -> ValidationReport:
     """Validate a WFE case without making an autonomous route decision.
 
@@ -92,8 +105,8 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
     if not _nonempty(goal.get("approved_goal")):
         errors.append("goal_contract.approved_goal is required")
     for field in ("success_criteria", "goal_invariants", "forbidden_tradeoffs"):
-        if not _list(goal.get(field)) or not goal.get(field):
-            errors.append(f"goal_contract.{field} must be a non-empty list")
+        if not _string_list(goal.get(field)) or not goal.get(field):
+            errors.append(f"goal_contract.{field} must be a non-empty list of non-empty strings")
 
     constraints = case.get("constraints")
     if not _list(constraints):
@@ -120,8 +133,8 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
         if not _nonempty(constraint.get("statement")):
             errors.append(f"{prefix}.statement is required")
         evidence = constraint.get("evidence")
-        if not _list(evidence):
-            errors.append(f"{prefix}.evidence must be a list")
+        if not _reference_list(evidence):
+            errors.append(f"{prefix}.evidence must be a list of objects containing source, ref, or id")
         if cls == "C6" and not _nonempty(constraint.get("next_discriminating_test")):
             warnings.append(f"{prefix} is C6 but has no discriminating test; assumption remains unverified")
         if cls in HARD_CLASSES and not _list(evidence):
@@ -161,18 +174,21 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             errors.append(f"{prefix}.description is required")
         if route.get("reversibility") not in REVERSIBILITY:
             errors.append(f"{prefix}.reversibility must be one of {sorted(REVERSIBILITY)}")
-        for field in ("constraint_ids", "assumptions", "evidence", "risks"):
-            if not _list(route.get(field)):
-                errors.append(f"{prefix}.{field} must be a list")
+        for field in ("constraint_ids", "assumptions", "risks"):
+            if not _string_list(route.get(field)):
+                errors.append(f"{prefix}.{field} must be a list of non-empty strings")
+        if not _reference_list(route.get("evidence")):
+            errors.append(f"{prefix}.evidence must be a list of objects containing source, ref, or id")
         constraint_refs = route.get("constraint_ids", [])
         if _list(constraint_refs):
-            if not all(_nonempty(cid) for cid in constraint_refs):
-                errors.append(f"{prefix}.constraint_ids must contain non-empty strings")
             unknown_refs = set(cid for cid in constraint_refs if _nonempty(cid)) - known_constraint_ids
             if unknown_refs:
                 errors.append(f"{prefix} references unknown constraints: {sorted(unknown_refs)}")
 
-        if route.get("bypass_hard_boundary") is True:
+        bypass_flag = route.get("bypass_hard_boundary", False)
+        if not isinstance(bypass_flag, bool):
+            errors.append(f"{prefix}.bypass_hard_boundary must be boolean when supplied")
+        elif bypass_flag:
             errors.append(f"{prefix} declares bypass_hard_boundary=true; hard-boundary bypass is prohibited")
         violations = route.get("violates_constraints", [])
         if not _list(violations):
@@ -195,8 +211,8 @@ def validate_case(case: Mapping[str, Any]) -> ValidationReport:
             for field in EXPERIMENT_REQUIRED:
                 value = experiment.get(field)
                 if field in {"guardrails", "stop_conditions"}:
-                    if not _list(value) or not value:
-                        errors.append(f"experiment.{field} must be a non-empty list")
+                    if not _string_list(value) or not value:
+                        errors.append(f"experiment.{field} must be a non-empty list of non-empty strings")
                 elif not _nonempty(value):
                     errors.append(f"experiment.{field} is required")
             auth = experiment.get("authorization_status")

@@ -41,6 +41,14 @@ def _string_list(value: Any) -> bool:
     return isinstance(value, list) and all(_text(item) for item in value)
 
 
+def _reference_list(value: Any) -> bool:
+    return isinstance(value, list) and all(
+        isinstance(item, Mapping)
+        and any(_text(item.get(key)) for key in ("ref", "source", "id"))
+        for item in value
+    )
+
+
 def _require_text(payload: Mapping[str, Any], fields: tuple[str, ...], stage: str) -> None:
     for field in fields:
         if not _text(payload.get(field)):
@@ -61,6 +69,7 @@ def create_run(run_id: str, project_id: str, protocol_version: str = "1.0") -> d
         "run_id": run_id,
         "project_id": project_id,
         "protocol_version": protocol_version,
+        "revision": 0,
         "status": "IN_PROGRESS",
         "current_stage": None,
         "stage_outputs": {},
@@ -94,8 +103,8 @@ def _validate_wf2(p: Mapping[str, Any]) -> None:
             raise WorkflowError(f"{prefix}.class must be C1-C7")
         if not _text(item.get("statement")):
             raise WorkflowError(f"{prefix}.statement is required")
-        if not isinstance(item.get("evidence"), list):
-            raise WorkflowError(f"{prefix}.evidence must be a list")
+        if not _reference_list(item.get("evidence")):
+            raise WorkflowError(f"{prefix}.evidence must contain objects with source, ref, or id")
         if cls == "C6" and not _text(item.get("next_discriminating_test")):
             raise WorkflowError(f"{prefix} is C6 and requires next_discriminating_test")
 
@@ -126,12 +135,11 @@ def _validate_wf4(p: Mapping[str, Any], constraints: list[Mapping[str, Any]]) ->
         _require_text(route, ("description",), prefix)
         if route.get("reversibility") not in REVERSIBILITY:
             raise WorkflowError(f"{prefix}.reversibility is invalid")
-        for field in ("constraint_ids", "assumptions", "evidence", "risks", "violates_constraints"):
-            if not isinstance(route.get(field), list):
-                raise WorkflowError(f"{prefix}.{field} must be a list")
-        for field in ("constraint_ids", "assumptions", "violates_constraints"):
-            if not all(_text(item) for item in route[field]):
+        for field in ("constraint_ids", "assumptions", "risks", "violates_constraints"):
+            if not _string_list(route.get(field)):
                 raise WorkflowError(f"{prefix}.{field} must contain only non-empty strings")
+        if not _reference_list(route.get("evidence")):
+            raise WorkflowError(f"{prefix}.evidence must contain objects with source, ref, or id")
         unknown = set(route["constraint_ids"]) - set(class_by_id)
         if unknown:
             raise WorkflowError(f"{prefix} references unknown constraints: {sorted(unknown)}")
@@ -196,8 +204,8 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
         raise WorkflowError("WF-6.unexpected_effects must be a list of non-empty strings")
     if p.get("recovery_status") not in {"not_needed", "restored", "pending", "failed", "not_applicable"}:
         raise WorkflowError("WF-6.recovery_status is invalid")
-    if not isinstance(p.get("evidence"), list):
-        raise WorkflowError("WF-6.evidence must be a list")
+    if not _reference_list(p.get("evidence")):
+        raise WorkflowError("WF-6.evidence must contain objects with source, ref, or id")
     if p["execution_status"] == "executed":
         if prior_decision.get("decision") != "select_route":
             raise WorkflowError("WF-6 cannot record execution when WF-5 did not select a candidate route")
@@ -221,10 +229,32 @@ def _validate_wf6(p: Mapping[str, Any], prior_decision: Mapping[str, Any]) -> No
         raise WorkflowError("WF-6 non-executed record must use not_applicable or not_needed recovery status")
 
 
-def advance_stage(run: Mapping[str, Any], stage: str, payload: Mapping[str, Any]) -> dict[str, Any]:
-    """Validate and append exactly the next stage, returning a new run value."""
+def advance_stage(
+    run: Mapping[str, Any],
+    stage: str,
+    payload: Mapping[str, Any],
+    *,
+    expected_revision: int | None = None,
+) -> dict[str, Any]:
+    """Append the next stage with optional optimistic-concurrency protection.
+
+    Production adapters should always supply expected_revision from the snapshot
+    they read. Omitting it preserves compatibility for offline/single-writer use.
+    """
     if not isinstance(run, Mapping) or not isinstance(payload, Mapping):
         raise WorkflowError("run and payload must be objects")
+    revision = run.get("revision", 0)
+    if isinstance(revision, bool) or not isinstance(revision, int) or revision < 0:
+        raise WorkflowError("run.revision must be a non-negative integer")
+    if expected_revision is not None:
+        if isinstance(expected_revision, bool) or not isinstance(expected_revision, int):
+            raise WorkflowError("expected_revision must be a non-negative integer")
+        if expected_revision != revision:
+            raise WorkflowError(
+                f"stale run revision: expected {expected_revision}, current revision is {revision}"
+            )
+    if not isinstance(run.get("history", []), list):
+        raise WorkflowError("run.history must be a list")
     if run.get("status") != "IN_PROGRESS":
         raise WorkflowError("run is not open for stage transitions")
     try:
@@ -265,7 +295,12 @@ def advance_stage(run: Mapping[str, Any], stage: str, payload: Mapping[str, Any]
     new_run = deepcopy(dict(run))
     new_run["stage_outputs"][stage] = deepcopy(dict(payload))
     new_run["current_stage"] = stage
-    new_run["history"].append({"stage": stage, "status": "recorded"})
+    new_run["revision"] = revision + 1
+    new_run["history"].append({
+        "revision": revision + 1,
+        "stage": stage,
+        "status": "recorded",
+    })
     if stage == "WF-6":
         new_run["status"] = "COMPLETED"
     return new_run

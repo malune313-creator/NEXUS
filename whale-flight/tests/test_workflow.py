@@ -43,6 +43,50 @@ def complete_prefix():
 
 
 class WorkflowTests(unittest.TestCase):
+    def test_revision_increments_after_each_transition(self):
+        run = create_run("revision-run", "project-1")
+        self.assertEqual(run["revision"], 0)
+        run = advance_stage(run, "WF-1", {
+            "intended_outcome": "Goal", "system_boundary": "Boundary",
+            "environment": "Sandbox", "blockage": "Blockage",
+            "success_criteria": ["Criterion"], "actors": [], "dependencies": [],
+            "verified_facts": [], "assumptions": [], "baseline": {},
+        }, expected_revision=0)
+        self.assertEqual(run["revision"], 1)
+        self.assertEqual(run["history"][-1]["revision"], 1)
+
+    def test_stale_revision_is_rejected(self):
+        run = create_run("stale-run", "project-1")
+        run = advance_stage(run, "WF-1", {
+            "intended_outcome": "Goal", "system_boundary": "Boundary",
+            "environment": "Sandbox", "blockage": "Blockage",
+            "success_criteria": ["Criterion"], "actors": [], "dependencies": [],
+            "verified_facts": [], "assumptions": [], "baseline": {},
+        }, expected_revision=0)
+        with self.assertRaisesRegex(WorkflowError, "stale run revision"):
+            advance_stage(run, "WF-2", {"constraints": []}, expected_revision=0)
+
+    def test_boolean_revision_is_not_accepted_as_integer(self):
+        run = create_run("bad-revision", "project-1")
+        run["revision"] = True
+        with self.assertRaises(WorkflowError):
+            advance_stage(run, "WF-1", {}, expected_revision=1)
+
+    def test_route_evidence_requires_provenance_reference(self):
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        wf4 = dict(run["stage_outputs"]["WF-4"])
+        wf4["routes"] = [dict(wf4["routes"][0])]
+        wf4["routes"][0]["evidence"] = ["made-up evidence"]
+        run["stage_outputs"]["WF-4"] = wf4
+        with self.assertRaisesRegex(WorkflowError, "evidence must contain objects"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Evidence is not attributable", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
     def test_stages_must_be_sequential(self):
         run = create_run("r", "p")
         with self.assertRaises(WorkflowError):

@@ -68,3 +68,15 @@ A rejected transition raises WorkflowError and returns no new state. The prior r
 The current prototype has no in-place backward transition. If new evidence invalidates an earlier stage, start a new run referencing the prior run ID and superseding reason. PNE/CIE must reconcile the new run with the canonical project revision and affected nodes.
 
 The prototype has no durable persistence, locking, optimistic concurrency, or immutable storage. Those guarantees belong to a host integration and are required before multi-user or production use.
+
+
+## Revision and concurrency contract (0.2.0)
+
+The in-memory workflow envelope carries a monotonically increasing integer revision.
+Each accepted stage transition increments it by exactly one and appends a history
+event containing that revision. A caller that persists or coordinates a run across
+workers must pass the revision it originally read as expected_revision to
+advance_stage. A mismatch is rejected as a stale-write conflict; the core does
+not implement storage, atomic compare-and-swap, distributed locking, or identity
+verification. Omitting expected_revision is retained only for backward-compatible
+single-writer/offline use and must not be treated as concurrency-safe.
