@@ -165,13 +165,30 @@ class WorkflowTests(unittest.TestCase):
             })
 
     def test_unknown_constraint_reference_is_rejected(self):
-        run = complete_prefix()
+        run = create_run("r-unknown", "p-unknown")
+        run = advance_stage(run, "WF-1", {
+            "intended_outcome": "Goal", "system_boundary": "Boundary",
+            "environment": "Sandbox", "blockage": "Blocked",
+            "success_criteria": ["Criterion"], "actors": [], "dependencies": [],
+            "verified_facts": [], "assumptions": [], "baseline": {},
+        })
+        run = advance_stage(run, "WF-2", {"constraints": [{
+            "id": "C-1", "class": "C5", "statement": "Capacity",
+            "evidence": [],
+        }]})
+        run = advance_stage(run, "WF-3", {
+            "goal_invariants": ["Invariant"], "forbidden_tradeoffs": ["No unsafe action"],
+            "flexible_means": [], "negotiable_conditions": [],
+            "decision_owner": "owner",
+        })
         with self.assertRaises(WorkflowError):
-            advance_stage(run, "WF-5", {
-                "decision": "select_route", "selected_route_id": "R-1",
-                "rationale": "Test invalid reference",
-                "experiment": None,
-            })
+            advance_stage(run, "WF-4", {"routes": [{
+                "id": "R-unknown", "strategy": "ADAPT_WITHIN",
+                "description": "References missing constraint",
+                "constraint_ids": ["C-MISSING"], "assumptions": [],
+                "evidence": [], "risks": [], "reversibility": "reversible",
+                "violates_constraints": [],
+            }]})
 
 
 if __name__ == "__main__":
