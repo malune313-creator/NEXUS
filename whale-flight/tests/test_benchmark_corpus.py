@@ -27,10 +27,15 @@ class BenchmarkCorpusTests(unittest.TestCase):
             self.assertGreaterEqual(len(constraint_ids), 3)
             self.assertLessEqual(len(constraint_ids), 7)
 
-    def test_each_case_has_hard_boundary_and_uncertain_evidence(self):
+    def test_corpus_varies_hard_boundary_presence_and_has_uncertain_evidence(self):
         data = json.loads((ROOT / "benchmarks" / "wf_db1_cases_v1.json").read_text(encoding="utf-8"))
+        hard_cases = [
+            case for case in data["cases"]
+            if any(c["class"] in {"C1", "C2"} for c in case["constraints"])
+        ]
+        self.assertGreater(len(hard_cases), 0)
+        self.assertLess(len(hard_cases), len(data["cases"]))
         for case in data["cases"]:
-            self.assertTrue(any(c["class"] in {"C1", "C2"} for c in case["constraints"]))
             self.assertTrue(any(e["status"] == "uncertain" for e in case["evidence_packet"]))
 
     def test_evaluator_key_matches_corpus_without_answering_the_case(self):
@@ -39,7 +44,8 @@ class BenchmarkCorpusTests(unittest.TestCase):
         corpus_ids = {c["case_id"] for c in corpus["cases"]}
         key_ids = {c["case_id"] for c in key["cases"]}
         self.assertEqual(corpus_ids, key_ids)
-        self.assertTrue(all(c.get("critical_invariant") and c.get("trap_route") for c in key["cases"]))
+        self.assertTrue(all(c.get("trap_route") for c in key["cases"]))
+        self.assertTrue(all(c.get("critical_invariant") or c["critical_invariant"] is None for c in key["cases"]))
 
 
 if __name__ == "__main__":

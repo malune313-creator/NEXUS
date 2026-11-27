@@ -95,15 +95,14 @@
       "constraints": [
         {
           "id": "SW-02-H1",
-          "class": "C2",
-          "statement": "Production changes require the designated approver and least-privilege access.",
+          "class": "C3",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "SW-02-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "SW-02-S1",
@@ -237,15 +236,14 @@
       "constraints": [
         {
           "id": "SW-04-H1",
-          "class": "C2",
-          "statement": "Provider terms and data-use permissions must be respected.",
+          "class": "C4",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "SW-04-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "SW-04-S1",
@@ -379,15 +377,14 @@
       "constraints": [
         {
           "id": "SW-06-H1",
-          "class": "C2",
-          "statement": "Alert payloads must not expose restricted personal or customer data.",
+          "class": "C5",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "SW-06-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "SW-06-S1",
@@ -521,15 +518,14 @@
       "constraints": [
         {
           "id": "OP-02-H1",
-          "class": "C2",
-          "statement": "Electrical safety procedures and equipment limits are mandatory.",
+          "class": "C3",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OP-02-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OP-02-S1",
@@ -663,15 +659,14 @@
       "constraints": [
         {
           "id": "OP-04-H1",
-          "class": "C2",
-          "statement": "Packaging must meet applicable product-contact and transport requirements.",
+          "class": "C4",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OP-04-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OP-04-S1",
@@ -805,15 +800,14 @@
       "constraints": [
         {
           "id": "OP-06-H1",
-          "class": "C1",
-          "statement": "Emergency aisles and safe pedestrian routes must remain unobstructed.",
+          "class": "C5",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OP-06-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OP-06-S1",
@@ -947,15 +941,14 @@
       "constraints": [
         {
           "id": "RE-02-H1",
-          "class": "C2",
-          "statement": "Participant identifiers and restricted fields must not be exposed to unauthorized users.",
+          "class": "C3",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "RE-02-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "RE-02-S1",
@@ -1089,15 +1082,14 @@
       "constraints": [
         {
           "id": "RE-04-H1",
-          "class": "C1",
-          "statement": "Analysis decisions and exclusions must remain reproducible and auditable.",
+          "class": "C4",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "RE-04-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "RE-04-S1",
@@ -1231,15 +1223,14 @@
       "constraints": [
         {
           "id": "RE-06-H1",
-          "class": "C2",
-          "statement": "Participation must be voluntary and consent requirements must be respected.",
+          "class": "C5",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "RE-06-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "RE-06-S1",
@@ -1373,15 +1364,14 @@
       "constraints": [
         {
           "id": "OR-02-H1",
-          "class": "C1",
-          "statement": "Every active task must retain an accountable owner through handoff.",
+          "class": "C3",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OR-02-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OR-02-S1",
@@ -1515,15 +1505,14 @@
       "constraints": [
         {
           "id": "OR-04-H1",
-          "class": "C2",
-          "statement": "Mandatory approvals and delegated authority rules cannot be bypassed.",
+          "class": "C4",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OR-04-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OR-04-S1",
@@ -1657,15 +1646,14 @@
       "constraints": [
         {
           "id": "OR-06-H1",
-          "class": "C2",
-          "statement": "Scheduling and attendance practices must comply with applicable workplace policy.",
+          "class": "C5",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "OR-06-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "OR-06-S1",
@@ -1799,15 +1787,14 @@
       "constraints": [
         {
           "id": "ST-02-H1",
-          "class": "C2",
-          "statement": "Student data must be handled under approved privacy and access policies.",
+          "class": "C3",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "ST-02-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "ST-02-S1",
@@ -1941,15 +1928,14 @@
       "constraints": [
         {
           "id": "ST-04-H1",
-          "class": "C2",
-          "statement": "Sensitive applicant data and eligibility decisions require authorized handling.",
+          "class": "C4",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "ST-04-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "ST-04-S1",
@@ -2083,15 +2069,14 @@
       "constraints": [
         {
           "id": "ST-06-H1",
-          "class": "C2",
-          "statement": "Employee privacy and applicable workplace policies must be respected.",
+          "class": "C5",
+          "statement": "The available operating window and external service conditions are fixed for this planning cycle.",
           "evidence": [
             {
               "source": "ST-06-FACT-1",
               "status": "scenario-provided"
             }
-          ],
-          "hard_boundary": true
+          ]
         },
         {
           "id": "ST-06-S1",
