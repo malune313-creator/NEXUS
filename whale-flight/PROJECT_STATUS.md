@@ -1,81 +1,79 @@
 # WHALE FLIGHT — Provisional Project Status
 
 **Snapshot:** 2026-11-28  
-**Branch:** feature/whale-flight-core  
-**Status:** FOUNDATION / NOT RELEASE-READY  
-**Authority:** Provisional working snapshot; not the canonical NEXUS Project Intelligence Map.
+**Branch:** `feature/whale-flight-core`  
+**Status:** FOUNDATION / PROTOTYPE — NOT RELEASE-READY  
+**NEXUS baseline:** v4.6.0-candidate  
+**Authority:** This is a provisional engineering snapshot, not the canonical NEXUS Project Intelligence Map.
 
 ## Destination
 
-Deliver WHALE FLIGHT as an independently specified, validated, and maintainable constraint-adaptation engine, then integrate it into NEXUS as a native specialist capability while preserving NEXUS governance and human decision authority.
+Deliver WHALE FLIGHT as an independently specified, validated, maintainable constraint-adaptation engine. After independent completion and review, integrate it into NEXUS as a native specialist capability while preserving NEXUS governance, permissions, risk controls, change-impact review, and human decision authority.
 
 ## Verified work in this branch
 
-- Located and inspected the prior WFE WF-1…WF-6 protocol and C1–C7 taxonomy in the user's Library.
-- Inspected the NEXUS v4.6.0-candidate skill's WFE/PNE/CIE handoff requirements.
-- Created an isolated WFE workspace under whale-flight/.
-- Preserved the six-stage protocol in docs/PROTOCOL.md.
-- Added architecture, 14-stage delivery, validation, and NEXUS integration contract documents.
-- Added a Python package foundation with deterministic record validation and declared hard-boundary checks.
-- Added one minimal example case and five offline unit tests.
-- Updated repository root README to show the architecture and WFE location.
+- Located and inspected the prior WF-1…WF-6 protocol and C1–C7 taxonomy.
+- Inspected the NEXUS v4.6.0-candidate WFE/PNE/CIE integration definition.
+- Preserved the canonical six-stage protocol in `docs/PROTOCOL.md`.
+- Added independent WFE package structure, Python packaging, case schema, example, and documentation.
+- Implemented deterministic case validation with strict route references and C1/C2 hard-boundary rejection.
+- Implemented a pure, sequential WF-1…WF-6 state machine.
+- Added C6 discriminating-test gates, decision-owner/rationale/trade-off requirements, experiment authorization-reference linkage, baseline comparison, unexpected-effect recording, recovery gates, and reopening triggers.
+- Added C1–C7 strategy-family exploration prompts.
+- Added a model-agnostic `ReasoningProvider` protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation of untrusted candidate proposals.
+- Added NEXUS PNE/CIE integration contract, state model, 14-stage delivery plan, validation strategy, research synthesis, and 30-case benchmark protocol.
+- Added 32 offline unit tests across validation, workflow, exploration, and provider boundaries.
+- Added GitHub Actions CI using Node 24-compatible action versions.
 
 ## Lifecycle position (14-stage model)
 
 | Stage | Status | Evidence / note |
 |---:|---|---|
-| 1 System Mapping | IN_PROGRESS | Prior protocol and v4.6 WFE integration definition inspected; full artifact inventory remains open |
-| 2 Research | IN_PROGRESS | Baseline specification inspected; comparative research and evidence review remain open |
-| 3 Exploration | NOT_STARTED | Implementation alternatives not yet fully compared |
-| 4 Evaluation | NOT_STARTED | First increment is provisional, not a final owner-approved option decision |
-| 5 Requirements & Specification | PARTIAL | Architecture and integration contracts drafted; detailed acceptance requirements remain open |
-| 6 Modeling | NOT_STARTED | Full state machine and data model not yet complete |
-| 7 Architecture Design | PARTIAL | Initial component boundaries and NEXUS handoff drafted |
-| 8 Engineering | PROTOTYPE_STARTED | Validation foundation committed; this does not mean prior stages are complete |
-| 9 Validation | PARTIAL | Five offline unit-test cases executed locally against the implementation logic; GitHub CI and full repository test execution remain pending |
-| 10 Problem Diagnosis & Resolution | NOT_STARTED | No defect triage cycle completed |
-| 11 Integration & System Testing | NOT_STARTED | No PNE/CIE runtime integration exists |
-| 12 Optimization | NOT_STARTED | No benchmark or optimization evidence |
-| 13 Completion & Release | NOT_STARTED | No release candidate or owner acceptance |
-| 14 Monitoring & Maintenance | NOT_STARTED | No runtime monitoring or maintenance process |
+| 1 System Mapping | PARTIAL | Prior protocol and NEXUS handoff inspected; complete source/artifact inventory remains open |
+| 2 Research | PARTIAL | Desk research and comparator review recorded; not a systematic literature review |
+| 3 Exploration | PROTOTYPE | Strategy-family exploration and provider-neutral reasoning boundary implemented |
+| 4 Evaluation | NOT_STARTED | Benchmark protocol designed; benchmark not executed |
+| 5 Requirements & Specification | PARTIAL | Protocol, JSON Schema, workflow contracts, and acceptance criteria drafted; formal owner sign-off pending |
+| 6 Modeling | PARTIAL | Six-stage state model and sequential transition logic implemented; durable/concurrent state model pending |
+| 7 Architecture Design | PARTIAL | Independent WFE architecture and NEXUS integration contract drafted |
+| 8 Engineering | PROTOTYPE | Deterministic validator, workflow, exploration, and provider wrapper implemented |
+| 9 Validation | L0/L1 PASS + LIMITED L2 PASS | GitHub Actions run 46070415140 passed 32/32 tests on Python 3.11; L2 evidence is limited to in-memory WF-1…WF-6 transition tests |
+| 10 Problem Diagnosis & Resolution | NOT_STARTED | No formal defect-triage and root-cause cycle completed |
+| 11 Integration & System Testing | NOT_STARTED | No executable PNE/CIE adapter or end-to-end NEXUS integration |
+| 12 Optimization | NOT_STARTED | No performance, usability, or comparative optimization measurements |
+| 13 Completion & Release | NOT_STARTED | No release candidate, independent review, or owner acceptance |
+| 14 Monitoring & Maintenance | NOT_STARTED | No deployed runtime, monitoring, or maintenance automation |
+
+## Validation evidence
+
+- GitHub Actions run **46070415140** completed successfully.
+- Python version: **3.11**.
+- Package installation: successful.
+- Unit tests: **32/32 passed**.
+- Case JSON Schema and minimal example: parsed as valid JSON. This is JSON syntax validation, not full JSON Schema conformance validation.
+- Latest run uses Node 24-compatible versions of `actions/checkout` and `actions/setup-python`; the prior Node 20 deprecation warning is absent.
+
+This is offline L0/L1 plus narrow L2 evidence. It does not establish provider reasoning quality, evidence truth, production safety, live integrations, persistence, or comparative effectiveness.
 
 ## Known limitations
 
-- The validator checks record structure and declared conflicts; it does not prove that evidence is true or classifications are correct.
-- It does not generate, rank, approve, or execute routes.
-- It does not authorize experiments. Even an authorization field marked approved is not independently verified.
-- No durable shared memory, project-map migration, PNE/CIE adapter, orchestrator, live API, or production integration has been implemented.
-- No WFE distinctiveness or superiority claim has been tested.
+- No concrete reasoning provider is bundled or configured. The provider interface and invocation wrapper are implemented; an actual model/rule/human provider adapter remains future engineering work.
+- Strategy-family prompts expand exploration but do not prove that proposed routes are novel, optimal, or feasible.
+- Provider outputs are untrusted proposals; WFE does not approve routes, authorize experiments, or execute external actions.
+- A recorded external authorization reference is not independently verified by WFE.
+- No durable persistence, optimistic concurrency, locking, or immutable event store exists in the package.
+- No executable PNE/CIE adapter, NEXUS runtime integration, or orchestrator exists in this branch.
+- The 30-case distinctiveness benchmark is a protocol only; it has not been executed.
+- No L3 integration or L4 full-system evidence exists.
 
 ## Next justified actions
 
-1. Complete source/artifact inventory and evidence review.
-2. Compare alternative implementation models and approve the first complete requirements baseline.
-3. Model the full WF-1…WF-6 state transitions and record schemas.
-4. Expand tests for invalid transitions, C1/C2 boundaries, C6 assumptions, stale revisions, and recovery.
-5. Implement stage-specific workflow functions without external side effects.
-6. Add NEXUS PNE/CIE fixture-based adapter tests.
-7. Run CI and record L0–L3 evidence before proposing integration into main.
+1. Complete formal requirements and stage-specific schemas, including provenance and revision semantics.
+2. Add mutation/property-based and adversarial tests for malformed provider outputs, C1/C2 bypass attempts, stale revisions, and recovery edge cases.
+3. Select and implement one reference reasoning provider behind the provider-neutral interface; keep secrets and network permissions outside the core.
+4. Build the 30-case benchmark corpus and preregister comparators, scoring rubrics, and stopping rules.
+5. Execute the benchmark with blinded review and report negative/inconclusive results.
+6. Build fixture-driven PNE/CIE adapter tests, then perform L3 integration only after WFE's independent contracts stabilize.
+7. Complete independent security/architecture review and owner acceptance before release.
 
-No task is considered verified or accepted merely because a file or commit exists.
-
-
-## Additional engineering work since initial snapshot
-
-- Added a pure WF-1…WF-6 state machine with strict sequential transitions.
-- Added C1/C2 route rejection, C6 discriminating-test requirements, route-reference checks, and explicit WF-5 decision-owner/rationale/trade-off records.
-- Added WF-6 baseline comparison, unexpected-effect, recovery-status, execution-evidence, and reopening-trigger requirements.
-- Linked WF-5 experiment approval references to WF-6 execution records; WFE still does not verify the external authority or execute the experiment.
-- Added deterministic C1–C7 strategy-family exploration prompts.
-- Added a model-agnostic ReasoningProvider protocol, explicit caller-supplied provider invocation wrapper, and deterministic validation boundary for untrusted proposals. No concrete provider is bundled or configured.
-- Added a proposed 30-case distinctiveness/utility benchmark and literature anchors.
-- Added desk-research synthesis and an explicit six-stage workflow state model.
-- Authored 32 offline unit-test cases across validation, workflow, exploration, and reasoning-provider modules.
-- GitHub Actions run 46070203943 completed successfully: package installation succeeded and all 30 unittest cases passed (Python 3.11).
-- Parsed the case JSON Schema and minimal example as valid JSON; this is syntax validation only, not full JSON Schema validation.
-
-## Validation status correction
-
-Thirty-two test cases have been authored across validation, workflow, exploration, and reasoning-provider boundaries. GitHub Actions run 46070415140 completed successfully on Python 3.11 after upgrading both CI actions to Node 24-compatible major versions: all 32 tests passed, with no Node 20 deprecation warning. This is L0/L1 plus narrow L2 offline evidence for the in-memory state machine; it does not prove live integrations, reasoning quality, safety in deployment, or comparative effectiveness.
-
-The draft PR remains open and unmerged. Main is unchanged.
+The draft PR remains open and unmerged. The default `main` branch is unchanged. No task is accepted or release-ready solely because a file or commit exists.
