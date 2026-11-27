@@ -87,6 +87,18 @@ class WorkflowTests(unittest.TestCase):
                 "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
             })
 
+    def test_tampered_stage_history_fails_closed(self):
+        run = complete_prefix()
+        run = dict(run)
+        run["stage_outputs"] = dict(run["stage_outputs"])
+        run["stage_outputs"].pop("WF-2")
+        with self.assertRaisesRegex(WorkflowError, "do not match the completed stage sequence"):
+            advance_stage(run, "WF-5", {
+                "decision": "defer", "selected_route_id": None,
+                "rationale": "Tampered stage state", "decision_owner": "owner",
+                "criteria": [], "tradeoffs": [], "residual_risks": [], "experiment": None,
+            })
+
     def test_stages_must_be_sequential(self):
         run = create_run("r", "p")
         with self.assertRaises(WorkflowError):

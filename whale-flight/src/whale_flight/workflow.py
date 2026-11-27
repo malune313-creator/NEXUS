@@ -274,6 +274,14 @@ def advance_stage(
     outputs = run.get("stage_outputs", {})
     if not isinstance(outputs, Mapping):
         raise WorkflowError("run.stage_outputs must be an object")
+    expected_prefix = STAGES[:expected_index]
+    if set(outputs.keys()) != set(expected_prefix):
+        raise WorkflowError("run.stage_outputs do not match the completed stage sequence")
+    if any(not isinstance(outputs[key], Mapping) for key in expected_prefix):
+        raise WorkflowError("each completed stage output must be an object")
+    history = run.get("history", [])
+    if len(history) != expected_index or revision != expected_index:
+        raise WorkflowError("run revision/history do not match the completed stage sequence")
 
     if stage == "WF-1":
         _validate_wf1(payload)
