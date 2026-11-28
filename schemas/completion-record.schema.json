@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/malune313-creator/NEXUS/blob/main/schemas/completion-record.schema.json",
+  "title": "NEXUS Completion and Defense Record",
+  "description": "Machine-readable evidence record for a scoped NEXUS work item. A record is not accepted merely because it conforms to this schema.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_version",
+    "work_item_id",
+    "title",
+    "revision",
+    "status",
+    "scope",
+    "acceptance_criteria",
+    "evidence",
+    "residual_risks",
+    "reopening_triggers",
+    "updated_at"
+  ],
+  "properties": {
+    "record_version": { "const": "1.0.0" },
+    "work_item_id": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+    "parent_project_id": { "type": ["string", "null"], "maxLength": 160 },
+    "owner": { "type": ["string", "null"], "maxLength": 160 },
+    "revision": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "branch": { "type": ["string", "null"], "maxLength": 250 },
+    "commit": { "type": ["string", "null"], "pattern": "^(?:[0-9a-f]{7,64})?$" },
+    "status": {
+      "enum": [
+        "NOT_STARTED",
+        "IN_PROGRESS",
+        "BLOCKED",
+        "PARTIAL",
+        "IMPLEMENTED_UNVERIFIED",
+        "VERIFIED_SCOPE_LIMITED",
+        "COMPLETE_VERIFIED",
+        "ACCEPTED_RELEASED",
+        "REOPENED"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["included", "excluded"],
+      "properties": {
+        "included": { "type": "array", "items": { "type": "string", "minLength": 1 }, "minItems": 1 },
+        "excluded": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["statement", "owner", "confidence", "review_trigger"],
+            "properties": {
+              "statement": { "type": "string", "minLength": 1 },
+              "owner": { "type": "string", "minLength": 1 },
+              "confidence": { "enum": ["LOW", "MEDIUM", "HIGH"] },
+              "review_trigger": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["criterion_id", "description", "result", "evidence_ids"],
+        "properties": {
+          "criterion_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "result": { "enum": ["PASS", "FAIL", "NOT_VERIFIED", "NOT_APPLICABLE"] },
+          "evidence_ids": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+          "not_applicable_reason": { "type": ["string", "null"] }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "result": { "const": "NOT_APPLICABLE" } }, "required": ["result"] },
+            "then": { "properties": { "not_applicable_reason": { "type": "string", "minLength": 1 } }, "required": ["not_applicable_reason"] }
+          }
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["evidence_id", "claim", "type", "reference", "result", "captured_at", "limitations"],
+        "properties": {
+          "evidence_id": { "type": "string", "minLength": 1 },
+          "claim": { "type": "string", "minLength": 1 },
+          "type": { "enum": ["SOURCE_INSPECTION", "TEST_RUN", "CI_RUN", "BENCHMARK", "REVIEW", "SECURITY_ASSESSMENT", "OPERATIONAL_DRILL", "EXTERNAL_AUTHORITY", "OTHER"] },
+          "reference": { "type": "string", "minLength": 1 },
+          "commit": { "type": ["string", "null"] },
+          "command": { "type": ["string", "null"] },
+          "environment": { "type": ["string", "null"] },
+          "result": { "type": "string", "minLength": 1 },
+          "captured_at": { "type": "string", "format": "date-time" },
+          "producer": { "type": ["string", "null"] },
+          "reviewer": { "type": ["string", "null"] },
+          "integrity_sha256": { "type": ["string", "null"], "pattern": "^(?:[a-f0-9]{64})?$" },
+          "limitations": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "residual_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["risk_id", "description", "severity", "owner", "disposition"],
+        "properties": {
+          "risk_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "severity": { "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+          "owner": { "type": "string", "minLength": 1 },
+          "disposition": { "enum": ["ACCEPTED", "MITIGATED", "DEFERRED", "BLOCKING"] },
+          "mitigation_or_reason": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "blockers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["blocker_id", "description", "dependency_owner", "unblocking_action"],
+        "properties": {
+          "blocker_id": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "dependency_owner": { "type": "string", "minLength": 1 },
+          "unblocking_action": { "type": "string", "minLength": 1 },
+          "target_date": { "type": ["string", "null"], "format": "date" }
+        }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["decision", "authority", "recorded_at", "reference"],
+        "properties": {
+          "decision": { "enum": ["PENDING", "APPROVED", "REJECTED", "NOT_REQUIRED"] },
+          "authority": { "type": "string", "minLength": 1 },
+          "recorded_at": { "type": "string", "format": "date-time" },
+          "reference": { "type": "string", "minLength": 1 },
+          "scope": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "reopening_triggers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "defense_summary": { "type": ["string", "null"] },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "status": { "enum": ["COMPLETE_VERIFIED", "ACCEPTED_RELEASED"] } }, "required": ["status"] },
+      "then": {
+        "properties": {
+          "acceptance_criteria": {
+            "items": {
+              "properties": {
+                "result": { "enum": ["PASS", "NOT_APPLICABLE"] }
+              }
+            }
+          },
+          "blockers": { "maxItems": 0 }
+        },
+        "required": ["approvals"]
+      }
+    },
+    {
+      "if": { "properties": { "status": { "const": "ACCEPTED_RELEASED" } }, "required": ["status"] },
+      "then": {
+        "properties": {
+          "approvals": {
+            "contains": {
+              "properties": { "decision": { "const": "APPROVED" } },
+              "required": ["decision"]
+            },
+            "minContains": 1
+          }
+        }
+      }
+    }
+  ]
+}
