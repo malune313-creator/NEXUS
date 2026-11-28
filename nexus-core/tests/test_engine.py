@@ -17,6 +17,27 @@ class EngineTests(unittest.TestCase):
  def test_navigation_respects_dependency(self): self.assertEqual(next_action(sample())["action"]["node_id"],"api")
  def test_impact_is_transitive(self):
   r=analyze_change_impact(sample(),["root"]); self.assertEqual(r["direct_impacts"],["api"]); self.assertEqual(r["transitive_impacts"],["api","ui"])
+ def test_cie_interface_propagation_test_selection_and_stale_evidence(self):
+  p=sample()
+  p["interface_contracts"]=[{"interface_id":"orders.v1","provider_node_id":"root","consumer_node_ids":["api"],"contract_version":"1.0","status":"ACTIVE"}]
+  p["test_catalog"]=[{"test_id":"api-contract","owner_node_id":"api","covers_node_ids":["api"],"covers_interface_ids":["orders.v1"]},{"test_id":"disabled-ui","owner_node_id":"ui","covers_node_ids":["ui"],"status":"DISABLED"}]
+  p["evidence"].append({"evidence_id":"api-proof","source":"test://api","subject_node_ids":["api"],"interface_refs":["orders.v1"]})
+  r=analyze_change_impact(p,[],changed_interface_ids=["orders.v1"])
+  self.assertEqual(r["direct_impacts"],["api"])
+  self.assertEqual(r["selected_regression_tests"],["api-contract"])
+  self.assertEqual(r["stale_evidence_candidates"],["api-proof"])
+  self.assertFalse(r["execution_permitted"])
+ def test_cie_coverage_gaps_and_legacy_call(self):
+  r=analyze_change_impact(sample(),["root"])
+  self.assertEqual(r["transitive_impacts"],["api","ui"])
+  self.assertEqual(r["coverage_gaps"],[{"scope_type":"NODE","scope_id":"api"},{"scope_type":"NODE","scope_id":"root"},{"scope_type":"NODE","scope_id":"ui"}])
+ def test_cie_rejects_unknown_interface_and_bad_provider(self):
+  p=sample()
+  with self.assertRaises(ValidationError): analyze_change_impact(p,[],changed_interface_ids=["missing"])
+  p["interface_contracts"]=[{"interface_id":"i1","provider_node_id":"missing","consumer_node_ids":[]}]
+  with self.assertRaises(ValidationError): analyze_change_impact(p,[],changed_interface_ids=["i1"])
+ def test_cie_rejects_duplicate_change_ids(self):
+  with self.assertRaises(ValidationError): analyze_change_impact(sample(),["root","root"])
  def test_unknown_impact_node(self):
   with self.assertRaises(ValidationError): analyze_change_impact(sample(),["missing"])
  def test_stale_revision(self):

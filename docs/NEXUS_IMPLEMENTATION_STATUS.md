@@ -27,7 +27,7 @@ Still not implemented or not evidenced:
 - Full project-tree authoring and visualization service.
 - Authentication/RBAC/identity and authorization enforcement.
 - Distributed/multi-host storage, encryption/key management, disaster recovery and tested restore drills.
-- CIE interface-level semantic analysis and test-runner integration.
+- CIE supports explicit interface-contract consumer propagation, deterministic regression-test selection from an optional catalog, coverage-gap reporting and stale-evidence candidate identification. Test-runner execution integration remains unimplemented.
 - WFE adapter and L3 end-to-end integration tests.
 - Project orchestrator, task dispatch, runtime execution and agent coordination.
 - Independent security/architecture review, comparative benchmark execution, performance/scale testing, production deployment, monitoring and owner acceptance.

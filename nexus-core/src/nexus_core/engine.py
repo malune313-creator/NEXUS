@@ -112,23 +112,90 @@ def next_action(project: dict[str, Any]) -> dict[str, Any]:
     n=candidates[0]
     return {"status":"RECOMMENDATION","action":{"node_id":n["node_id"],"title":n.get("title",n["node_id"]),"expected_output":n.get("expected_output"),"acceptance_criteria":[c["criterion_id"] for c in n.get("acceptance_criteria",[])]},"rationale":"Lowest numeric priority among nodes with verified or accepted prerequisites.","requires_human_dispatch":True}
 
-def analyze_change_impact(project: dict[str, Any], changed_node_ids: list[str]) -> dict[str, Any]:
+def analyze_change_impact(project: dict[str, Any], changed_node_ids: list[str], *, changed_interface_ids: list[str] | None = None) -> dict[str, Any]:
+    """Build a deterministic impact/test plan; never execute or mutate anything."""
     validate_project_map(project)
-    nodes={n["node_id"] for n in project["nodes"]}
-    unknown=sorted(set(changed_node_ids)-nodes)
+    if not isinstance(changed_node_ids, list) or any(not _nonempty(x) for x in changed_node_ids):
+        raise ValidationError("changed_node_ids must be a list of non-empty node IDs")
+    if len(changed_node_ids) != len(set(changed_node_ids)):
+        raise ValidationError("changed_node_ids must not contain duplicates")
+    changed_interface_ids = [] if changed_interface_ids is None else changed_interface_ids
+    if not isinstance(changed_interface_ids, list) or any(not _nonempty(x) for x in changed_interface_ids):
+        raise ValidationError("changed_interface_ids must be a list of non-empty interface IDs")
+    if len(changed_interface_ids) != len(set(changed_interface_ids)):
+        raise ValidationError("changed_interface_ids must not contain duplicates")
+    node_map = {n["node_id"]: n for n in project["nodes"]}
+    unknown = sorted(set(changed_node_ids) - set(node_map))
     if unknown: raise ValidationError(f"unknown changed node ids: {unknown}")
-    adj={n:set() for n in nodes}
+    contracts, tests = project.get("interface_contracts", []), project.get("test_catalog", [])
+    if not isinstance(contracts, list) or not isinstance(tests, list):
+        raise ValidationError("interface_contracts and test_catalog must be lists")
+    contract_map = _unique(contracts, "interface_id", "interface contract") if contracts else {}
+    unknown = sorted(set(changed_interface_ids) - set(contract_map))
+    if unknown: raise ValidationError(f"unknown changed interface ids: {unknown}")
+    for iid, c in contract_map.items():
+        consumers = c.get("consumer_node_ids", [])
+        if c.get("provider_node_id") not in node_map or not isinstance(consumers, list) or any(x not in node_map for x in consumers):
+            raise ValidationError(f"invalid provider/consumer references in interface contract {iid}")
+        if len(consumers) != len(set(consumers)): raise ValidationError(f"duplicate consumer in interface contract {iid}")
+        if c.get("status", "ACTIVE") not in {"ACTIVE", "DEPRECATED"}: raise ValidationError(f"invalid interface status: {iid}")
+        if not _nonempty(c.get("contract_version", "unspecified")): raise ValidationError(f"invalid contract version: {iid}")
+    test_map = _unique(tests, "test_id", "test catalog") if tests else {}
+    for tid, t in test_map.items():
+        cn, ci = t.get("covers_node_ids", []), t.get("covers_interface_ids", [])
+        if t.get("owner_node_id") not in node_map or not isinstance(cn, list) or any(x not in node_map for x in cn):
+            raise ValidationError(f"invalid node references in test catalog entry {tid}")
+        if not isinstance(ci, list) or any(x not in contract_map for x in ci):
+            raise ValidationError(f"invalid interface references in test catalog entry {tid}")
+        if t.get("status", "ACTIVE") not in {"ACTIVE", "DISABLED"}: raise ValidationError(f"invalid test status: {tid}")
+    # In project maps, dependant -> prerequisite; impact travels prerequisite -> dependant.
+    adj = {n: set() for n in node_map}
     for e in project["dependencies"]:
-        if e["type"] in {"BLOCKS","REQUIRES","CONSUMES","INTERFACES_WITH","VALIDATES"}:
-            adj[e["to_node"]].add(e["from_node"])
-            if e["type"]=="INTERFACES_WITH": adj[e["from_node"]].add(e["to_node"])
-    impacted=set(); frontier=list(set(changed_node_ids))
-    while frontier:
-        cur=frontier.pop()
-        for nxt in adj[cur]:
-            if nxt not in impacted and nxt not in changed_node_ids: impacted.add(nxt); frontier.append(nxt)
-    ordered=sorted(impacted)
-    return {"changed_nodes":sorted(set(changed_node_ids)),"direct_impacts":sorted({v for c in changed_node_ids for v in adj[c] if v not in changed_node_ids}),"transitive_impacts":ordered,"regression_obligations":[{"node_id":n,"required_checks":["revalidate_acceptance_criteria","review_interface_contracts","review_evidence_freshness"]} for n in ordered],"unresolved":[]}
+        if e["type"] in {"BLOCKS", "REQUIRES", "CONSUMES", "VALIDATES"}: adj[e["to_node"]].add(e["from_node"])
+        elif e["type"] == "INTERFACES_WITH":
+            adj[e["to_node"]].add(e["from_node"]); adj[e["from_node"]].add(e["to_node"])
+    for iid in changed_interface_ids:
+        c = contract_map[iid]
+        if c.get("status", "ACTIVE") == "ACTIVE":
+            adj[c["provider_node_id"]].update(c.get("consumer_node_ids", []))
+    changed, affected = set(changed_node_ids), set(changed_node_ids)
+    direct, queue = set(), sorted(changed)
+    while queue:
+        current = queue.pop(0)
+        for downstream in sorted(adj[current]):
+            if current in changed: direct.add(downstream)
+            if downstream not in affected:
+                affected.add(downstream); queue.append(downstream)
+    active_tests = [t for t in test_map.values() if t.get("status", "ACTIVE") == "ACTIVE"]
+    selected = []
+    for t in active_tests:
+        if ((set(t.get("covers_node_ids", [])) | {t["owner_node_id"]}) & affected
+                or set(t.get("covers_interface_ids", [])) & set(changed_interface_ids)):
+            selected.append(t["test_id"])
+    selected_set, node_coverage, interface_coverage = set(selected), set(), set()
+    for t in active_tests:
+        if t["test_id"] in selected_set:
+            node_coverage.update(t.get("covers_node_ids", [])); node_coverage.add(t["owner_node_id"])
+            interface_coverage.update(t.get("covers_interface_ids", []))
+    gaps = [{"scope_type":"NODE","scope_id":n} for n in sorted(affected-node_coverage)]
+    gaps += [{"scope_type":"INTERFACE","scope_id":i} for i in sorted(set(changed_interface_ids)-interface_coverage)]
+    stale = []
+    for e in project["evidence"]:
+        subjects, interfaces = e.get("subject_node_ids", []), e.get("interface_refs", [])
+        if not isinstance(subjects, list) or any(x not in node_map for x in subjects):
+            raise ValidationError(f"invalid subject_node_ids in evidence {e['evidence_id']}")
+        if not isinstance(interfaces, list) or any(x not in contract_map for x in interfaces):
+            raise ValidationError(f"invalid interface_refs in evidence {e['evidence_id']}")
+        if set(subjects)&affected or set(interfaces)&set(changed_interface_ids): stale.append(e["evidence_id"])
+    impacted = sorted(affected-changed)
+    return {
+        "changed_nodes":sorted(changed), "changed_interfaces":sorted(changed_interface_ids),
+        "direct_impacts":sorted(direct-changed), "transitive_impacts":impacted,
+        "affected_nodes":sorted(affected), "selected_regression_tests":sorted(selected),
+        "coverage_gaps":gaps, "stale_evidence_candidates":sorted(stale),
+        "regression_obligations":[{"node_id":n,"required_checks":["revalidate_acceptance_criteria","review_interface_contracts","review_evidence_freshness"]} for n in impacted],
+        "execution_permitted":False, "unresolved":[]
+    }
 
 def apply_event(project: dict[str, Any], event: dict[str, Any], *, expected_revision: int) -> dict[str, Any]:
     validate_project_map(project)
