@@ -1,62 +1,53 @@
 # NEXUS Implementation Status — Feature Branch Snapshot
 
 **Branch:** feature/whale-flight-core  
-**Candidate commit:** fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca  
-**Status:** deterministic core vertical slice added; integrated CI passed on the recorded candidate  
+**Candidate commit:** 73259f9a84b1b388d854b67ff0e97ac8476bd504  
+**Status:** PNE checkpoint/resume and drift reconciliation implemented; CI validation pending  
 **Default branch:** main unchanged
 
 ## Newly implemented in this increment
 
-- Project Intelligence Map v1.0.0 JSON Schema and semantic validator.
-- Stable IDs and reference validation for nodes, dependencies, evidence, decisions and checkpoints.
-- Dependency graph endpoint validation and cycle detection for blocking/required edges.
-- Completion gate requiring every acceptance criterion to pass with at least one registered evidence reference.
-- PNE deterministic next-action recommendation constrained by dependency readiness; recommendation explicitly requires human dispatch.
-- CIE direct and transitive impact traversal and generated regression obligations.
-- Explicit event types for node status, lifecycle stage, decision and evidence updates.
-- Fail-closed transition checks: stale revision rejection, timezone-aware audit timestamps, no lifecycle-stage skipping, evidence-gated VERIFIED/ACCEPTED states, and decision reference for ACCEPTED.
-- SQLite ProjectStore with transactional optimistic concurrency, canonical snapshot hashes, append-only event rows, hash-chain verification and integrity checks.
-- Unit tests for map validation, dependency cycles, evidence gates, PNE, CIE, event guards, stale writes and storage integrity.
-- CI workflow expanded to install and test both NEXUS core and WHALE FLIGHT.
+- Pure deterministic PNE checkpoint creation bound to project ID, revision, lifecycle stage and canonical SHA-256 digests.
+- Resume reconciliation with explicit RESUME_SAFE, RESUME_WITH_REVALIDATION and RESUME_REQUIRES_REVIEW classifications.
+- Drift detection for goal contract, lifecycle stage, node navigation state, dependency graph, node identity set, revision and complete map digest.
+- Fail-closed validation for checkpoint version, required fields, project identity, revision, digest shape, duplicate node IDs and timezone-aware timestamps.
+- Every resume result includes a fresh PNE next-action recommendation and explicitly sets dispatch_permitted=false.
+- Added focused unit tests and PNE checkpoint protocol documentation.
 
 ## Honest capability boundary
 
-This is a first executable vertical slice, not the complete NEXUS architecture.
+This increment is a pure protocol layer. It does not yet persist checkpoint records through a dedicated ProjectStore event/API, automatically resume tasks, dispatch work or authorize external actions. SHA-256 digests detect content drift but are not signatures, trusted timestamps or external immutable audit anchoring.
 
 Still not implemented or not evidenced:
-- Migration/import/export compatibility against the historical v4.5.3 project-map.json and all prior project artifacts.
+- Historical project-map migration/import/export compatibility against actual legacy artifacts.
 - Full project-tree authoring and visualization service.
-- Rich evidence provenance, source-content hashing, signatures, trusted timestamping and external immutable audit anchor.
+- Dedicated transactional checkpoint persistence and restore API.
+- Rich evidence provenance, signatures, trusted timestamping and external immutable audit anchor.
 - Role/identity/authentication and authorization enforcement.
 - Distributed/multi-host storage, encryption/key management, disaster recovery and tested restore drills.
-- Full PNE checkpoint/resume protocol and project drift reconciliation.
 - CIE interface-level semantic analysis and test-runner integration.
 - WFE adapter and L3 end-to-end integration tests.
 - Project orchestrator, task dispatch, runtime execution and agent coordination.
-- Independent security/architecture review, benchmark execution, performance/scale testing, production deployment, monitoring and owner acceptance.
+- Independent security/architecture review, comparative benchmark execution, performance/scale testing, production deployment, monitoring and owner acceptance.
 
 ## Validation evidence
 
-- Exact candidate: `fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca` (documentation-only commit after the tested code commit).
-- GitHub Actions run: [46153726334](https://github.com/malune313-creator/NEXUS/actions/runs/46153726334) — success on the exact documentation snapshot; code is unchanged from the successful test run [46153601187](https://github.com/malune313-creator/NEXUS/actions/runs/46153601187).
+Previous successful baseline on commit 8621bf2f7a380757f170b4aeaec2c3b67c5d26ce:
+- GitHub Actions run 46153778086 succeeded.
 - WHALE FLIGHT: 76/76 tests passed.
-- NEXUS core: 18/18 tests passed, including project-map schema conformance, dependency and parent-cycle rejection, completion gates, PNE navigation, CIE impact traversal, event replay guard, stale revision and SQLite integrity.
-- Governance completion validator: success.
+- NEXUS core: 18/18 tests passed.
+- Governance completion validator passed.
 
-## Validation status
-
-GitHub Actions run 46153726334 completed successfully on candidate commit fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca (the code was unchanged from the previous successful test run): 76/76 WHALE FLIGHT tests passed, 18/18 NEXUS core tests passed, and the NEXUS governance completion validator passed. This is offline unit/schema and local persistence evidence only; it does not establish L3 integration, L4 full-system readiness or production suitability. The earlier integrated run 46153428816 exposed one faulty assertion in a NEXUS test; that test was corrected, and the corrected integrated run plus subsequent hardening run passed.
+The current candidate adds new code and tests. A fresh CI run for 73259f9a84b1b388d854b67ff0e97ac8476bd504 has not yet been observed; therefore the new PNE increment is not declared validated or complete.
 
 ## Next justified sequence
 
-1. CI validation of the current candidate is complete; preserve the run evidence and rerun after each code change.
-2. Add migration fixtures from actual historical project-map artifacts and prove lossless round-trip where feasible.
-3. Strengthen the map model with checkpoint lifecycle, provenance, status-transition policy and parent-tree cycle rules.
-4. Add property-based/adversarial tests for malformed nested data, duplicate events, event replay, concurrent writers and crash recovery.
-5. Implement PNE resume/checkpoint and drift reconciliation as a separate tested layer.
-6. Implement CIE contract/interface impact rules and test selection.
-7. Build the WFE adapter using immutable revisioned envelopes; keep WFE output proposal-only.
-8. Add orchestrator/runtime only after authority, idempotency, rollback and audit contracts are independently reviewed.
-9. Conduct independent review, L3/L4 validation, security and operations drills before any release claim.
+1. Run CI on the exact current candidate and resolve any failures.
+2. Add transactional checkpoint persistence and restore with optimistic revision checks.
+3. Add legacy project-map migration fixtures and lossless round-trip tests.
+4. Implement CIE contract/interface impact rules and test selection.
+5. Build the WFE adapter using immutable revisioned envelopes; keep WFE output proposal-only.
+6. Add orchestrator/runtime only after authority, idempotency, rollback and audit contracts are independently reviewed.
+7. Conduct independent review, L3/L4 validation, security and operations drills before any release claim.
 
 No production-readiness or complete-system claim is made.
