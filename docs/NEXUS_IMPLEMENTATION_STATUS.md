@@ -1,8 +1,8 @@
 # NEXUS Implementation Status — Feature Branch Snapshot
 
 **Branch:** feature/whale-flight-core  
-**Baseline before this increment:** 0719f14bdf069dc9f14026f3d6135cc824f66ed3  
-**Status:** deterministic core vertical slice added; CI verification pending  
+**Candidate commit:** 6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9  
+**Status:** deterministic core vertical slice added; integrated CI passed on the recorded candidate  
 **Default branch:** main unchanged
 
 ## Newly implemented in this increment
@@ -35,9 +35,17 @@ Still not implemented or not evidenced:
 - Project orchestrator, task dispatch, runtime execution and agent coordination.
 - Independent security/architecture review, benchmark execution, performance/scale testing, production deployment, monitoring and owner acceptance.
 
+## Validation evidence
+
+- Exact candidate: `6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9`.
+- GitHub Actions run: [46153601187](https://github.com/malune313-creator/NEXUS/actions/runs/46153601187) — success.
+- WHALE FLIGHT: 76/76 tests passed.
+- NEXUS core: 18/18 tests passed, including project-map schema conformance, dependency and parent-cycle rejection, completion gates, PNE navigation, CIE impact traversal, event replay guard, stale revision and SQLite integrity.
+- Governance completion validator: success.
+
 ## Validation status
 
-The code and tests were committed to the feature branch, but this snapshot does not claim test success until the GitHub Actions run for the resulting commit completes. Unit tests are L0/L1 evidence only; they do not establish L3 integration, L4 full-system readiness or production suitability.
+GitHub Actions run 46153601187 completed successfully on candidate commit 6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9: 76/76 WHALE FLIGHT tests passed, 18/18 NEXUS core tests passed, and the NEXUS governance completion validator passed. This is offline unit/schema and local persistence evidence only; it does not establish L3 integration, L4 full-system readiness or production suitability. The earlier integrated run 46153428816 exposed one faulty assertion in a NEXUS test; that test was corrected, and the corrected integrated run plus subsequent hardening run passed.
 
 ## Next justified sequence
 
