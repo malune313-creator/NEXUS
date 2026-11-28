@@ -8,6 +8,8 @@ on:
     paths:
       - "whale-flight/**"
       - "schemas/**"
+      - "docs/**"
+      - "README.md"
       - "scripts/**"
       - "docs/NO_INCOMPLETE_WORK_STANDARD.md"
       - "docs/EVIDENCE_LEDGER_TEMPLATE.md"
@@ -17,6 +19,8 @@ on:
     paths:
       - "whale-flight/**"
       - "schemas/**"
+      - "docs/**"
+      - "README.md"
       - "scripts/**"
       - "docs/NO_INCOMPLETE_WORK_STANDARD.md"
       - "docs/EVIDENCE_LEDGER_TEMPLATE.md"
