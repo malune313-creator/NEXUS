@@ -23,7 +23,13 @@ NEXUS is an evidence-led project methodology and governance framework. It mainta
 
 Every work item must be completed to its explicitly approved scope, verified against acceptance criteria, integrated, documented, and handed over with traceable evidence. A scaffold, passing test count, commit, or concise status summary is not proof of completion. Blockers and external dependencies must be disclosed; they must not be disguised as completion. This standard reduces avoidable rework but does not promise that future maintenance or legitimate changes will never be needed.
 
-The detailed policy, completion states, mandatory gates, evidence ledger, constraint-resolution rules, approval boundaries, release checklist, and defense dossier are defined in [NEXUS No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md). It is proposed on this feature branch and requires owner review/adoption before becoming an accepted governance baseline.
+The detailed policy, completion states, mandatory gates, evidence ledger, constraint-resolution rules, approval boundaries, release checklist, and defense dossier are defined in [NEXUS No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md). The working controls are supported by:
+- [Machine-readable completion record schema](schemas/completion-record.schema.json)
+- [Evidence ledger template](docs/EVIDENCE_LEDGER_TEMPLATE.md)
+- [Pull request completion and defense template](.github/PULL_REQUEST_TEMPLATE.md)
+- [CI validator for completion claims](scripts/validate_nexus_governance.py)
+
+The standard and its enforcement are proposed on this feature branch and require owner review/adoption before becoming an accepted governance baseline. CI checks schema conformance and rejects several false-completion cases; it does not replace human review or prove the truth of submitted evidence.
 
 ## WHALE FLIGHT
 
