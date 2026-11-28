@@ -34,15 +34,15 @@ Still not implemented or not evidenced:
 
 ## Validation evidence
 
-Exact candidate: `8b7aa7c350c7fdf9ddc3114cd3aae7b955606ebe`.
-GitHub Actions run [46156100297](https://github.com/malune313-creator/NEXUS/actions/runs/46156100297) succeeded on this exact commit:
+Exact CIE code candidate: `2d20fa04ca7e7f86b308db8f9f3ba35443ba1ab7`.
+GitHub Actions run [46172288597](https://github.com/malune313-creator/NEXUS/actions/runs/46172288597) succeeded on this exact code commit:
 - WHALE FLIGHT: 76/76 tests passed.
-- NEXUS core: 31/31 tests passed, including 8 checkpoint drift tests and 5 transactional checkpoint persistence tests.
+- NEXUS core: 35/35 tests passed, including the new interface propagation, regression selection, coverage-gap and evidence-freshness tests.
 - NEXUS governance completion validator: passed.
 
-The preceding candidate `21594e4cbbc580e950f90f66b177b6d1172acf1e` had two failing test assertions; the failures were traced to test-fixture mistakes (attempting to update a nonexistent SQL column and expecting tampering without disabling the immutability trigger). The tests were corrected to assert trigger enforcement and separately simulate privileged tampering. The corrected exact candidate then passed CI.
+An intermediate CIE candidate had a failing assertion because the expected impact closure omitted a downstream UI node reachable through the existing dependency graph. The traversal and expected closure were reconciled; the final exact code candidate above passed the complete workflow. A separate earlier candidate also exposed a missing interface-provider traversal seed; that was corrected before the successful run.
 
-This evidence covers offline unit/schema checks and local SQLite behavior only; it does not establish L3 integration, L4 full-system readiness or production suitability.
+The CI evidence covers offline unit/schema checks and local SQLite behavior only; it does not establish source-code symbol analysis, test-runner execution, L3 integration, L4 full-system readiness or production suitability.
 
 ## Next justified sequence
 
