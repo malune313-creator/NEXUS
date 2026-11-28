@@ -67,6 +67,21 @@ def validate_project_map(project: dict[str, Any]) -> dict[str, Any]:
             if c["status"] == "PASSED" and not refs: raise ValidationError("passed criterion requires evidence")
         if node["status"] in {"VERIFIED","ACCEPTED"} and not completion_gate(project, nid)["eligible"]:
             raise ValidationError(f"node {nid} claims completion without passing gate")
+    # Parent relationships form a tree/forest and must never contain ancestry cycles.
+    for start in nodes:
+        seen = set()
+        current = start
+        while current is not None:
+            if current in seen:
+                raise ValidationError("project tree parent cycle detected")
+            seen.add(current)
+            current = nodes[current].get("parent_id")
+    change_log = project.get("change_log", [])
+    if not isinstance(change_log, list):
+        raise ValidationError("change_log must be a list")
+    event_ids = [entry.get("event_id") for entry in change_log if isinstance(entry, dict)]
+    if len(event_ids) != len(change_log) or any(not _nonempty(x) for x in event_ids) or len(event_ids) != len(set(event_ids)):
+        raise ValidationError("change_log requires unique, non-empty event IDs")
     graph = {nid: [] for nid in nodes}
     for eid, edge in edges.items():
         a,b = edge.get("from_node"),edge.get("to_node")
@@ -122,6 +137,8 @@ def apply_event(project: dict[str, Any], event: dict[str, Any], *, expected_revi
     try: parsed=datetime.fromisoformat(event["timestamp"].replace("Z","+00:00"))
     except ValueError as exc: raise ValidationError("invalid timestamp") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None: raise ValidationError("timestamp must include timezone")
+    if any(item.get("event_id") == event["event_id"] for item in project.get("change_log", [])):
+        raise ValidationError("duplicate event_id; event replay is not idempotently accepted")
     payload=event.get("payload",{})
     if not isinstance(payload,dict): raise ValidationError("payload must be an object")
     result=deepcopy(project)

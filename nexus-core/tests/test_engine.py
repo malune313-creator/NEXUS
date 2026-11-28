@@ -33,6 +33,14 @@ class EngineTests(unittest.TestCase):
  def test_duplicate_criterion_rejected(self):
   p=sample(); p["nodes"][1]["acceptance_criteria"].append({"criterion_id":"a1","status":"OPEN","evidence_refs":[]})
   with self.assertRaises(ValidationError): validate_project_map(p)
+ def test_parent_tree_cycle_rejected(self):
+  p=sample(); p["nodes"][0]["parent_id"]="api"; p["nodes"][1]["parent_id"]="root"
+  with self.assertRaises(ValidationError): validate_project_map(p)
+ def test_event_replay_rejected(self):
+  p=sample()
+  e={"event_id":"evt1","type":"EVIDENCE_REGISTERED","actor":"owner","reason":"attach","timestamp":"2026-11-28T12:00:00Z","payload":{"evidence":{"evidence_id":"ev2","source":"test://new"}}}
+  once=apply_event(p,e,expected_revision=0)
+  with self.assertRaises(ValidationError): apply_event(once,e,expected_revision=1)
 
 class StoreTests(unittest.TestCase):
  def test_roundtrip_event_and_verify(self):
