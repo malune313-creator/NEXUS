@@ -17,11 +17,19 @@ NEXUS is an evidence-led project methodology and governance framework. It mainta
 - **Human decision owner:** approves consequential decisions and goal/scope changes.
 - **Project orchestrator:** coordinates people, assignments, schedules, and execution tracking.
 
+## NEXUS engineering standard — no incomplete work
+
+**هیچ کار ناقصی تحویل نده؛ کامل پیاده‌سازی کن، با شواهد اعتبارسنجی کن و از نتیجه دفاع کن.**
+
+Every work item must be completed to its explicitly approved scope, verified against acceptance criteria, integrated, documented, and handed over with traceable evidence. A scaffold, passing test count, commit, or concise status summary is not proof of completion. Blockers and external dependencies must be disclosed; they must not be disguised as completion. This standard reduces avoidable rework but does not promise that future maintenance or legitimate changes will never be needed.
+
+The detailed policy, completion states, mandatory gates, evidence ledger, constraint-resolution rules, approval boundaries, release checklist, and defense dossier are defined in [NEXUS No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md). It is proposed on this feature branch and requires owner review/adoption before becoming an accepted governance baseline.
+
 ## WHALE FLIGHT
 
 The WFE implementation is being developed independently under [whale-flight/](whale-flight/). It preserves the six-stage WF-1…WF-6 protocol and C1–C7 constraint taxonomy.
 
-The current independent prototype is packaged as WHALE FLIGHT 0.3.0. Its latest CI run passes 76/76 tests, including Draft 2020-12 schema conformance, provider-boundary checks, benchmark-corpus integrity and SQLite persistence tests. The prototype includes transactional revision checks, append-only hash-chained events, concurrent-writer protection and verified local backups. This is not yet a release-ready or integrated runtime. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
+The current independent prototype is packaged as WHALE FLIGHT 0.3.0. Its latest recorded CI run passes 76/76 tests, including Draft 2020-12 schema conformance, provider-boundary checks, benchmark-corpus integrity and SQLite persistence tests. The prototype includes transactional revision checks, append-only hash-chained events, concurrent-writer protection and verified local backups. This is not yet a release-ready or integrated runtime. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
 - [WFE protocol](whale-flight/docs/PROTOCOL.md)
 - [NEXUS PNE/CIE integration contract](whale-flight/docs/NEXUS_INTEGRATION_CONTRACT.md)
 - [WFE local persistence contract](whale-flight/docs/PERSISTENCE.md)
@@ -62,3 +70,4 @@ Keep this lifecycle distinct from the NEXUS five-stage project pipeline, 12-step
 - Recommendations are not approvals.
 - Legal, safety, security, privacy, authorization, and financial controls are hard boundaries.
 - Never claim tests or integrations that have not actually been run.
+- Apply the [No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md) to every work item and specialist module.
