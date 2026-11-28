@@ -5,9 +5,10 @@ from __future__ import annotations
 
 import copy
 import json
+from datetime import datetime
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_PATH = ROOT / "schemas" / "completion-record.schema.json"
@@ -59,13 +60,24 @@ def valid_complete_record() -> dict:
     }
 
 
+def validate_record(record: dict, validator: Draft202012Validator) -> None:
+    validator.validate(record)
+    timestamps = [record["updated_at"]]
+    timestamps.extend(item["captured_at"] for item in record.get("evidence", []))
+    timestamps.extend(item["recorded_at"] for item in record.get("approvals", []))
+    for value in timestamps:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError(f"Timestamp must include a timezone: {value}")
+
+
 def main() -> int:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
 
     baseline = valid_complete_record()
-    validator.validate(baseline)
+    validate_record(baseline, validator)
 
     invalid_cases: list[tuple[str, dict]] = []
 
@@ -114,8 +126,8 @@ def main() -> int:
 
     for label, record in invalid_cases:
         try:
-            validator.validate(record)
-        except Exception:
+            validate_record(record, validator)
+        except (ValidationError, ValueError, TypeError):
             continue
         raise AssertionError(f"Schema incorrectly accepted: {label}")
 
