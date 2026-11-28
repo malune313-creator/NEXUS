@@ -70,6 +70,22 @@ def validate_record(record: dict, validator: Draft202012Validator) -> None:
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise ValueError(f"Timestamp must include a timezone: {value}")
 
+    evidence_ids = [item["evidence_id"] for item in record.get("evidence", [])]
+    criterion_ids = [item["criterion_id"] for item in record.get("acceptance_criteria", [])]
+    if len(evidence_ids) != len(set(evidence_ids)):
+        raise ValueError("Evidence IDs must be unique.")
+    if len(criterion_ids) != len(set(criterion_ids)):
+        raise ValueError("Acceptance criterion IDs must be unique.")
+    known_evidence = set(evidence_ids)
+    referenced_evidence = {
+        evidence_id
+        for criterion in record.get("acceptance_criteria", [])
+        for evidence_id in criterion.get("evidence_ids", [])
+    }
+    dangling = referenced_evidence - known_evidence
+    if dangling:
+        raise ValueError(f"Acceptance criteria reference unknown evidence IDs: {sorted(dangling)}")
+
 
 def main() -> int:
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
@@ -119,6 +135,14 @@ def main() -> int:
     malformed_timestamp = copy.deepcopy(baseline)
     malformed_timestamp["updated_at"] = "not-a-timestamp"
     invalid_cases.append(("invalid date-time", malformed_timestamp))
+
+    dangling_evidence = copy.deepcopy(baseline)
+    dangling_evidence["acceptance_criteria"][0]["evidence_ids"] = ["EV-MISSING"]
+    invalid_cases.append(("criterion referencing missing evidence", dangling_evidence))
+
+    duplicate_evidence = copy.deepcopy(baseline)
+    duplicate_evidence["evidence"].append(copy.deepcopy(duplicate_evidence["evidence"][0]))
+    invalid_cases.append(("duplicate evidence identifier", duplicate_evidence))
 
     accepted_without_approval = copy.deepcopy(baseline)
     accepted_without_approval["status"] = "ACCEPTED_RELEASED"
