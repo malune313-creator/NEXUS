@@ -7,7 +7,8 @@ def sample():
  return {"schema_version":"1.0.0","project_id":"demo","revision":0,"goal_contract":{"approved_goal":"Ship reliable feature","success_criteria":["works"],"invariants":["no unsafe writes"]},"lifecycle_position":{"stage":"SYSTEM_MAPPING"},"nodes":[{"node_id":"root","title":"Root","status":"VERIFIED","priority":1,"acceptance_criteria":[{"criterion_id":"r1","status":"PASSED","evidence_refs":["ev1"]}]},{"node_id":"api","title":"API","status":"READY","priority":2,"acceptance_criteria":[{"criterion_id":"a1","status":"OPEN","evidence_refs":[]}]},{"node_id":"ui","title":"UI","status":"PLANNED","priority":3,"acceptance_criteria":[{"criterion_id":"u1","status":"OPEN","evidence_refs":[]}]}],"dependencies":[{"edge_id":"e1","from_node":"api","to_node":"root","type":"REQUIRES"},{"edge_id":"e2","from_node":"ui","to_node":"api","type":"REQUIRES"}],"evidence":[{"evidence_id":"ev1","source":"test://root","status":"VERIFIED"}],"decisions":[],"checkpoints":[],"change_log":[]}
 
 class EngineTests(unittest.TestCase):
- def test_valid_map(self): self.assertIs(validate_project_map(sample()),sample())
+ def test_valid_map(self):
+  project=sample(); self.assertIs(validate_project_map(project),project)
  def test_cycle_rejected(self):
   p=sample(); p["dependencies"].append({"edge_id":"e3","from_node":"root","to_node":"ui","type":"REQUIRES"})
   with self.assertRaises(ValidationError): validate_project_map(p)
