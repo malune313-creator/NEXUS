@@ -1,41 +1,41 @@
-# PNE Checkpoint, Resume and Drift Reconciliation 1.0
+# PNE Checkpoint Persistence and Restore Contract 1.1
 
 ## Scope
-This increment adds deterministic checkpoint creation and resume reconciliation.
-It is pure: it does not mutate the project, persist checkpoints, dispatch tasks,
-or authorize external actions. Callers must persist returned records through an
-authorized store workflow.
-
-## Checkpoint
-A checkpoint binds to project ID and revision and records lifecycle stage, goal
-digest, node navigation-state digest, dependency digest, full-map digest, node
-identity set, timezone-aware timestamp, actor, reason and protocol version.
-Digests use SHA-256 over canonical UTF-8 JSON. They detect drift but are not
-digital signatures, trusted timestamps or protection against privileged rewriting.
-
-## Resume classifications
-- RESUME_SAFE: no drift detected.
-- RESUME_WITH_REVALIDATION: revision or navigation state changed; revalidate work.
-- RESUME_REQUIRES_REVIEW: goal, dependency structure or node identity changed;
-  owner review is required.
-
-Every result contains a fresh PNE next-action recommendation. Dispatch is always
-disabled. No result grants permission to perform external actions.
-
-## Fail-closed validation
-Reject wrong-project checkpoints, unsupported versions, missing fields, invalid
-revision/digest/node IDs, duplicate node IDs, invalid timestamps and invalid
-current project maps. Goal/dependency/removal drift requires owner review.
+The SQLite ProjectStore now creates, persists, loads, lists and integrity-checks
+immutable PNE checkpoint records. Creation is performed under a SQLite
+`BEGIN IMMEDIATE` transaction, so the checkpoint is bound to one consistent
+project revision and cannot race a concurrent writer using the same store.
 
 ## API
-- create_checkpoint(project, checkpoint_id=..., actor=..., reason=..., timestamp=...)
-- reconcile_checkpoint(project, checkpoint)
+- `ProjectStore.create_checkpoint(project_id, checkpoint_id=..., actor=..., reason=..., timestamp=...)`
+- `ProjectStore.load_checkpoint(project_id, checkpoint_id)`
+- `ProjectStore.list_checkpoints(project_id)`
+- `ProjectStore.verify(project_id)` now also verifies all checkpoint hashes and metadata.
 
-Both functions are pure. A dedicated persisted checkpoint event/API remains a
-separate integration task; this increment does not silently mutate canonical maps.
+Checkpoint IDs are unique per project. Existing checkpoints cannot be updated or
+deleted through SQLite triggers. A project can advance after a checkpoint; loading
+the historical checkpoint remains valid, and `reconcile_checkpoint` determines
+whether revalidation or owner review is required.
+
+## Atomicity and integrity
+The checkpoint is derived from the project snapshot read inside the same write
+transaction used to insert the checkpoint. The stored JSON is canonicalized and
+protected by a SHA-256 content hash. The database stores redundant project ID,
+checkpoint ID, revision and timestamp columns; loads compare these values to the
+JSON payload. The store validates the project snapshot hash before checkpoint
+creation and validates the checkpoint contract on load and full-store verification.
+
+The store uses SQLite WAL, FULL synchronous mode, foreign keys and a local
+single-host locking model. This is not distributed consensus, cryptographic
+signing, external immutable anchoring, or protection against a privileged actor
+who can rewrite the database and recompute hashes.
+
+## Resume remains advisory
+Persistence does not authorize task execution. `reconcile_checkpoint` always
+returns `dispatch_permitted=false`; callers must perform any required evidence
+revalidation and owner review. No task dispatch or external action is performed.
 
 ## Tests
-Run: python -m unittest discover -s nexus-core/tests -v
-
-Coverage: unchanged resume, revision-only drift, goal drift, dependency drift,
-node-state drift, cross-project rejection, digest tampering and timezone checks.
+The persistence tests cover round-trip, duplicate ID rejection, append-only
+immutability, historical checkpoint loading after project revision advance,
+hash-tamper detection and missing-record handling.
