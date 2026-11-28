@@ -31,10 +31,12 @@ class CheckpointPersistenceTests(unittest.TestCase):
             self.create()
         with sqlite3.connect(self.path) as c:
             with self.assertRaises(sqlite3.IntegrityError):
-                c.execute("UPDATE project_checkpoints SET reason='rewrite' WHERE checkpoint_id='cp-1'")
+                c.execute("UPDATE project_checkpoints SET checkpoint_json='{}' WHERE checkpoint_id='cp-1'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                c.execute("DELETE FROM project_checkpoints WHERE checkpoint_id='cp-1'")
 
     def test_checkpoint_survives_project_advance_and_reconciles(self):
-        cp = self.create()
+        self.create()
         event = {"event_id":"evt1","type":"EVIDENCE_REGISTERED","actor":"owner","reason":"add evidence",
                  "timestamp":"2026-11-28T12:01:00Z",
                  "payload":{"evidence":{"evidence_id":"ev2","source":"test://new"}}}
@@ -45,9 +47,11 @@ class CheckpointPersistenceTests(unittest.TestCase):
         self.assertEqual(assessment["status"], "RESUME_WITH_REVALIDATION")
         self.assertTrue(self.store.verify("demo"))
 
-    def test_checkpoint_hash_tampering_detected(self):
+    def test_privileged_checkpoint_tampering_is_detected(self):
         self.create()
+        # Simulate an actor with direct DB control who disables the guard and rewrites bytes.
         with sqlite3.connect(self.path) as c:
+            c.execute("DROP TRIGGER checkpoints_no_update")
             c.execute("UPDATE project_checkpoints SET checkpoint_json=? WHERE checkpoint_id='cp-1'",
                       (json.dumps({"tampered":True}),))
         with self.assertRaises(StoreIntegrityError):
