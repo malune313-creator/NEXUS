@@ -1,7 +1,7 @@
 # NEXUS Implementation Status — Feature Branch Snapshot
 
 **Branch:** feature/whale-flight-core  
-**Candidate commit:** 6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9  
+**Candidate commit:** fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca  
 **Status:** deterministic core vertical slice added; integrated CI passed on the recorded candidate  
 **Default branch:** main unchanged
 
@@ -37,19 +37,19 @@ Still not implemented or not evidenced:
 
 ## Validation evidence
 
-- Exact candidate: `6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9`.
-- GitHub Actions run: [46153601187](https://github.com/malune313-creator/NEXUS/actions/runs/46153601187) — success.
+- Exact candidate: `fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca` (documentation-only commit after the tested code commit).
+- GitHub Actions run: [46153726334](https://github.com/malune313-creator/NEXUS/actions/runs/46153726334) — success on the exact documentation snapshot; code is unchanged from the successful test run [46153601187](https://github.com/malune313-creator/NEXUS/actions/runs/46153601187).
 - WHALE FLIGHT: 76/76 tests passed.
 - NEXUS core: 18/18 tests passed, including project-map schema conformance, dependency and parent-cycle rejection, completion gates, PNE navigation, CIE impact traversal, event replay guard, stale revision and SQLite integrity.
 - Governance completion validator: success.
 
 ## Validation status
 
-GitHub Actions run 46153601187 completed successfully on candidate commit 6fca9e05304f7943d8eb1431dc15ea6aa7ef12d9: 76/76 WHALE FLIGHT tests passed, 18/18 NEXUS core tests passed, and the NEXUS governance completion validator passed. This is offline unit/schema and local persistence evidence only; it does not establish L3 integration, L4 full-system readiness or production suitability. The earlier integrated run 46153428816 exposed one faulty assertion in a NEXUS test; that test was corrected, and the corrected integrated run plus subsequent hardening run passed.
+GitHub Actions run 46153726334 completed successfully on candidate commit fd40fa0c6ce5ea13cd570d7416e16d3f4022a9ca (the code was unchanged from the previous successful test run): 76/76 WHALE FLIGHT tests passed, 18/18 NEXUS core tests passed, and the NEXUS governance completion validator passed. This is offline unit/schema and local persistence evidence only; it does not establish L3 integration, L4 full-system readiness or production suitability. The earlier integrated run 46153428816 exposed one faulty assertion in a NEXUS test; that test was corrected, and the corrected integrated run plus subsequent hardening run passed.
 
 ## Next justified sequence
 
-1. Run CI on the exact candidate commit; fix every failure and rerun.
+1. CI validation of the current candidate is complete; preserve the run evidence and rerun after each code change.
 2. Add migration fixtures from actual historical project-map artifacts and prove lossless round-trip where feasible.
 3. Strengthen the map model with checkpoint lifecycle, provenance, status-transition policy and parent-tree cycle rules.
 4. Add property-based/adversarial tests for malformed nested data, duplicate events, event replay, concurrent writers and crash recovery.
