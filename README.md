@@ -1,55 +1,50 @@
 # NEXUS
 
-**Repository status:** Architecture and specialist-engine foundation  
+**Repository status:** Architecture, deterministic project-core vertical slice, and specialist-engine foundation  
 **Current architecture target:** NEXUS v4.6.0-candidate  
 **Default branch:** main (left unchanged by this development stream)
 
-NEXUS is an evidence-led project methodology and governance framework. It maintains project orientation, change-impact awareness, validation discipline, and decision handoffs. It is not itself an autonomous runtime, execution orchestrator, policy authority, or risk engine.
+NEXUS is an evidence-led project intelligence, engineering and governance framework. It maintains project orientation, dependency awareness, change-impact analysis, validation discipline and decision handoffs. It is not yet a deployed autonomous runtime or execution orchestrator.
+
+## Executable NEXUS core
+
+The first executable project-intelligence vertical slice is under [nexus-core/](nexus-core/):
+- Versioned Project Intelligence Map semantic validation.
+- Stable node, dependency, evidence, decision and checkpoint IDs.
+- Dependency graph validation and cycle detection.
+- Evidence-gated completion eligibility.
+- Deterministic PNE next-action recommendations (recommendation only; no dispatch).
+- CIE direct and transitive downstream impact analysis with regression obligations.
+- Explicit event transitions, timezone-aware audit events and optimistic revision checks.
+- SQLite single-host persistence, snapshot hashes and append-only hash-chained events.
+
+Install and test instructions are in [NEXUS Project Core](nexus-core/README.md). This is not yet a distributed or deployed service: authentication/RBAC, encryption/key management, external immutable audit anchoring, multi-host concurrency, orchestrator/runtime, monitoring and full recovery operations remain unimplemented. Evidence references are not proof of evidence truth.
 
 ## Architecture map
 
-- **Project Intelligence Map:** canonical, versioned project record (migration and durable persistence must be validated).
-- **Project Tree Engine:** project decomposition and hierarchy.
-- **Dependency Engine:** cross-branch dependency relations.
-- **Project Navigation Engine (PNE):** current position, checkpoints, resume, and next justified action.
-- **Change Impact Engine (CIE):** affected branches, interfaces, and regression checks.
-- **WHALE FLIGHT ENGINE (WFE):** independent, conditional specialist for constraint diagnosis, alternative-route design, bounded experiment contracts, and recovery learning.
+- **Project Intelligence Map:** canonical, versioned project record.
+- **Project Tree Engine:** project decomposition and hierarchy (initial node representation exists; dedicated authoring/visual tree service remains pending).
+- **Dependency Engine:** cross-branch dependency relations and cycle checks.
+- **Project Navigation Engine (PNE):** current position, dependency-aware next-action recommendation.
+- **Change Impact Engine (CIE):** affected nodes and regression obligations.
+- **WHALE FLIGHT ENGINE (WFE):** independent, conditional specialist for constraint diagnosis, alternative-route design, bounded experiment contracts and recovery learning.
 - **Human decision owner:** approves consequential decisions and goal/scope changes.
-- **Project orchestrator:** coordinates people, assignments, schedules, and execution tracking.
+- **Project orchestrator:** coordinates people, assignments, schedules and execution tracking (not implemented as a runtime).
 
-## NEXUS engineering standard — no incomplete work
+## No-incomplete-work standard
 
 **هیچ کار ناقصی تحویل نده؛ کامل پیاده‌سازی کن، با شواهد اعتبارسنجی کن و از نتیجه دفاع کن.**
 
-Every work item must be completed to its explicitly approved scope, verified against acceptance criteria, integrated, documented, and handed over with traceable evidence. A scaffold, passing test count, commit, or concise status summary is not proof of completion. Blockers and external dependencies must be disclosed; they must not be disguised as completion. This standard reduces avoidable rework but does not promise that future maintenance or legitimate changes will never be needed.
+Every work item must be completed to its explicitly approved scope, verified against acceptance criteria, integrated, documented and handed over with traceable evidence. A scaffold, passing test count or commit is not proof of completion. Blockers and external dependencies must be disclosed.
 
-The detailed policy, completion states, mandatory gates, evidence ledger, constraint-resolution rules, approval boundaries, release checklist, and defense dossier are defined in [NEXUS No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md). The working controls are supported by:
-- [Machine-readable completion record schema](schemas/completion-record.schema.json)
-- [Evidence ledger template](docs/EVIDENCE_LEDGER_TEMPLATE.md)
-- [Pull request completion and defense template](.github/PULL_REQUEST_TEMPLATE.md)
-- [CI validator for completion claims](scripts/validate_nexus_governance.py)
-
-The standard and its enforcement are proposed on this feature branch and require owner review/adoption before becoming an accepted governance baseline. CI checks schema conformance and rejects several false-completion cases; it does not replace human review or prove the truth of submitted evidence.
+The detailed policy and controls are defined in [NEXUS No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md), [completion schema](schemas/completion-record.schema.json), [evidence ledger](docs/EVIDENCE_LEDGER_TEMPLATE.md), and [governance validator](scripts/validate_nexus_governance.py). Adoption into canonical main still requires owner review.
 
 ## WHALE FLIGHT
 
-The WFE implementation is being developed independently under [whale-flight/](whale-flight/). It preserves the six-stage WF-1…WF-6 protocol and C1–C7 constraint taxonomy.
+WFE is developed independently under [whale-flight/](whale-flight/). It preserves WF-1…WF-6 and C1–C7. It remains a FOUNDATION / PROTOTYPE, not a release-ready integrated runtime. It does not approve routes, authorize experiments, execute external actions or prove reasoning quality. See [WFE protocol](whale-flight/docs/PROTOCOL.md), [integration contract](whale-flight/docs/NEXUS_INTEGRATION_CONTRACT.md), [validation strategy](whale-flight/docs/VALIDATION_STRATEGY.md), and [benchmark protocol](whale-flight/docs/WFE_DISTINCTIVENESS_BENCHMARK.md).
 
-The current independent prototype is packaged as WHALE FLIGHT 0.3.0. Its latest recorded CI run passes 76/76 tests, including Draft 2020-12 schema conformance, provider-boundary checks, benchmark-corpus integrity and SQLite persistence tests. The prototype includes transactional revision checks, append-only hash-chained events, concurrent-writer protection and verified local backups. This is not yet a release-ready or integrated runtime. It does not autonomously approve routes, authorize experiments, execute external actions, or prove reasoning quality. See:
-- [WFE protocol](whale-flight/docs/PROTOCOL.md)
-- [NEXUS PNE/CIE integration contract](whale-flight/docs/NEXUS_INTEGRATION_CONTRACT.md)
-- [WFE local persistence contract](whale-flight/docs/PERSISTENCE.md)
-- [WFE architecture and NEXUS handoff](whale-flight/docs/ARCHITECTURE.md)
-- [14-stage delivery plan](whale-flight/docs/14_STAGE_DELIVERY_PLAN.md)
-- [Validation strategy](whale-flight/docs/VALIDATION_STRATEGY.md)
-- [WFE distinctiveness benchmark](whale-flight/docs/WFE_DISTINCTIVENESS_BENCHMARK.md)
-- [WF-DB1 blinded scoring rubric](whale-flight/docs/WF_DB1_SCORING_RUBRIC.md)
-- [WFE research findings](whale-flight/docs/RESEARCH_FINDINGS.md)
-- [WFE workflow state model](whale-flight/docs/STATE_MODEL.md)
+## 14-stage engineering lifecycle
 
-## Engineering governance
-
-Use the 14-stage engineering lifecycle for macro project progress:
 1. System Mapping
 2. Research
 3. Exploration
@@ -65,15 +60,13 @@ Use the 14-stage engineering lifecycle for macro project progress:
 13. Completion & Release
 14. Monitoring & Maintenance
 
-Keep this lifecycle distinct from the NEXUS five-stage project pipeline, 12-step engagement method, and selective 13-phase problem-solving loop.
+This lifecycle remains distinct from the five-stage project pipeline, 12-step engagement method and selective 13-phase problem-solving loop.
 
 ## Development policy
 
 - Work in feature branches; do not silently modify main.
 - Preserve source baselines and append evidence-linked history.
 - Mark unverified state explicitly.
-- A completed record is not proof of correctness, testing, acceptance, or readiness.
-- Recommendations are not approvals.
-- Legal, safety, security, privacy, authorization, and financial controls are hard boundaries.
+- Recommendations are not approvals; accepted records do not prove correctness.
+- Legal, safety, security, privacy, authorization and financial controls are hard boundaries.
 - Never claim tests or integrations that have not actually been run.
-- Apply the [No-Incomplete-Work Standard](docs/NO_INCOMPLETE_WORK_STANDARD.md) to every work item and specialist module.

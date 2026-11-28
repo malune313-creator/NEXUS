@@ -1,0 +1,331 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nexus.invalid/schemas/whale-flight/run.schema.json",
+  "title": "WHALE FLIGHT Workflow Run",
+  "description": "Serializable run envelope. Cross-field revision/history integrity is additionally enforced by the workflow implementation.",
+  "type": "object",
+  "required": [
+    "run_id",
+    "project_id",
+    "protocol_version",
+    "revision",
+    "status",
+    "current_stage",
+    "stage_outputs",
+    "history",
+    "authorization_verified",
+    "execution_performed"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "protocol_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "IN_PROGRESS",
+        "COMPLETED"
+      ]
+    },
+    "current_stage": {
+      "enum": [
+        "WF-1",
+        "WF-2",
+        "WF-3",
+        "WF-4",
+        "WF-5",
+        "WF-6",
+        null
+      ]
+    },
+    "stage_outputs": {
+      "type": "object",
+      "properties": {
+        "WF-1": {
+          "type": "object"
+        },
+        "WF-2": {
+          "type": "object"
+        },
+        "WF-3": {
+          "type": "object"
+        },
+        "WF-4": {
+          "type": "object"
+        },
+        "WF-5": {
+          "type": "object"
+        },
+        "WF-6": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": [
+          "revision",
+          "stage",
+          "status"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "stage": {
+            "enum": [
+              "WF-1",
+              "WF-2",
+              "WF-3",
+              "WF-4",
+              "WF-5",
+              "WF-6"
+            ]
+          },
+          "status": {
+            "const": "recorded"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "authorization_verified": {
+      "const": false
+    },
+    "execution_performed": {
+      "const": false
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": null
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "revision": {
+            "const": 0
+          },
+          "stage_outputs": {
+            "maxProperties": 0
+          },
+          "history": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-6"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "COMPLETED"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1",
+              "WF-2",
+              "WF-3",
+              "WF-4",
+              "WF-5",
+              "WF-6"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-1"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1"
+            ],
+            "not": {
+              "required": [
+                "WF-2"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-2"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1",
+              "WF-2"
+            ],
+            "not": {
+              "required": [
+                "WF-3"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-3"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1",
+              "WF-2",
+              "WF-3"
+            ],
+            "not": {
+              "required": [
+                "WF-4"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-4"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1",
+              "WF-2",
+              "WF-3",
+              "WF-4"
+            ],
+            "not": {
+              "required": [
+                "WF-5"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "current_stage": {
+            "const": "WF-5"
+          }
+        },
+        "required": [
+          "current_stage"
+        ]
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "const": "IN_PROGRESS"
+          },
+          "stage_outputs": {
+            "required": [
+              "WF-1",
+              "WF-2",
+              "WF-3",
+              "WF-4",
+              "WF-5"
+            ],
+            "not": {
+              "required": [
+                "WF-6"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": false
+}

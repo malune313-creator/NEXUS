@@ -1,0 +1,33 @@
+{
+  "case_id": "WFE-EXAMPLE-001",
+  "goal_contract": {
+    "approved_goal": "Improve system throughput without reducing data integrity",
+    "success_criteria": ["Measured throughput improves against the recorded baseline"],
+    "goal_invariants": ["No loss or corruption of committed records"],
+    "forbidden_tradeoffs": ["No bypass of security or authorization controls"]
+  },
+  "constraints": [
+    {
+      "id": "C-001",
+      "statement": "Current worker capacity limits throughput",
+      "class": "C5",
+      "controllability": "influenceable",
+      "evidence": [{"source": "replace-with-real-evidence-id", "status": "unverified"}],
+      "next_discriminating_test": "Run a bounded worker-count comparison"
+    }
+  ],
+  "routes": [
+    {
+      "id": "R-001",
+      "strategy": "ADAPT_WITHIN",
+      "description": "Tune worker concurrency within existing safety limits",
+      "constraint_ids": ["C-001"],
+      "assumptions": ["The queue is not the dominant bottleneck"],
+      "evidence": [{"source": "replace-with-real-evidence-id", "status": "unverified"}],
+      "risks": ["Increased resource consumption"],
+      "reversibility": "reversible",
+      "violates_constraints": [],
+      "bypass_hard_boundary": false
+    }
+  ]
+}

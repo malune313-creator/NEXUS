@@ -1,31 +1,11 @@
-name: WHALE FLIGHT tests
+name: NEXUS and WHALE FLIGHT tests
 
 on:
   push:
-    branches:
-      - feature/whale-flight-core
-      - main
-    paths:
-      - "whale-flight/**"
-      - "schemas/**"
-      - "docs/**"
-      - "README.md"
-      - "scripts/**"
-      - "docs/NO_INCOMPLETE_WORK_STANDARD.md"
-      - "docs/EVIDENCE_LEDGER_TEMPLATE.md"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - ".github/workflows/wfe-tests.yml"
+    branches: [feature/whale-flight-core, main]
+    paths: ["whale-flight/**", "nexus-core/**", "schemas/**", "docs/**", "README.md", "scripts/**", ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/wfe-tests.yml"]
   pull_request:
-    paths:
-      - "whale-flight/**"
-      - "schemas/**"
-      - "docs/**"
-      - "README.md"
-      - "scripts/**"
-      - "docs/NO_INCOMPLETE_WORK_STANDARD.md"
-      - "docs/EVIDENCE_LEDGER_TEMPLATE.md"
-      - ".github/PULL_REQUEST_TEMPLATE.md"
-      - ".github/workflows/wfe-tests.yml"
+    paths: ["whale-flight/**", "nexus-core/**", "schemas/**", "docs/**", "README.md", "scripts/**", ".github/PULL_REQUEST_TEMPLATE.md", ".github/workflows/wfe-tests.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,15 +15,17 @@ jobs:
   unit-tests:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
-      - name: Install package
-        run: python -m pip install --upgrade pip && python -m pip install -e './whale-flight[test]'
-      - name: Run unit tests
+      - name: Install NEXUS and WHALE FLIGHT packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e './whale-flight[test]' -e './nexus-core'
+      - name: Run WHALE FLIGHT tests
         run: python -m unittest discover -s whale-flight/tests -v
+      - name: Run NEXUS core tests
+        run: python -m unittest discover -s nexus-core/tests -v
       - name: Validate NEXUS governance completion contract
         run: python scripts/validate_nexus_governance.py
