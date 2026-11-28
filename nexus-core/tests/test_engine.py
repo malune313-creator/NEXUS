@@ -24,6 +24,7 @@ class EngineTests(unittest.TestCase):
   p["evidence"].append({"evidence_id":"api-proof","source":"test://api","subject_node_ids":["api"],"interface_refs":["orders.v1"]})
   r=analyze_change_impact(p,[],changed_interface_ids=["orders.v1"])
   self.assertEqual(r["direct_impacts"],["api"])
+  self.assertEqual(r["transitive_impacts"],["api","root"])
   self.assertEqual(r["selected_regression_tests"],["api-contract"])
   self.assertEqual(r["stale_evidence_candidates"],["api-proof"])
   self.assertFalse(r["execution_permitted"])

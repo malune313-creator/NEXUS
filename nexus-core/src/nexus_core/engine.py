@@ -158,12 +158,19 @@ def analyze_change_impact(project: dict[str, Any], changed_node_ids: list[str], 
         c = contract_map[iid]
         if c.get("status", "ACTIVE") == "ACTIVE":
             adj[c["provider_node_id"]].update(c.get("consumer_node_ids", []))
-    changed, affected = set(changed_node_ids), set(changed_node_ids)
-    direct, queue = set(), sorted(changed)
+    changed = set(changed_node_ids)
+    interface_providers = {
+        contract_map[iid]["provider_node_id"]
+        for iid in changed_interface_ids
+        if contract_map[iid].get("status", "ACTIVE") == "ACTIVE"
+    }
+    seeds = changed | interface_providers
+    affected = set(seeds)
+    direct, queue = set(), sorted(seeds)
     while queue:
         current = queue.pop(0)
         for downstream in sorted(adj[current]):
-            if current in changed: direct.add(downstream)
+            if current in seeds: direct.add(downstream)
             if downstream not in affected:
                 affected.add(downstream); queue.append(downstream)
     active_tests = [t for t in test_map.values() if t.get("status", "ACTIVE") == "ACTIVE"]
