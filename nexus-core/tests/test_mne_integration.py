@@ -150,6 +150,16 @@ class MNEIntegrationTests(unittest.TestCase):
         self.assertEqual(report["canonical_cie"]["execution_permitted"], False)
         self.assertFalse(report["reconciliation"]["exploratory_candidates_promoted"])
 
+    def test_hybrid_cie_applies_global_exploration_budget(self):
+        p = sample()
+        p["nodes"].append({"node_id": "docs", "title": "Docs", "status": "PLANNED",
+                           "priority": 4, "acceptance_criteria": []})
+        snap = add_exploratory(make_snapshot(p), target="pim:pim_node_ref:docs")
+        report = analyze_hybrid_change_impact(p, snap, ["root", "api"],
+                                               max_expansions=1, max_results=1)
+        self.assertLessEqual(report["exploration_budget"]["used_expansions"], 1)
+        self.assertLessEqual(report["exploration_budget"]["returned_results"], 1)
+
     def test_hybrid_cie_requires_aligned_snapshot(self):
         p = sample()
         snap = make_snapshot(p)
@@ -188,6 +198,8 @@ class MNEIntegrationTests(unittest.TestCase):
         self.assertFalse(packet["authority"]["authorization_verified"])
         self.assertFalse(packet["authority"]["execution_permitted"])
         self.assertEqual(packet["constraints"][0]["class"], "C6")
+        self.assertEqual(packet["pne_navigation"]["status"], "RECOMMENDATION")
+        self.assertEqual(packet["pne_navigation"]["action"]["node_id"], "api")
 
     def test_wfe_handoff_does_not_invent_missing_forbidden_tradeoffs(self):
         p = sample()
@@ -195,6 +207,18 @@ class MNEIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "forbidden_tradeoffs"):
             build_wfe_handoff(
                 p, snap, request_id="req-2", focus_node_ids=["api"],
+                trigger="owner request",
+                constraints=[{"id": "c", "class": "C1", "statement": "hard boundary",
+                              "evidence": [{"ref": "ev1"}]}],
+            )
+
+    def test_wfe_handoff_rejects_non_string_success_criteria(self):
+        p = sample()
+        p["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]
+        p["goal_contract"]["success_criteria"] = [None]
+        with self.assertRaisesRegex(ValidationError, "success_criteria"):
+            build_wfe_handoff(
+                p, make_snapshot(p), request_id="req-bad-goal", focus_node_ids=["api"],
                 trigger="owner request",
                 constraints=[{"id": "c", "class": "C1", "statement": "hard boundary",
                               "evidence": [{"ref": "ev1"}]}],
