@@ -146,6 +146,9 @@ def apply_mne_proposal_event(
             if decision_ref is not None:
                 raise ValidationError("READY_FOR_REVIEW is not an approval decision")
             _require_review_packet(result, proposal)
+            # A prior DEFERRED/INCONCLUSIVE decision remains in the event log;
+            # it must not appear as the current decision on a renewed review.
+            proposal["decision_ref"] = None
         elif target in _TERMINAL_DECISIONS:
             decision = _vertex(result, decision_ref) if isinstance(decision_ref, str) else None
             if not decision or decision.get("kind") != "DECISION_REF":
