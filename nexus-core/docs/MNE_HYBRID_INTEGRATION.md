@@ -27,7 +27,7 @@ Alignment states are ALIGNED, STALE, CONFLICTED and INVALID. Only ALIGNED input 
 
 ## 3. PNE → WFE handoff
 
-`build_wfe_handoff(...)` produces a versioned read-only request packet bound to project revision/hash and MNE network revision/content hash. It contains the approved goal contract, active node references, focus tree paths, canonical dependency refs, evidence provenance, explicit C1-C7 constraints, trigger and bounded MNE neighborhoods.
+`build_wfe_handoff(...)` produces a versioned read-only request packet bound to project revision/hash and MNE network revision/content hash. It contains the approved goal contract, PNE's deterministic next-action recommendation (never an execution), active node references, focus tree paths, canonical dependency refs, evidence provenance, explicit C1-C7 constraints, trigger and bounded MNE neighborhoods.
 
 The adapter does not infer missing goal invariants or forbidden trade-offs. The canonical goal contract must explicitly supply both. Constraint classes are caller-supplied; an MNE CONSTRAINT vertex alone does not prove whether a constraint is C1-C7. If `mne_vertex_id` is supplied, it must resolve to a CONSTRAINT vertex. C6 requires a discriminating test.
 
@@ -43,6 +43,6 @@ This packet is an integration handoff contract, not an executed WFE run. The WFE
 
 ## 5. Acceptance tests
 
-The MNE-05 suite covers same-revision alignment, tree/dependency separation, missing/extra canonical dependencies, stale PIM binding, canonical reference coverage, duplicate reference detection, external-knowledge reference handling, CIE separation of canonical impact and exploratory candidates, fail-closed non-zero event history, WFE handoff revision binding, missing goal invariants, unknown focus IDs, constraint type checks, C6 test requirement and source immutability.
+The MNE-05 suite covers same-revision alignment, tree/dependency separation, missing/extra canonical dependencies, stale PIM binding, canonical reference coverage, duplicate reference detection, external-knowledge reference handling, CIE separation of canonical impact and exploratory candidates, global traversal budgets, fail-closed non-zero event history, PNE next-action handoff, WFE handoff revision binding, missing goal invariants, unknown focus IDs, constraint type checks, C6 test requirement and source immutability.
 
 These tests validate adapter contracts only. They do not prove a production PNE runtime, durable event-store integration, live WFE reasoning-provider execution or owner acceptance.
