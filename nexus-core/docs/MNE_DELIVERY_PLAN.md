@@ -21,7 +21,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | Schema fixtures and model invariants | PARTIAL — SCHEMA + CONTRACT VALIDATOR IMPLEMENTED |
 | 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | ADR and interface contracts | MNE-02 projection boundary implemented |
 | 8 | Engineering | Implement pure domain engine and immutable operations | Code + unit tests | PARTIAL — MNE-02 read-only projection |
-| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | CODE CANDIDATE CI PASSED; DOC SNAPSHOT CI PENDING |
+| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | CODE AND DOCUMENTATION-HEAD CI PASSED; OWNER REVIEW PENDING |
 | 10 | Problem Diagnosis & Resolution | Resolve defects and rerun affected branch plus regression | Defect ledger and rerun evidence | NOT STARTED |
 | 11 | Integration & System Testing | Integrate Tree/PIM projection, PNE/CIE read-only consumers | Exact-head CI and integration evidence | NOT STARTED |
 | 12 | Optimization | Profile traversal, serialization and memory; tune explicit budgets | Benchmarks and regression-safe changes | NOT STARTED |
@@ -46,7 +46,8 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] Verify stale revision and content-hash mismatch behavior.
 - [x] Prove tree move/reorder preserves vertex identity and source PIM is not mutated.
 - [x] Code-candidate CI: 76 WHALE FLIGHT tests, 82 NEXUS Core tests (14 projection tests), governance validator passed.
-- [ ] Exact documentation-head CI and owner review.
+- [x] Exact documentation-head CI: 76 WHALE FLIGHT tests, 82 NEXUS Core tests (14 projection tests), governance validator passed.
+- [ ] Owner review.
 
 ### MNE-03 — Typed exploration domain
 - [ ] Add vertex/edge validation and relation registry.
