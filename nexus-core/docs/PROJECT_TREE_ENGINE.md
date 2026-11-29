@@ -19,3 +19,18 @@ There is intentionally no delete operation because deletion can orphan dependenc
 
 ## Boundaries
 This is a deterministic Python service/API, not a graphical UI, collaborative editor, permission system or task dispatcher. Caller-supplied actor is audit metadata, not authenticated identity. The host must enforce RBAC and owner approval and persist returned maps through ProjectStore. No automatic persistence or external execution occurs.
+
+
+## Alignment with the proposed Mycelial Problem-Solving Network
+
+The Project Tree is the canonical hierarchical control view over PIM node parentage. The proposed Mycelial Problem-Solving Network (MPSN) is a separate typed relational overlay, not a replacement tree and not a second source of truth.
+
+Alignment requirements:
+- MPSN references stable canonical node IDs and records the PIM revision/hash used to build its view.
+- Tree moves/reorders preserve node identity; they do not imply dependency changes.
+- Material PIM/tree changes trigger revalidation of connected MPSN relations.
+- Exploratory associations, hypotheses, evidence links and candidate solutions never become dependencies merely through graph connectivity.
+- MPSN cannot call tree mutation operations directly. Accepted discoveries must pass governance and a revision-checked, audited PIM change/promotion path.
+- Stale or conflicted network state cannot be treated as aligned or used to authorize work.
+
+The MPSN is not implemented. See [Hybrid Intelligence Architecture](../../docs/architecture/NEXUS_HYBRID_INTELLIGENCE_ARCHITECTURE.md) for the complete contract and acceptance criteria.
