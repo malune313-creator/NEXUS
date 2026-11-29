@@ -7,6 +7,7 @@ from .mne_contract import MNEValidationError, RELATION_REGISTRY, load_mne_schema
 from .mne_projection import canonical_pim_hash, build_mne_pim_projection, verify_mne_pim_projection
 from .mne_domain import apply_mne_event, traverse_mne
 from .mne_proposals import apply_mne_proposal_event
+from .mne_integration import verify_hybrid_alignment, analyze_hybrid_change_impact, build_wfe_handoff
 from .tree import build_project_tree, flatten_project_tree, get_node_path, get_descendants, get_siblings, summarize_project_tree, create_node, move_node, reorder_node
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "MNEValidationError", "RELATION_REGISTRY", "load_mne_schema", "validate_mne_snapshot",
     "canonical_pim_hash", "build_mne_pim_projection", "verify_mne_pim_projection",
     "apply_mne_event", "traverse_mne", "apply_mne_proposal_event",
+    "verify_hybrid_alignment", "analyze_hybrid_change_impact", "build_wfe_handoff",
     "build_project_tree", "flatten_project_tree", "get_node_path", "get_descendants",
     "get_siblings", "summarize_project_tree", "create_node", "move_node", "reorder_node",
 ]
