@@ -23,7 +23,7 @@
 This is a deterministic local PNE checkpoint protocol integrated with the single-host SQLite ProjectStore. It does not automatically resume or dispatch tasks, authorize external actions, or provide distributed persistence. SHA-256 digests detect content drift but are not signatures, trusted timestamps or external immutable audit anchoring. A privileged actor able to rewrite the database and recompute hashes remains outside this protection boundary.
 
 Still not implemented or not evidenced:
-- Historical project-map migration/import/export compatibility against actual legacy artifacts.
+- Canonical v1 JSON import/export, deterministic serialization, explicit version-matched legacy adapter contract, separate retention of original legacy payload and SHA-256 tamper detection are implemented. Actual v4.5.3 artifact adapter and compatibility proof remain pending because no historical source artifact/fixture is present in this repository.
 - Full project-tree authoring and visualization service.
 - Authentication/RBAC/identity and authorization enforcement.
 - Distributed/multi-host storage, encryption/key management, disaster recovery and tested restore drills.

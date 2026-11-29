@@ -166,6 +166,10 @@ Validation levels: L0 record/schema; L1 node; L2 branch; L3 integration; L4 full
 7. Keep WFE's six-stage protocol intact; add only explicit PNE/CIE integration contracts.
 8. Do not merge specialist skills or assign their authority until their definitions have been inspected.
 
-## 14. Candidate status
+## 14. Migration implementation status
+
+Canonical v1 JSON import/export and a fail-closed, version-matched legacy adapter contract are implemented in `nexus-core/src/nexus_core/migration.py`. The migration bundle retains original source separately and verifies its canonical SHA-256 digest before restoration. A synthetic adapter fixture validates the contract only. No real v4.5.3 artifact is present in this repository, so historical compatibility remains unproven. See `nexus-core/docs/MAP_MIGRATION.md`.
+
+## 15. Candidate status
 
 This specification defines the intended v4.6 architecture update. It does not establish that package files, schema, manifest, checksum inventory, validators, or installed skill have been modified. Package integration, static validation, behavioral tests, regression tests, and owner acceptance remain pending.
