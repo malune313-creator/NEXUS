@@ -22,7 +22,7 @@ class ProjectTreeTests(unittest.TestCase):
   self.assertEqual(get_descendants(p,"api",include_self=True),["api","ui"])
   self.assertEqual(get_siblings(p,"api"),["api"])
  def test_summary(self):
-  p=sample(); p["nodes"][1]["parent_id"]="root"; s=summarize_project_tree(p)
+  p=sample(); p["nodes"][1]["parent_id"]="root"; p["nodes"][2]["parent_id"]="root"; s=summarize_project_tree(p)
   self.assertEqual((s["node_count"],s["root_count"],s["leaf_count"],s["max_depth"]),(3,1,2,1))
  def test_unknown_node_and_bad_sort(self):
   with self.assertRaises(ValidationError): get_node_path(sample(),"missing")
@@ -60,6 +60,6 @@ class ProjectTreeTests(unittest.TestCase):
  def test_event_replay_rejected(self):
   p=sample(); args=dict(expected_revision=0,event_id="once",actor="owner",reason="create",timestamp="2026-11-29T12:00:00Z")
   q=create_node(p,{"node_id":"x","status":"PLANNED"},**args)
-  with self.assertRaises(ValidationError): create_node(q,{"node_id":"y","status":"PLANNED"},**args)
+  with self.assertRaises(ValidationError): create_node(q,{"node_id":"y","status":"PLANNED"},**{**args,"expected_revision":1})
 
 if __name__=="__main__": unittest.main()
