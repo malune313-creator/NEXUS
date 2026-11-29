@@ -173,3 +173,8 @@ Canonical v1 JSON import/export and a fail-closed, version-matched legacy adapte
 ## 15. Candidate status
 
 This specification defines the intended v4.6 architecture update. It does not establish that package files, schema, manifest, checksum inventory, validators, or installed skill have been modified. Package integration, static validation, behavioral tests, regression tests, and owner acceptance remain pending.
+
+
+## 16. Project Tree Engine implementation update
+
+The first deterministic Project Tree Engine service is implemented in `nexus-core/src/nexus_core/tree.py`. It materializes the canonical node-parent relation as a forest, exposes stable traversal/path/descendant/sibling and summary APIs, and supports copy-on-write create, parent reassignment and sibling-order changes through revision-checked audit events. It preserves the architectural distinction between tree parentage and dependency graph edges. Node deletion is intentionally absent because it could orphan historical references. The implementation is covered by the NEXUS Core unit suite; exact candidate `fc3631f3b51b3a49f439badd4f0519fe08a5ee35` passed GitHub Actions run [46260487305](https://github.com/malune313-creator/NEXUS/actions/runs/46260487305), including 76 WHALE FLIGHT tests, 54 NEXUS Core tests and the governance validator. This implementation is a backend service/API, not a graphical editor or authorization/dispatch runtime.

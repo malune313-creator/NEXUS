@@ -1,8 +1,8 @@
 # NEXUS Implementation Status — Feature Branch Snapshot
 
 **Branch:** feature/whale-flight-core  
-**Candidate commit:** pending Project Tree Engine validation  
-**Status:** Project Tree Engine implementation added; exact-commit CI validation pending  
+**Candidate commit:** fc3631f3b51b3a49f439badd4f0519fe08a5ee35  
+**Status:** Project Tree Engine implementation and exact-commit CI validation passed  
 **Default branch:** main unchanged
 
 ## Implemented Project Tree Engine
@@ -21,8 +21,34 @@ This is a deterministic Python service/API, not a graphical UI, collaborative ed
 
 ## Validation evidence
 
-Exact branch-head CI evidence will be appended after workflow completion. Required: WHALE FLIGHT suite, NEXUS Core suite including Project Tree tests, and governance completion validator.
+Exact code candidate `fc3631f3b51b3a49f439badd4f0519fe08a5ee35` passed GitHub Actions run [46260487305](https://github.com/malune313-creator/NEXUS/actions/runs/46260487305):
+- WHALE FLIGHT: 76/76 tests passed.
+- NEXUS Core: 54/54 tests passed, including 11 Project Tree Engine tests.
+- Governance completion validator: passed.
+- All workflow steps completed successfully.
+
+The first candidate exposed two test-fixture issues (the replay test used a stale expected revision, and the summary fixture unintentionally contained two roots). Both were corrected in the follow-up candidate above; no production behavior was weakened. The successful run is on the exact code candidate.
 
 ## Remaining limitations
 
 Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integration, orchestrator/runtime, RBAC, distributed persistence, security review, L3/L4 validation, comparative benchmark, operations drills and owner release acceptance remain open. NEXUS is not production-ready; PR remains draft and main is unchanged.
+
+
+## Project Tree Engine acceptance summary
+
+| Requirement | Result |
+|---|---|
+| Deterministic tree/forest materialization | Implemented and tested |
+| Multiple roots and stable sibling ordering | Implemented and tested |
+| Preorder flattening, depth and ancestry path | Implemented and tested |
+| Ancestor path, descendants and siblings | Implemented and tested |
+| Structural summary by roots/leaves/depth/status/type | Implemented and tested |
+| Create node with immutable ID | Implemented through audited event |
+| Move node / prevent parent cycles | Implemented and tested |
+| Reorder siblings | Implemented and tested |
+| Duplicate/orphan/stale revision/event replay rejection | Implemented and tested |
+| Delete node | Intentionally unsupported to preserve references |
+| Graphical visualization UI | Not implemented |
+| Authentication/RBAC/owner authorization | Not implemented; host responsibility |
+| Automatic persistence/dispatch | Not implemented; caller must use ProjectStore |
+
