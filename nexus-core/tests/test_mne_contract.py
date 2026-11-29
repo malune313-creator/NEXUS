@@ -92,6 +92,12 @@ class MNEContractTests(unittest.TestCase):
         with self.assertRaisesRegex(MNEValidationError, "schema violation"):
             validate_mne_snapshot(data)
 
+    def test_edge_confidence_requires_method_and_assessor(self):
+        data = snapshot()
+        data["edges"][0]["confidence"] = 0.7
+        with self.assertRaisesRegex(MNEValidationError, "schema violation"):
+            validate_mne_snapshot(data)
+
     def test_derived_from_cycle_is_rejected(self):
         data = snapshot()
         data["edges"].extend([
