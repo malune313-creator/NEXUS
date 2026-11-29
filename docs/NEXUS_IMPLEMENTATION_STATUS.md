@@ -149,3 +149,8 @@ Implementation candidate `f2df71931ff1b836dc5b504fa2e4b1463122ea26` passed GitHu
 ### MNE-04 code-candidate validation
 
 Code candidate `a88dfeace1059b6d3b1e3599a8c69c2df6117d84` passed GitHub Actions run [46269465032](https://github.com/malune313-creator/NEXUS/actions/runs/46269465032): 76/76 WHALE FLIGHT tests, 108/108 NEXUS Core tests (including 12 MNE-04 tests), Draft 2020-12 schema meta-validation and governance validator (9/9 invalid completion claims rejected). The run completed successfully. This validates the code candidate; the subsequent documentation-inclusive head still requires exact-head CI.
+
+
+### MNE-04 documentation-inclusive validation
+
+Documentation-inclusive branch head `ef05cfb3aa6920eda9e311628ddafbc1ebada527` passed GitHub Actions run [46269538158](https://github.com/malune313-creator/NEXUS/actions/runs/46269538158): 76/76 WHALE FLIGHT tests, 108/108 NEXUS Core tests, Draft 2020-12 schema meta-validation and governance validator (9/9 invalid completion claims rejected). All workflow steps completed successfully. MNE-04 remains subject to owner review; MNE integration/release work is not claimed.
