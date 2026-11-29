@@ -53,3 +53,13 @@ The CI evidence covers offline unit/schema checks and local SQLite behavior only
 5. Conduct independent review, L3/L4 validation, security and operations drills before any release claim.
 
 No production-readiness or complete-system claim is made.
+
+## Map migration validation evidence
+
+Exact implementation candidate: `ced55b3411609a52168e6416a7f05bac002162c3`.
+GitHub Actions runs [46259677079](https://github.com/malune313-creator/NEXUS/actions/runs/46259677079) and [46259672955](https://github.com/malune313-creator/NEXUS/actions/runs/46259672955) both completed successfully on this exact candidate:
+- WHALE FLIGHT: 76/76 tests passed.
+- NEXUS Core: 43/43 tests passed, including eight new migration/import/export tests.
+- Governance completion validator: passed (schema meta-validation and 9/9 invalid completion claims rejected).
+
+These tests establish canonical v1 JSON interchange and the explicit legacy-adapter contract using a synthetic fixture. They do not establish compatibility with an actual historical v4.5.3 project map; that artifact and its authoritative schema remain required.
