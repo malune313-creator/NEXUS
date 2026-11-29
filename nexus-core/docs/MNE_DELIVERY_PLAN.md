@@ -17,8 +17,8 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 2 | Research | Review graph semantics, provenance, revisioning, canonicalization and safe traversal requirements | Decision log with trade-offs and risks | PLANNED |
 | 3 | Exploration | Compare graph representations, event models, cycle policies and query budgets | Alternatives and rejected options | PLANNED |
 | 4 | Evaluation | Evaluate determinism, safety, complexity, compatibility and testability | Scored evaluation and selected baseline | PLANNED |
-| 5 | Requirements & Specification | Finalize entity/edge registry, endpoint matrix, state transitions and APIs | Approved versioned contract | DRAFTED — OWNER REVIEW REQUIRED |
-| 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | Schema fixtures and model invariants | PLANNED |
+| 5 | Requirements & Specification | Finalize entity/edge registry, endpoint matrix, state transitions and APIs | Approved versioned contract | IMPLEMENTED BASELINE — OWNER REVIEW REQUIRED |
+| 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | Schema fixtures and model invariants | PARTIAL — SCHEMA + CONTRACT VALIDATOR IMPLEMENTED |
 | 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | ADR and interface contracts | PLANNED |
 | 8 | Engineering | Implement pure domain engine and immutable operations | Code + unit tests | NOT STARTED |
 | 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | NOT STARTED |
