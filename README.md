@@ -23,7 +23,9 @@ Install and test instructions are in [NEXUS Project Core](nexus-core/README.md).
 ## Architecture map
 
 - **Project Intelligence Map:** canonical, versioned project record.
-- **Project Tree Engine:** project decomposition and hierarchy (initial node representation exists; dedicated authoring/visual tree service remains pending).
+- **Project Tree Engine:** deterministic project decomposition and hierarchy over canonical node parentage.
+- **Mycelial Problem-Solving Network (MPSN):** proposed typed, evidence-aware cross-domain exploration overlay; not implemented yet.
+- **Hybrid alignment rule:** both views are projections over the same canonical Project Intelligence Map (PIM), not separate sources of truth. The network cannot directly mutate the tree; accepted discoveries return through governed, revision-checked promotion.
 - **Dependency Engine:** cross-branch dependency relations and cycle checks.
 - **Project Navigation Engine (PNE):** current position, dependency-aware next-action recommendation.
 - **Change Impact Engine (CIE):** affected nodes and regression obligations.
@@ -70,3 +72,10 @@ This lifecycle remains distinct from the five-stage project pipeline, 12-step en
 - Recommendations are not approvals; accepted records do not prove correctness.
 - Legal, safety, security, privacy, authorization and financial controls are hard boundaries.
 - Never claim tests or integrations that have not actually been run.
+
+
+## Hybrid Intelligence Architecture — aligned tree + mycelial network
+
+NEXUS now documents a proposed **Hierarchical Control + Mycelial Exploration** architecture. The Project Tree owns formal decomposition and accountability; the Mycelial Problem-Solving Network explores typed cross-branch relationships, hypotheses, evidence and candidate solution paths. Both must remain aligned to the same canonical PIM revision, goal contract, stable IDs and evidence provenance. Tree changes trigger network revalidation; network discoveries become canonical work only through an audited, owner-approved promotion path.
+
+See [NEXUS Hybrid Intelligence Architecture](docs/architecture/NEXUS_HYBRID_INTELLIGENCE_ARCHITECTURE.md) for the normative alignment contract, relation taxonomy, lifecycle, acceptance tests and phased implementation plan. This is a documented target architecture, not an implemented network engine or end-to-end integration.
