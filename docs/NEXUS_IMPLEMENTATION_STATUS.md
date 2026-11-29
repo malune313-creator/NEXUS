@@ -112,3 +112,15 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 ## MNE-02 implementation validation — code candidate
 
 Code candidate `e931c7810c884059764231cf3ea8f631c3175211` passed GitHub Actions run [46267572580](https://github.com/malune313-creator/NEXUS/actions/runs/46267572580). The exact candidate ran 76/76 WHALE FLIGHT tests and 82/82 NEXUS Core tests (including 14 MNE-02 projection tests); package installation and governance completion validation also passed (9/9 invalid completion claims rejected). This evidence validates the implementation candidate. The documentation-inclusive branch head `7733fedc2eae5c51a6bb2e05e380dccccb826d1c` subsequently passed exact-head GitHub Actions run [46267645455](https://github.com/malune313-creator/NEXUS/actions/runs/46267645455), with all workflow steps successful.
+
+
+## MNE-03 — typed exploration domain
+
+**Status:** Implemented; exact-head CI pending.
+
+- Added `nexus_core.mne_domain.apply_mne_event` for revision-checked append-only vertex/edge events, event-ID idempotency, SHA-256 event chaining, contiguous revision verification and full-snapshot validation before returning a candidate.
+- MNE can create only exploratory vertex kinds; canonical PIM reference vertices remain projection-owned. New exploratory records cannot claim VERIFIED status.
+- Added `nexus_core.mne_domain.traverse_mne`: explicit typed relation filters, explicit direction, deterministic breadth-first traversal, shortest deterministic path per vertex, depth/expansion/result budgets and explicit truncation.
+- Both operations independently verify snapshot content hashes. Event application validates event log chain and revision binding. Traversal returns NOT_VERIFIED and no authority flags.
+- Added 14 focused MNE-03 tests. APIs exported from NEXUS Core.
+- In-memory only: caller must atomically persist returned snapshot and event log. No database adapter, authenticated RBAC, multi-writer transaction coordination, conflict/quarantine lifecycle, proposal lifecycle, alignment monitor or PNE/CIE/WFE integration is included.
