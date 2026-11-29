@@ -52,3 +52,16 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 | Authentication/RBAC/owner authorization | Not implemented; host responsibility |
 | Automatic persistence/dispatch | Not implemented; caller must use ProjectStore |
 
+
+
+## Hybrid Intelligence Architecture documentation update
+
+**Status:** Proposed/documented target architecture; implementation not started.
+
+- Added [NEXUS Hybrid Intelligence Architecture](architecture/NEXUS_HYBRID_INTELLIGENCE_ARCHITECTURE.md).
+- Defines the Project Tree as hierarchical control and the proposed Mycelial Problem-Solving Network (MPSN) as a typed relational exploration overlay.
+- Establishes one canonical PIM and mandatory revision/hash, identity, goal/scope, evidence and semantic alignment rules.
+- Defines stale/conflicted/invalid/not-verified states, governed proposal promotion, and PNE/CIE/WFE boundaries.
+- Adds 16 proposed acceptance scenarios and a phased implementation plan.
+
+**Non-claims:** no MPSN engine, schema, edge store, alignment monitor, proposal-promotion transaction, network UI or end-to-end hybrid integration has been implemented or tested. The architecture document is specification evidence only. Project Tree remains the implemented backend hierarchy API; its existing limitations remain.
