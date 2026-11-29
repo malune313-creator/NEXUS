@@ -129,3 +129,18 @@ Code candidate `e931c7810c884059764231cf3ea8f631c3175211` passed GitHub Actions 
 ### MNE-03 CI evidence
 
 Implementation candidate `f2df71931ff1b836dc5b504fa2e4b1463122ea26` passed GitHub Actions run [46268154671](https://github.com/malune313-creator/NEXUS/actions/runs/46268154671): 76/76 WHALE FLIGHT tests, 96/96 NEXUS Core tests (including 14 MNE-03 tests), package installation and governance completion validation all succeeded. The final documentation-inclusive head will receive a separate exact-head CI run.
+
+
+## MNE-04 — proposal lifecycle implementation candidate
+
+**Status:** Implemented candidate; exact-head CI and owner review pending.
+
+- Added `nexus-core/src/nexus_core/mne_proposals.py` with append-only `PROPOSAL_ADDED` and `PROPOSAL_TRANSITIONED` events.
+- Proposals begin in DRAFT. Review readiness requires explicit goal references, supporting evidence, contradiction and constraint lists, and a PASS hard-boundary assessment linked to a canonical DECISION_REF.
+- ACCEPTED / REJECTED / DEFERRED / INCONCLUSIVE decisions require a DECISION_REF included in a host-verified `authorized_decision_refs` set. Actor references remain audit metadata, not authentication.
+- Schema and semantic contract now validate goal, constraint, support, contradiction, boundary-assessment and decision reference kinds.
+- Lifecycle is explicit; ACCEPTED, REJECTED and WITHDRAWN are terminal. DEFERRED and INCONCLUSIVE may return to review after follow-up.
+- Added 12 focused proposal lifecycle tests; public API export added.
+- Proposal acceptance does not mutate PIM/tree/goals/owners/dependencies and does not authorize dispatch or execution.
+
+**Boundary:** in-memory only; caller must atomically persist snapshot and event log. The hard-boundary PASS is a host-recorded assessment, not an independent MNE policy evaluation. Authenticated RBAC, durable persistence, proposal editing/version supersession, promotion, PNE/CIE/WFE integration and release acceptance remain open. Exact-head CI pending.
