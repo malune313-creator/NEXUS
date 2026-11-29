@@ -181,10 +181,11 @@ def validate_mne_snapshot(snapshot: dict[str, Any], *, known_pim_refs: set[str] 
             _fail(f"invalid endpoint kinds for {relation} edge {edge_id}: {source_kind} -> {target_kind}")
         if rule.get("requires_constraint_endpoint") and source_kind != "CONSTRAINT" and target_kind != "CONSTRAINT":
             _fail(f"SHARES_CONSTRAINT edge {edge_id} must include a CONSTRAINT endpoint")
-        if edge.get("confidence") is not None and not (
-            isinstance(edge.get("confidence_method"), str) and edge["confidence_method"].strip()
+        if edge.get("confidence") is not None and not all(
+            isinstance(edge.get(field), str) and edge[field].strip()
+            for field in ("confidence_method", "assessor_ref")
         ):
-            _fail(f"confidence on edge {edge_id} requires confidence_method")
+            _fail(f"confidence on edge {edge_id} requires method and assessor_ref")
 
     _check_unique_ids(snapshot["proposals"], "proposal_id", all_ids)
     for proposal in snapshot["proposals"]:
