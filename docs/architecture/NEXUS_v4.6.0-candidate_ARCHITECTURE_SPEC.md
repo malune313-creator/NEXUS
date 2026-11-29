@@ -178,3 +178,22 @@ This specification defines the intended v4.6 architecture update. It does not es
 ## 16. Project Tree Engine implementation update
 
 The first deterministic Project Tree Engine service is implemented in `nexus-core/src/nexus_core/tree.py`. It materializes the canonical node-parent relation as a forest, exposes stable traversal/path/descendant/sibling and summary APIs, and supports copy-on-write create, parent reassignment and sibling-order changes through revision-checked audit events. It preserves the architectural distinction between tree parentage and dependency graph edges. Node deletion is intentionally absent because it could orphan historical references. The implementation is covered by the NEXUS Core unit suite; exact candidate `fc3631f3b51b3a49f439badd4f0519fe08a5ee35` passed GitHub Actions run [46260487305](https://github.com/malune313-creator/NEXUS/actions/runs/46260487305), including 76 WHALE FLIGHT tests, 54 NEXUS Core tests and the governance validator. This implementation is a backend service/API, not a graphical editor or authorization/dispatch runtime.
+
+
+## 17. Hybrid Intelligence Architecture — aligned hierarchical and mycelial views
+
+The v4.6.0-candidate architecture is extended by [NEXUS Hybrid Intelligence Architecture](NEXUS_HYBRID_INTELLIGENCE_ARCHITECTURE.md). This is an additive target architecture, not a claim of implementation.
+
+The canonical Project Intelligence Map (PIM) remains the single source of truth. The Project Tree is the hierarchical control view over canonical node parentage. The proposed Mycelial Problem-Solving Network (MPSN) is a typed, evidence-aware relational overlay over stable PIM IDs. Both views MUST use the same approved goal contract, scope, baseline, revision and provenance.
+
+**Mandatory alignment rules:**
+- Tree and network are not independent sources of truth and may not diverge silently.
+- Every network snapshot is revision/hash-bound to the canonical PIM; stale snapshots are marked STALE and cannot support approval or promotion.
+- Material tree/PIM changes trigger MPSN reference and edge revalidation; stable node IDs survive moves/reordering.
+- MPSN discoveries remain proposals. They cannot directly mutate tree parentage, ownership, status, dependencies, goal or scope.
+- Accepted discoveries return through owner-approved, revision-checked, append-only PIM/tree change events, retaining links to originating proposal and evidence.
+- Tree parentage, dependencies, interface relations, knowledge associations, causal hypotheses, evidence support/refutation and candidate-solution relations remain semantically distinct.
+- PNE checks orientation and alignment; CIE separates proven dependency/interface impact from exploratory candidate impact; WFE remains a proposal-producing specialist; governance retains authorization and approval.
+- A revision conflict, dangling reference, unknown edge type, contradictory ownership, or integrity failure MUST prevent the system from claiming ALIGNED.
+
+The architecture introduces no new execution authority. It does not implement MPSN storage, schema, alignment monitoring, promotion transactions, graphical UI, or L3/L4 integration. Required acceptance tests and phased delivery are specified in the linked architecture document.
