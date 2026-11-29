@@ -78,3 +78,17 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Defines read-only PIM projection as the first implementation slice; proposal acceptance is not PIM mutation; promotion, persistence adapters, UI and runtime remain deferred.
 
 **Current MNE status:** specification drafted; machine-readable schema drafted; no MNE engine, operations, persistence, alignment monitor, integration or MNE tests implemented or validated yet. The schema is a design artifact and still requires executable schema tests and endpoint-kind semantic validation.
+
+
+## MNE-01 — domain contract and schema validation
+
+**Status:** Implemented baseline; exact-head CI pending; relation semantics await owner review.
+
+- Added `nexus-core/src/nexus_core/mne_contract.py`: strict Draft 2020-12 schema validation plus semantic checks for canonical references, endpoint-kind compatibility, fixed relation directionality, duplicate IDs, dangling endpoints, confidence metadata, proposal/conflict references and active DERIVED_FROM acyclicity.
+- Added `nexus-core/tests/test_mne_contract.py` with positive and negative contract cases, including explicit separation of exploratory causal cycles from provenance cycles.
+- Added `nexus-core/docs/MNE_RELATION_REGISTRY.md` as the normative relation/endpoint matrix.
+- Strengthened `nexus-core/schemas/mne-snapshot.schema.json` with conditional canonical-reference and confidence metadata requirements.
+- Exported the validator through the NEXUS Core package API and made jsonschema an explicit runtime dependency; CI installs the core test extra.
+- Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.
+
+**Not yet complete:** canonical serialization/content-hash implementation, PIM projection, alignment monitor, revisioned MNE operations, persistence and PNE/CIE/WFE integration. This slice is not a completed MNE engine or production release.
