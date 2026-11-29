@@ -16,7 +16,7 @@ def make_snapshot(project):
     return build_mne_pim_projection(project, created_at=STAMP)["snapshot"]
 
 
-def add_exploratory(snapshot, *, vertex_id="hyp-1", target="pim:pim_node_ref:ui"):
+def add_exploratory(snapshot, *, vertex_id="hyp-1", target="pim:pim_node_ref:api"):
     result = copy.deepcopy(snapshot)
     result["vertices"].append({
         "vertex_id": vertex_id, "kind": "HYPOTHESIS", "canonical_ref": None,
@@ -112,11 +112,13 @@ class MNEIntegrationTests(unittest.TestCase):
 
     def test_hybrid_cie_keeps_exploratory_candidates_separate(self):
         p = sample()
-        snap = add_exploratory(make_snapshot(p))
+        p["nodes"].append({"node_id": "docs", "title": "Docs", "status": "PLANNED",
+                           "priority": 4, "acceptance_criteria": []})
+        snap = add_exploratory(make_snapshot(p), target="pim:pim_node_ref:docs")
         report = analyze_hybrid_change_impact(p, snap, ["root"])
         self.assertEqual(report["canonical_cie"]["affected_nodes"], ["api", "root", "ui"])
-        self.assertEqual(report["exploratory_candidate_node_ids"], ["ui"])
-        self.assertNotIn("ui", report["canonical_cie"]["affected_nodes"])
+        self.assertEqual(report["exploratory_candidate_node_ids"], ["docs"])
+        self.assertNotIn("docs", report["canonical_cie"]["affected_nodes"])
         self.assertEqual(report["exploratory_paths"][0]["classification"], "EXPLORATORY_CANDIDATE_NOT_PROVEN_IMPACT")
         self.assertEqual(report["canonical_cie"]["execution_permitted"], False)
         self.assertFalse(report["reconciliation"]["exploratory_candidates_promoted"])
