@@ -55,11 +55,11 @@ def build_mne_pim_projection(project: dict[str, Any], *, created_at: str,
     """Build a deterministic snapshot; never mutate the source PIM."""
     validate_project_map(project)
     _check_timestamp(created_at)
-    if expected_pim_revision is not None and expected_pim_revision != project["revision"]:
+    if expected_pim_revision is not None and (isinstance(expected_pim_revision, bool) or not isinstance(expected_pim_revision, int) or expected_pim_revision != project["revision"]):
         raise RevisionConflict(f"expected PIM revision {expected_pim_revision}, found {project['revision']}")
     if isinstance(network_revision, bool) or not isinstance(network_revision, int) or network_revision < 0:
         raise ValidationError("network_revision must be a non-negative integer")
-    network_id = network_id or f"{project['project_id']}:mne"
+    network_id = f"{project['project_id']}:mne" if network_id is None else network_id
     if not isinstance(network_id, str) or not network_id.strip():
         raise ValidationError("network_id must be a non-empty string")
 
