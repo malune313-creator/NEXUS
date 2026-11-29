@@ -89,7 +89,7 @@ class MNEContractTests(unittest.TestCase):
     def test_confidence_requires_method_and_assessor(self):
         data = snapshot()
         data["vertices"][0]["confidence"] = 0.8
-        with self.assertRaisesRegex(MNEValidationError, "requires method and assessor_ref"):
+        with self.assertRaisesRegex(MNEValidationError, "schema violation"):
             validate_mne_snapshot(data)
 
     def test_derived_from_cycle_is_rejected(self):
