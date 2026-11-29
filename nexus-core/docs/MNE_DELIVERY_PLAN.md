@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 and MNE-02 code implemented and validated; owner review pending  
+**Status:** Active delivery plan; MNE-01 and MNE-02 validated; MNE-03 typed exploration code implemented; exact-head CI pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -50,11 +50,13 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [ ] Owner review.
 
 ### MNE-03 — Typed exploration domain
-- [ ] Add vertex/edge validation and relation registry.
-- [ ] Add append-only revisioned events and idempotency.
-- [ ] Add conflict/quarantine lifecycle.
-- [ ] Add bounded deterministic typed traversal.
-- [ ] Enforce provenance and cycle rules.
+- [x] Reuse MNE-01 strict vertex/edge schema and relation registry for all writes and queries.
+- [x] Add append-only, revision-checked VERTEX_ADDED / EDGE_ADDED domain events.
+- [x] Add event ID idempotency, hash-chain verification and contiguous revision checks.
+- [ ] Conflict/quarantine lifecycle mutations (deferred to a separate safe slice).
+- [x] Add bounded deterministic breadth-first typed traversal with explicit relation/direction/depth/expansion/result filters.
+- [x] Enforce exploratory-only vertex creation, non-VERIFIED claims, provenance cycle rules and snapshot hash integrity.
+- [ ] Exact-head CI and owner review.
 
 ### MNE-04 — Proposal lifecycle
 - [ ] Add proposal records and transitions.
@@ -91,7 +93,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - Architecture mapping: prior HIA document exists.
 - MNE-01: contract/schema validator implemented; owner review pending.
 - MNE-02: read-only PIM projection implemented; code-candidate CI passed; exact documentation-head CI pending.
-- MNE-03 onward: not implemented.
+- MNE-03: typed exploration operations and bounded traversal implemented; exact-head CI pending. Conflict/quarantine lifecycle deferred.
 - PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
 
