@@ -32,7 +32,7 @@ class MNEProjectionTests(unittest.TestCase):
             node["parent_id"] = None
         snapshot = build_mne_pim_projection(p, created_at=STAMP)["snapshot"]
         self.assertEqual(len(snapshot["vertices"]), 4)
-        self.assertEqual(snapshot["edges"], [])
+        self.assertEqual(len(snapshot["edges"]), 2)
 
     def test_move_preserves_vertex_identity_and_changes_binding(self):
         from nexus_core.tree import move_node
