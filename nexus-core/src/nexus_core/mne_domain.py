@@ -86,6 +86,12 @@ def _validate_event_log(events: Iterable[dict[str, Any]], snapshot: dict[str, An
         previous = supplied_hash
     if snapshot.get("event_head") != previous:
         raise ValidationError("event log head does not match snapshot event_head")
+    for index, event in enumerate(log, start=1):
+        if event["network_revision"] != index:
+            raise ValidationError("event log revisions must be contiguous from revision 1")
+        if event["network_id"] != snapshot["network_id"] or event["pim_revision"] != snapshot["pim_revision"]:
+            raise ValidationError("event log identity or PIM revision mismatch")
+        _timestamp(event["occurred_at"])
     if log and log[-1]["network_revision"] != snapshot["network_revision"]:
         raise ValidationError("event log revision does not match snapshot")
     if not log and snapshot.get("network_revision") != 0:
@@ -111,6 +117,8 @@ def apply_mne_event(
         validate_mne_snapshot(snapshot)
     except MNEValidationError as exc:
         raise ValidationError(f"invalid input snapshot: {exc}") from exc
+    if snapshot.get("content_hash") != _snapshot_hash(snapshot):
+        raise ValidationError("input snapshot content hash mismatch")
     log = _validate_event_log(event_log, snapshot)
     if not isinstance(event, dict):
         raise ValidationError("event must be an object")
@@ -143,7 +151,7 @@ def apply_mne_event(
             "actor_ref": event["actor_ref"], "reason": event["reason"],
             "occurred_at": event["occurred_at"], "payload": event["payload"],
         }
-        if any(prior[key] != value for key, value in comparable.items()):
+        if any(prior[key] != value for key, value in comparable.items()) or prior["network_revision"] != event["expected_network_revision"] + 1:
             raise ValidationError("event_id already exists with different content")
         return {"snapshot": deepcopy(snapshot), "event_log": log, "replayed": True}
 
@@ -221,6 +229,8 @@ def traverse_mne(
         validate_mne_snapshot(snapshot)
     except MNEValidationError as exc:
         raise ValidationError(f"invalid input snapshot: {exc}") from exc
+    if snapshot.get("content_hash") != _snapshot_hash(snapshot):
+        raise ValidationError("input snapshot content hash mismatch")
     relations = tuple(sorted(set(relation_types)))
     lifecycles = frozenset(include_lifecycles)
     if not relations or any(item not in RELATION_REGISTRY for item in relations):
@@ -242,15 +252,14 @@ def traverse_mne(
     adjacency: dict[str, list[tuple[str, dict[str, Any]]]] = {ident: [] for ident in vertices}
     for edge in edges:
         source, target = edge["source_vertex_id"], edge["target_vertex_id"]
-        if direction in {"OUTGOING", "BOTH"}:
-            adjacency[source].append((target, edge))
-        if direction in {"INCOMING", "BOTH"}:
-            adjacency[target].append((source, edge))
         if edge["directionality"] == "UNDIRECTED":
+            adjacency[source].append((target, edge))
+            adjacency[target].append((source, edge))
+        else:
             if direction in {"OUTGOING", "BOTH"}:
-                adjacency[target].append((source, edge))
-            if direction in {"INCOMING", "BOTH"}:
                 adjacency[source].append((target, edge))
+            if direction in {"INCOMING", "BOTH"}:
+                adjacency[target].append((source, edge))
     for links in adjacency.values():
         links.sort(key=lambda pair: (pair[1]["relation_type"], pair[0], pair[1]["edge_id"]))
 
