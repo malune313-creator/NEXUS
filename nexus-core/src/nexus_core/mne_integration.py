@@ -11,7 +11,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from .engine import ValidationError, analyze_change_impact, validate_project_map
+from .engine import ValidationError, analyze_change_impact, next_action, validate_project_map
 from .mne_contract import REFERENCE_KINDS, validate_mne_snapshot
 from .mne_domain import _snapshot_hash, _validate_event_log, traverse_mne
 from .mne_projection import canonical_pim_hash
@@ -321,8 +321,12 @@ def build_wfe_handoff(
         raise ValidationError("canonical goal_contract requires explicit non-empty invariants/goal_invariants")
     if not isinstance(forbidden, list) or not forbidden or any(not isinstance(x, str) or not x.strip() for x in forbidden):
         raise ValidationError("canonical goal_contract requires explicit non-empty forbidden_tradeoffs")
-    if not isinstance(goal.get("success_criteria"), list) or not goal["success_criteria"]:
-        raise ValidationError("canonical goal_contract.success_criteria is required")
+    if (not isinstance(goal.get("success_criteria"), list) or not goal["success_criteria"]
+            or any(not isinstance(item, str) or not item.strip() for item in goal["success_criteria"])):
+        raise ValidationError("canonical goal_contract.success_criteria must be a non-empty list of strings")
+    scope = project.get("scope", {})
+    if not isinstance(scope, Mapping):
+        raise ValidationError("canonical project scope must be an object when supplied")
 
     if not isinstance(constraints, list) or not constraints:
         raise ValidationError("WFE handoff requires an explicit non-empty constraint register")
@@ -403,7 +407,8 @@ def build_wfe_handoff(
             "goal_invariants": list(invariants),
             "forbidden_tradeoffs": list(forbidden),
         },
-        "scope": dict(project.get("scope", {})),
+        "scope": dict(scope),
+        "pne_navigation": next_action(project),
         "lifecycle_position": {
             "stage": project["lifecycle_position"]["stage"],
             "status": project["lifecycle_position"].get("status", "NOT_SPECIFIED"),
