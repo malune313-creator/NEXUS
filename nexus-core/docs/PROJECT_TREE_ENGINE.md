@@ -34,3 +34,8 @@ Alignment requirements:
 - Stale or conflicted network state cannot be treated as aligned or used to authorize work.
 
 The MPSN is not implemented. See [Hybrid Intelligence Architecture](../../docs/architecture/NEXUS_HYBRID_INTELLIGENCE_ARCHITECTURE.md) for the complete contract and acceptance criteria.
+
+
+## Implemented MNE projection relationship
+
+The read-only MNE projection derives stable reference vertex IDs from immutable PIM object IDs. A tree move or sibling reorder changes the PIM revision/content hash but does not rewrite those vertex IDs. The projection does not turn parentage into graph edges. Only canonical BLOCKS/REQUIRES dependency records are represented as DEPENDS_ON relations; other dependency types are explicitly excluded and reported. The projection is read-only and does not modify this tree or authorize execution. Its binding may be verified while global MNE alignment remains NOT_VERIFIED until the alignment monitor and full dependency reconciliation are implemented.
