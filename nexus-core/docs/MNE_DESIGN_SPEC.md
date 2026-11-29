@@ -194,3 +194,12 @@ Not in first implementation: graph database, distributed persistence, graphical 
 ## 14. Design decision
 
 Adopt MNE as a typed, provenance-aware, revision-bound relational overlay in the same canonical PIM governance boundary as Project Tree. It is exploratory by default; canonical project control remains hierarchical and authoritative. All transitions from discovery to work require explicit governance.
+
+
+## 15. v1.0.0 endpoint compatibility and executable contract
+
+The normative relation-to-endpoint matrix is maintained in [MNE_RELATION_REGISTRY.md](MNE_RELATION_REGISTRY.md). The implementation in `nexus_core.mne_contract` performs JSON Schema validation plus cross-record semantic checks.
+
+The v1.0.0 contract fixes relation directionality and endpoint kinds; requires canonical references for reference-kind vertices; optionally resolves those references against the exact host-supplied PIM reference set; rejects duplicate IDs, dangling endpoints, self-edges, invalid proposal/conflict references and active provenance cycles; and requires confidence methodology metadata when confidence is supplied.
+
+The validator is read-only. It does not authenticate actors, accept proposals, mutate PIM/tree/dependencies, or dispatch work. JSON Schema and semantic validation are both required: the portable schema alone cannot express all cross-record invariants.
