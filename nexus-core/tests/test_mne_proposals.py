@@ -96,7 +96,7 @@ class MNEProposalTests(unittest.TestCase):
     def test_ready_for_review_requires_decision_reference_for_boundary_check(self):
         snap = self.base()
         p = self.proposal()
-        p["boundary_assessment_ref"] = "evidence-ref"
+        p["boundary_assessment_ref"] = None
         out = self.apply(snap, [], event("e1", "PROPOSAL_ADDED", {"proposal": p}), 0)
         with self.assertRaisesRegex(ValueError, "DECISION_REF"):
             self.apply(out["snapshot"], out["event_log"],
@@ -179,7 +179,7 @@ class MNEProposalTests(unittest.TestCase):
                 {"proposal_id": "proposal-1", "to_lifecycle": "WITHDRAWN", "decision_ref": None}, 1), 1)
         self.assertIsNone(out["snapshot"]["proposals"][0]["decision_ref"])
 
-    def test_duplicate_or_dangling_refs_fail_contract(self):
+    def test_dangling_refs_fail_contract(self):
         snap = self.base()
         p = self.proposal()
         p["goal_refs"] = ["missing"]
@@ -189,3 +189,4 @@ class MNEProposalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
