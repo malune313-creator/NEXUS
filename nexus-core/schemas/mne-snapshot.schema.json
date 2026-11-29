@@ -548,6 +548,22 @@
             "WITHDRAWN"
           ]
         },
+        "goal_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "constraint_refs": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "boundary_assessment": {
+          "enum": ["NOT_ASSESSED", "PASS", "FAIL", "UNKNOWN"]
+        },
+        "boundary_assessment_ref": {
+          "type": ["string", "null"]
+        },
         "decision_ref": {
           "type": [
             "string",
