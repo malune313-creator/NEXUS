@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 through MNE-04 implemented; MNE-04 exact-head CI pending; owner review pending  
+**Status:** Active delivery plan; MNE-01 through MNE-04 implemented and CI-validated; owner review pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -97,8 +97,13 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - MNE-01: contract/schema validator implemented; owner review pending.
 - MNE-02: read-only PIM projection implemented; code-candidate CI passed; exact documentation-head CI pending.
 - MNE-03: typed exploration operations and bounded traversal implemented; exact-head CI passed. Conflict/quarantine lifecycle deferred.
-- MNE-04: append-only proposal lifecycle implemented; exact-head CI pending. Proposal decisions require host-verified authorization references; no PIM promotion.
+- MNE-04: append-only proposal lifecycle implemented and code-candidate CI passed (run 46269465032). Proposal decisions require host-verified authorization references; no PIM promotion. Documentation-inclusive exact-head CI and owner review remain pending.
 - PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
 
 Percentages are stage estimates, not a claim of product completion.
+
+
+## MNE-04 code-candidate validation
+
+Code candidate `a88dfeace1059b6d3b1e3599a8c69c2df6117d84` passed GitHub Actions run [46269465032](https://github.com/malune313-creator/NEXUS/actions/runs/46269465032): WHALE FLIGHT 76/76, NEXUS Core 108/108 (including 12 proposal lifecycle tests), Draft 2020-12 schema meta-validation, and governance validator (9/9 invalid completion claims rejected). The run completed successfully. Documentation-inclusive exact-head CI remains required.
