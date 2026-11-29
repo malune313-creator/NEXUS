@@ -6,7 +6,7 @@ name = "nexus-project-core"
 version = "0.1.0"
 description = "Versioned project intelligence, dependency, navigation and change-impact core for NEXUS"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = ["jsonschema>=4.23,<5"]
 [project.optional-dependencies]
 test = ["jsonschema>=4.23,<5"]
 [tool.setuptools]
