@@ -65,3 +65,16 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Adds 16 proposed acceptance scenarios and a phased implementation plan.
 
 **Non-claims:** no MPSN engine, schema, edge store, alignment monitor, proposal-promotion transaction, network UI or end-to-end hybrid integration has been implemented or tested. The architecture document is specification evidence only. Project Tree remains the implemented backend hierarchy API; its existing limitations remain.
+
+
+## Mycelial Network Engine (MNE) — design baseline
+
+**Status:** Technical design and delivery plan drafted; implementation not started.
+
+- Added [MNE technical design](../nexus-core/docs/MNE_DESIGN_SPEC.md).
+- Added [MNE 14-stage delivery plan](../nexus-core/docs/MNE_DELIVERY_PLAN.md).
+- Added [versioned MNE snapshot JSON Schema](../nexus-core/schemas/mne-snapshot.schema.json).
+- Specifies a typed, provenance-aware, revision-bound relational overlay; deterministic canonical serialization; bounded typed traversal; explicit relation semantics; conflict/quarantine handling; proposal lifecycle; and strict separation from canonical dependencies and execution.
+- Defines read-only PIM projection as the first implementation slice; proposal acceptance is not PIM mutation; promotion, persistence adapters, UI and runtime remain deferred.
+
+**Current MNE status:** specification drafted; machine-readable schema drafted; no MNE engine, operations, persistence, alignment monitor, integration or MNE tests implemented or validated yet. The schema is a design artifact and still requires executable schema tests and endpoint-kind semantic validation.
