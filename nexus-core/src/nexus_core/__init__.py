@@ -4,6 +4,7 @@ from .navigation import create_checkpoint, reconcile_checkpoint
 from .store import ProjectStore, StoreIntegrityError
 from .migration import MigrationBundle, export_project_map, import_project_map, migrate_legacy_project_map, restore_legacy_source
 from .mne_contract import MNEValidationError, RELATION_REGISTRY, load_mne_schema, validate_mne_snapshot
+from .mne_projection import canonical_pim_hash, build_mne_pim_projection, verify_mne_pim_projection
 from .tree import build_project_tree, flatten_project_tree, get_node_path, get_descendants, get_siblings, summarize_project_tree, create_node, move_node, reorder_node
 
 __all__ = [
@@ -13,6 +14,7 @@ __all__ = [
     "MigrationBundle", "export_project_map", "import_project_map",
     "migrate_legacy_project_map", "restore_legacy_source",
     "MNEValidationError", "RELATION_REGISTRY", "load_mne_schema", "validate_mne_snapshot",
+    "canonical_pim_hash", "build_mne_pim_projection", "verify_mne_pim_projection",
     "build_project_tree", "flatten_project_tree", "get_node_path", "get_descendants",
     "get_siblings", "summarize_project_tree", "create_node", "move_node", "reorder_node",
 ]
