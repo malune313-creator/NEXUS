@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 through MNE-03 implemented and CI-validated; owner review pending  
+**Status:** Active delivery plan; MNE-01 through MNE-04 implemented; MNE-04 exact-head CI pending; owner review pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -60,10 +60,12 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [ ] Owner review.
 
 ### MNE-04 — Proposal lifecycle
-- [ ] Add proposal records and transitions.
-- [ ] Require support/contradiction references and goal/hard-boundary checks.
-- [ ] Keep accepted proposal distinct from canonical PIM mutation.
-- [ ] Do not implement promotion in this slice.
+- [x] Add append-only DRAFT proposal creation and explicit lifecycle transitions.
+- [x] Require goal references, supporting evidence, explicit contradiction/constraint lists and a host-recorded PASS hard-boundary assessment before review.
+- [x] Require host-verified decision references for ACCEPTED / REJECTED / DEFERRED / INCONCLUSIVE outcomes.
+- [x] Preserve contradictions and keep accepted proposals distinct from canonical PIM mutation.
+- [x] Add revision checks, event hash-chain/idempotency reuse, contract validation and focused lifecycle tests.
+- [ ] Exact-head CI and owner review.
 
 ### MNE-05 — Read-only integration
 - [ ] PNE consumes aligned revision-bound view only.
@@ -95,6 +97,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - MNE-01: contract/schema validator implemented; owner review pending.
 - MNE-02: read-only PIM projection implemented; code-candidate CI passed; exact documentation-head CI pending.
 - MNE-03: typed exploration operations and bounded traversal implemented; exact-head CI passed. Conflict/quarantine lifecycle deferred.
+- MNE-04: append-only proposal lifecycle implemented; exact-head CI pending. Proposal decisions require host-verified authorization references; no PIM promotion.
 - PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
 
