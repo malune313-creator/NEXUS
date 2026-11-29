@@ -154,3 +154,20 @@ Code candidate `a88dfeace1059b6d3b1e3599a8c69c2df6117d84` passed GitHub Actions 
 ### MNE-04 documentation-inclusive validation
 
 Documentation-inclusive branch head `ef05cfb3aa6920eda9e311628ddafbc1ebada527` passed GitHub Actions run [46269538158](https://github.com/malune313-creator/NEXUS/actions/runs/46269538158): 76/76 WHALE FLIGHT tests, 108/108 NEXUS Core tests, Draft 2020-12 schema meta-validation and governance validator (9/9 invalid completion claims rejected). All workflow steps completed successfully. MNE-04 remains subject to owner review; MNE integration/release work is not claimed.
+
+
+## MNE-05 — hybrid Tree / PNE / CIE / WHALE FLIGHT integration
+
+**Status:** Implemented; code-candidate CI passed; documentation-inclusive exact-head CI and owner review pending.
+
+- Added `nexus-core/src/nexus_core/mne_integration.py` with three public read-only adapters: `verify_hybrid_alignment`, `analyze_hybrid_change_impact` and `build_wfe_handoff`.
+- Alignment verifies the canonical PIM revision/hash, MNE snapshot hash, complete event hash chain for non-zero network revisions, exact canonical reference coverage/uniqueness and exact parity of BLOCKS/REQUIRES dependencies with MNE DEPENDS_ON edges. External knowledge references are supported but are not treated as canonical PIM references.
+- Tree parentage remains in canonical `nodes[].parent_id`; no parentage edges are synthesized in MNE.
+- Hybrid CIE keeps canonical affected nodes/regression obligations separate from MNE exploratory candidate nodes and paths. Exploratory paths never enlarge canonical impact or authorize dependency changes.
+- PNE→WFE handoff includes project revision/hash, MNE network revision/content hash, focus tree paths, canonical dependencies, evidence provenance, explicit C1-C7 constraints and bounded MNE neighborhoods. Missing goal invariants or forbidden trade-offs fail closed; C6 requires a discriminating test.
+- Traversal budgets are bounded and read-only. No WFE reasoning provider is invoked by this adapter; it creates a versioned handoff packet only.
+- Added 15 focused integration tests and exported the public APIs from NEXUS Core.
+
+**Code-candidate CI:** commit `db14b79314d6fa0ae80dd5903dff221ee79f2849`, GitHub Actions run [46277231897](https://github.com/malune313-creator/NEXUS/actions/runs/46277231897): 76/76 WHALE FLIGHT tests, 124/124 NEXUS Core tests, Draft 2020-12 schema meta-validation, valid completion record and governance validator (9/9 invalid completion claims rejected). All workflow steps passed.
+
+**Remaining boundaries:** durable MNE event store, authenticated RBAC, cross-store atomic transactions, production PNE runtime, direct WFE provider execution, proposal promotion, dispatch and experiment execution are not implemented. Documentation-inclusive exact-head CI and owner review remain pending.
