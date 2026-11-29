@@ -14,7 +14,7 @@ from typing import Any
 from .engine import ValidationError, analyze_change_impact, validate_project_map
 from .mne_contract import REFERENCE_KINDS, validate_mne_snapshot
 from .mne_domain import _snapshot_hash, _validate_event_log, traverse_mne
-from .mne_projection import canonical_pim_hash, verify_mne_pim_projection
+from .mne_projection import canonical_pim_hash
 from .tree import build_project_tree, get_node_path
 
 _EXPLORATORY_IMPACT_RELATIONS = (
@@ -225,25 +225,34 @@ def analyze_hybrid_change_impact(
             seeds.add(contract["provider_node_id"])
     paths: dict[tuple[str, ...], dict[str, Any]] = {}
     candidate_nodes: set[str] = set()
+    total_expansions = 0
+    total_results = 0
+    vertex_map = {vertex["vertex_id"]: vertex for vertex in snapshot["vertices"]}
     for node_id in sorted(seeds):
-        start = _reference_vertex_id("PIM_NODE_REF", node_id)
+        remaining_expansions = max_expansions - total_expansions
+        remaining_results = max_results - total_results
+        if remaining_expansions <= 0 or remaining_results <= 0:
+            break
+        start_vertex = _reference_vertex_id("PIM_NODE_REF", node_id)
         result = traverse_mne(
-            snapshot, start_vertex_id=start,
+            snapshot, start_vertex_id=start_vertex,
             relation_types=_EXPLORATORY_IMPACT_RELATIONS, direction="BOTH",
-            max_depth=max_depth, max_expansions=max_expansions,
-            max_results=max_results,
+            max_depth=max_depth, max_expansions=remaining_expansions,
+            max_results=remaining_results,
             include_lifecycles=("ACTIVE", "UNDER_REVIEW", "ACCEPTED"),
         )
+        total_expansions += result["expansions"]
+        total_results += len(result["results"])
         for item in result["results"]:
             if item["kind"] == "PIM_NODE_REF":
-                vertex = next(v for v in snapshot["vertices"] if v["vertex_id"] == item["vertex_id"])
+                vertex = vertex_map[item["vertex_id"]]
                 canonical_ref = vertex.get("canonical_ref", "")
                 prefix = "pim_node_ref:"
                 if canonical_ref.startswith(prefix):
                     candidate_id = canonical_ref[len(prefix):]
                     if candidate_id in node_ids and candidate_id not in seeds:
                         candidate_nodes.add(candidate_id)
-            key = tuple(item["edge_path"])
+            key = (node_id, *item["edge_path"])
             paths[key] = {
                 "start_node_id": node_id, **item,
                 "classification": "EXPLORATORY_CANDIDATE_NOT_PROVEN_IMPACT",
@@ -253,6 +262,7 @@ def analyze_hybrid_change_impact(
         "canonical_cie": canonical,
         "exploratory_candidate_node_ids": sorted(candidate_nodes),
         "exploratory_paths": [paths[key] for key in sorted(paths)],
+        "exploration_budget": {"max_expansions": max_expansions, "used_expansions": total_expansions, "max_results": max_results, "returned_results": total_results},
         "reconciliation": {
             "canonical_affected_nodes": canonical["affected_nodes"],
             "exploratory_candidates_promoted": False,
