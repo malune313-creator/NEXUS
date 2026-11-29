@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; design baseline drafted, implementation not started  
+**Status:** Active delivery plan; MNE-01 implemented; MNE-02 read-only projection implemented, exact-head validation pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -19,9 +19,9 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 4 | Evaluation | Evaluate determinism, safety, complexity, compatibility and testability | Scored evaluation and selected baseline | PLANNED |
 | 5 | Requirements & Specification | Finalize entity/edge registry, endpoint matrix, state transitions and APIs | Approved versioned contract | IMPLEMENTED BASELINE — OWNER REVIEW REQUIRED |
 | 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | Schema fixtures and model invariants | PARTIAL — SCHEMA + CONTRACT VALIDATOR IMPLEMENTED |
-| 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | ADR and interface contracts | PLANNED |
-| 8 | Engineering | Implement pure domain engine and immutable operations | Code + unit tests | NOT STARTED |
-| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | NOT STARTED |
+| 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | ADR and interface contracts | MNE-02 projection boundary implemented |
+| 8 | Engineering | Implement pure domain engine and immutable operations | Code + unit tests | PARTIAL — MNE-02 read-only projection |
+| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | PENDING EXACT-HEAD CI |
 | 10 | Problem Diagnosis & Resolution | Resolve defects and rerun affected branch plus regression | Defect ledger and rerun evidence | NOT STARTED |
 | 11 | Integration & System Testing | Integrate Tree/PIM projection, PNE/CIE read-only consumers | Exact-head CI and integration evidence | NOT STARTED |
 | 12 | Optimization | Profile traversal, serialization and memory; tune explicit budgets | Benchmarks and regression-safe changes | NOT STARTED |
@@ -35,15 +35,17 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] Snapshot, vertex, edge, proposal and conflict concepts specified.
 - [x] Relation registry and dependency separation specified.
 - [x] Alignment states and revision contract specified.
-- [ ] Finalize endpoint-kind compatibility matrix.
-- [ ] Add machine-readable JSON Schemas and schema fixtures.
+- [x] Finalize endpoint-kind compatibility matrix.
+- [x] Add machine-readable JSON Schema and executable semantic validation.
 
 ### MNE-02 — Read-only PIM projection
-- [ ] Build stable PIM reference vertices from a validated PIM revision.
-- [ ] Preserve canonical node IDs and evidence references.
-- [ ] Produce deterministic snapshot envelope and content hash.
-- [ ] Verify stale/hash mismatch behavior.
-- [ ] No writes to PIM.
+- [x] Build stable PIM reference vertices from a validated PIM revision.
+- [x] Preserve canonical node IDs and evidence references; project decisions and present interface contracts.
+- [x] Project canonical BLOCKS/REQUIRES dependencies only; report excluded dependency types.
+- [x] Produce deterministic snapshot envelope and content hash.
+- [x] Verify stale revision and content-hash mismatch behavior.
+- [x] Prove tree move/reorder preserves vertex identity and source PIM is not mutated.
+- [ ] Exact-head CI and owner review.
 
 ### MNE-03 — Typed exploration domain
 - [ ] Add vertex/edge validation and relation registry.
@@ -85,10 +87,10 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 ## Current honest progress
 
 - Architecture mapping: prior HIA document exists.
-- MNE technical design: first design baseline drafted in this delivery slice.
-- Implementation: 0%.
-- MNE tests: 0%.
-- Integration: 0%.
+- MNE-01: contract/schema validator implemented; owner review pending.
+- MNE-02: read-only PIM projection implemented; exact-head CI pending.
+- MNE-03 onward: not implemented.
+- PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
 
 Percentages are stage estimates, not a claim of product completion.
