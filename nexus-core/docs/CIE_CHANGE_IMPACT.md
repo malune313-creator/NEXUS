@@ -22,3 +22,16 @@ The result includes direct/transitive impacts, affected nodes, selected tests, c
 
 ## Limitations
 No automatic source diff or symbol-level analysis; no test-runner adapter, sandbox, execution, result ingestion or attestation; no automatic evidence mutation; no authorization or external action capability.
+
+
+## Future impact analysis across the Mycelial Network
+
+The proposed MPSN may provide additional *candidate impact scopes* when a canonical node, interface or evidence item changes. CIE must keep these distinct from proven propagation through canonical dependency edges and registered interface contracts.
+
+- Dependency/interface propagation remains authoritative for deterministic prerequisite and consumer impact.
+- MPSN associations, shared-constraint links, causal hypotheses and candidate-solution links may widen review scope, but do not prove dependency or causality.
+- Candidate impacts must include relation type, provenance, confidence/uncertainty and the network/PIM revision used.
+- Stale, conflicted or invalid network snapshots must be excluded from authoritative impact conclusions and reported as unresolved review items.
+- CIE remains analysis-only: no evidence mutation, test execution, dispatch, route approval or canonical map write.
+
+This is a future integration contract only. CIE-to-MPSN traversal and its tests are not implemented.
