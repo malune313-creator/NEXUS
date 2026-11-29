@@ -124,3 +124,8 @@ Code candidate `e931c7810c884059764231cf3ea8f631c3175211` passed GitHub Actions 
 - Both operations independently verify snapshot content hashes. Event application validates event log chain and revision binding. Traversal returns NOT_VERIFIED and no authority flags.
 - Added 14 focused MNE-03 tests. APIs exported from NEXUS Core.
 - In-memory only: caller must atomically persist returned snapshot and event log. No database adapter, authenticated RBAC, multi-writer transaction coordination, conflict/quarantine lifecycle, proposal lifecycle, alignment monitor or PNE/CIE/WFE integration is included.
+
+
+### MNE-03 CI evidence
+
+Implementation candidate `f2df71931ff1b836dc5b504fa2e4b1463122ea26` passed GitHub Actions run [46268154671](https://github.com/malune313-creator/NEXUS/actions/runs/46268154671): 76/76 WHALE FLIGHT tests, 96/96 NEXUS Core tests (including 14 MNE-03 tests), package installation and governance completion validation all succeeded. The final documentation-inclusive head will receive a separate exact-head CI run.
