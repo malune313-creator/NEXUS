@@ -247,3 +247,14 @@ This document establishes an intended architecture and acceptance contract only.
 ## 13. Decision record
 
 The architectural decision is to adopt **one canonical Project Intelligence Map with two permanently aligned views: hierarchical control and mycelial relational exploration**. The views are complementary, not peers competing for authority. Canonical state and governance remain above both. Exploratory discoveries become project work only through a validated, approved, revision-checked promotion path.
+
+
+## 14. MNE technical design baseline
+
+The architecture is now decomposed into an implementation-ready design workstream:
+
+- [MNE technical design specification](../../nexus-core/docs/MNE_DESIGN_SPEC.md)
+- [MNE delivery plan](../../nexus-core/docs/MNE_DELIVERY_PLAN.md)
+- [MNE snapshot schema v1.0.0](../../nexus-core/schemas/mne-snapshot.schema.json)
+
+The selected engine is a typed, provenance-aware, revision-bound relational overlay. It preserves the Project Tree as canonical hierarchy, distinguishes exploratory relations from approved dependencies, requires deterministic bounded traversal, retains contradictory evidence, and treats all discoveries as proposals. First implementation slice is a read-only PIM projection. The schema and specification are design artifacts only; no MNE executable implementation or test evidence is claimed.
