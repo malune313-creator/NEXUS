@@ -86,3 +86,17 @@ No score, novelty claim, urgency or estimated benefit may override a hard bounda
 | NEX-WFE-010 | Resume | PNE resumes from last verified checkpoint and preserves WFE run provenance |
 
 These tests are acceptance criteria, not evidence of integration. No L3/L4 readiness claim is permitted until the adapter, host persistence and tests exist.
+
+## 8. Hybrid Tree / Mycelial Network alignment
+
+NEXUS may supply WFE with a problem context that includes both the active Project Tree location and relevant MPSN relationships. This extension does not change WFE authority or its six-stage protocol.
+
+- The PNE → WFE request MUST bind to one canonical PIM revision/hash and identify the relevant stable tree node IDs.
+- Any MPSN context MUST include network schema/version, PIM revision/hash, typed relation IDs, provenance, confidence/uncertainty and alignment state.
+- WFE MUST treat MPSN links and hypotheses as untrusted contextual evidence, not as confirmed dependencies or causal facts.
+- WFE output remains a candidate proposal. It cannot edit the Project Tree, MPSN, PIM, dependency graph, owner, goal or scope.
+- NEXUS post-processing resolves affected IDs, invokes CIE review (including clearly separated candidate impact scopes), checks current alignment and obtains required owner approval.
+- A stale or conflicted MPSN snapshot must be marked and excluded from any claim that depends on it; reload/reconcile before promotion.
+- If an approved WFE route is promoted, the canonical work item must retain references to the WFE run, originating MPSN proposal, PIM revision, evidence and approval event.
+
+This section is a design extension only. No WFE↔MPSN adapter or end-to-end integration test is implemented.
