@@ -77,7 +77,7 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Specifies a typed, provenance-aware, revision-bound relational overlay; deterministic canonical serialization; bounded typed traversal; explicit relation semantics; conflict/quarantine handling; proposal lifecycle; and strict separation from canonical dependencies and execution.
 - Defines read-only PIM projection as the first implementation slice; proposal acceptance is not PIM mutation; promotion, persistence adapters, UI and runtime remain deferred.
 
-**Current MNE status:** MNE-01 domain contract, relation registry, JSON Schema and executable semantic validator are implemented. MNE-01 has 13 focused tests. No projection engine, graph operations, canonical serialization/hash builder, persistence, alignment monitor or PNE/CIE/WFE integration is implemented yet.
+**Current MNE status:** MNE-01 domain contract, relation registry, JSON Schema and executable semantic validator are implemented. MNE-01 has 14 focused tests. No projection engine, graph operations, canonical serialization/hash builder, persistence, alignment monitor or PNE/CIE/WFE integration is implemented yet.
 
 
 ## MNE-01 — domain contract and schema validation
@@ -89,6 +89,6 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Added `nexus-core/docs/MNE_RELATION_REGISTRY.md` as the normative relation/endpoint matrix.
 - Strengthened `nexus-core/schemas/mne-snapshot.schema.json` with conditional canonical-reference and confidence metadata requirements.
 - Exported the validator through the NEXUS Core package API and made jsonschema an explicit runtime dependency; CI installs the core test extra.
-- Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.\n- Exact implementation commit `7fa72f101dfa8bb1b026e2ce963ed55875c92eb9` passed [GitHub Actions run 46266507658](https://github.com/malune313-creator/NEXUS/actions/runs/46266507658): package installation, WHALE FLIGHT tests, NEXUS Core tests (including MNE contract tests) and governance validator all succeeded.
+- Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.\n- Implementation commit `7fa72f101dfa8bb1b026e2ce963ed55875c92eb9` passed [GitHub Actions run 46266507658](https://github.com/malune313-creator/NEXUS/actions/runs/46266507658). The refined final contract (including relation-edge confidence assessor requirements) passed exact-head run [46266655303](https://github.com/malune313-creator/NEXUS/actions/runs/46266655303) on `224ae12ff27ba539f91d037f17bffcde628b7324`; package installation, WHALE FLIGHT tests, NEXUS Core tests and governance validator all succeeded.
 
 **Not yet complete:** canonical serialization/content-hash implementation, PIM projection, alignment monitor, revisioned MNE operations, persistence and PNE/CIE/WFE integration. This slice is not a completed MNE engine or production release.
