@@ -69,7 +69,7 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 
 ## Mycelial Network Engine (MNE) — design baseline
 
-**Status:** Technical design and delivery plan drafted; implementation not started.
+**Status:** MNE-01 contract/schema validator implemented and CI-validated; remaining engine slices not started.
 
 - Added [MNE technical design](../nexus-core/docs/MNE_DESIGN_SPEC.md).
 - Added [MNE 14-stage delivery plan](../nexus-core/docs/MNE_DELIVERY_PLAN.md).
@@ -77,18 +77,18 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Specifies a typed, provenance-aware, revision-bound relational overlay; deterministic canonical serialization; bounded typed traversal; explicit relation semantics; conflict/quarantine handling; proposal lifecycle; and strict separation from canonical dependencies and execution.
 - Defines read-only PIM projection as the first implementation slice; proposal acceptance is not PIM mutation; promotion, persistence adapters, UI and runtime remain deferred.
 
-**Current MNE status:** specification drafted; machine-readable schema drafted; no MNE engine, operations, persistence, alignment monitor, integration or MNE tests implemented or validated yet. The schema is a design artifact and still requires executable schema tests and endpoint-kind semantic validation.
+**Current MNE status:** MNE-01 domain contract, relation registry, JSON Schema and executable semantic validator are implemented. MNE-01 has 13 focused tests. No projection engine, graph operations, canonical serialization/hash builder, persistence, alignment monitor or PNE/CIE/WFE integration is implemented yet.
 
 
 ## MNE-01 — domain contract and schema validation
 
-**Status:** Implemented baseline; exact-head CI pending; relation semantics await owner review.
+**Status:** Implemented baseline; CI passed on implementation commit; relation semantics await owner review.
 
 - Added `nexus-core/src/nexus_core/mne_contract.py`: strict Draft 2020-12 schema validation plus semantic checks for canonical references, endpoint-kind compatibility, fixed relation directionality, duplicate IDs, dangling endpoints, confidence metadata, proposal/conflict references and active DERIVED_FROM acyclicity.
 - Added `nexus-core/tests/test_mne_contract.py` with positive and negative contract cases, including explicit separation of exploratory causal cycles from provenance cycles.
 - Added `nexus-core/docs/MNE_RELATION_REGISTRY.md` as the normative relation/endpoint matrix.
 - Strengthened `nexus-core/schemas/mne-snapshot.schema.json` with conditional canonical-reference and confidence metadata requirements.
 - Exported the validator through the NEXUS Core package API and made jsonschema an explicit runtime dependency; CI installs the core test extra.
-- Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.
+- Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.\n- Exact implementation commit `7fa72f101dfa8bb1b026e2ce963ed55875c92eb9` passed [GitHub Actions run 46266507658](https://github.com/malune313-creator/NEXUS/actions/runs/46266507658): package installation, WHALE FLIGHT tests, NEXUS Core tests (including MNE contract tests) and governance validator all succeeded.
 
 **Not yet complete:** canonical serialization/content-hash implementation, PIM projection, alignment monitor, revisioned MNE operations, persistence and PNE/CIE/WFE integration. This slice is not a completed MNE engine or production release.
