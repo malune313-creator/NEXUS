@@ -21,7 +21,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | IMPLEMENTED; OWNER REVIEW REQUIRED |
 | 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | MNE-02 + MNE-05 ADAPTERS IMPLEMENTED |
 | 8 | Engineering | Implement pure domain engine, immutable operations and integration adapters | MNE-01…05 IMPLEMENTED |
-| 9 | Validation | Schema, deterministic, negative and adversarial tests | CODE-CANDIDATE CI PASSED; DOCS-HEAD CI PENDING |
+| 9 | Validation | Schema, deterministic, negative and adversarial tests | CODE-CANDIDATE CI PASSED; FINAL EXACT-HEAD CI TRACKED BY PR |
 | 10 | Problem Diagnosis & Resolution | Resolve defects and rerun affected branch plus regression | ACTIVE AS DEFECTS ARISE |
 | 11 | Integration & System Testing | Integrate Tree/PIM projection, PNE/CIE read-only consumers | ADAPTER CONTRACTS TESTED; HOST RUNTIME INCOMPLETE |
 | 12 | Optimization | Profile traversal, serialization and memory; tune explicit budgets | NOT STARTED |
@@ -66,10 +66,10 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] External knowledge references remain separate from canonical PIM references.
 - [x] Tree parentage remains canonical; graph dependencies remain a separate relation.
 - [x] CIE canonical impact is isolated from exploratory MNE candidate paths.
-- [x] PNE → WFE handoff is revision/hash-bound and read-only; missing goal invariants/forbidden trade-offs fail closed.
+- [x] PNE → WFE handoff includes the deterministic next-action recommendation, is revision/hash-bound and read-only; missing goal invariants/forbidden trade-offs fail closed.
 - [x] Explicit C1-C7 constraint input; C6 requires a discriminating test.
-- [x] 15 focused integration tests.
-- [x] Code-candidate CI: 76/76 WHALE FLIGHT tests, 124/124 NEXUS Core tests, schema meta-validation and governance validator passed (run 46277231897).
+- [x] 17 focused integration tests.
+- [x] Code-candidate CI for the preceding adapter slice: 76/76 WHALE FLIGHT tests, 124/124 NEXUS Core tests, schema meta-validation and governance validator passed (run 46277231897). Final 17-test exact-head validation is tracked by PR CI.
 - [ ] Documentation-inclusive exact-head CI.
 - [ ] Owner review.
 
