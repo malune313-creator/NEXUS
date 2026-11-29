@@ -22,7 +22,7 @@ structural contract; nexus_core.mne_contract enforces cross-record semantics.
 - Every edge endpoint resolves to a vertex in the same snapshot.
 - Reference-kind vertices require canonical_ref; non-reference vertices cannot carry one.
 - When the caller supplies the canonical reference set for the bound revision (including registered evidence/decision/interface refs), all canonical references must resolve.
-- Confidence is optional; if present, it requires method and assessor (vertex), or method (edge).
+- Confidence is optional; if present, it requires both method and assessor on vertices and edges.
 - Relation directionality is fixed by registry and cannot be overridden.
 - Self-edges are rejected.
 - Proposal and conflict references must resolve to records in this snapshot.
