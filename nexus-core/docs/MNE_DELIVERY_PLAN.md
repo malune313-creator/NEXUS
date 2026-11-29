@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 implemented; MNE-02 read-only projection implemented, exact-head validation pending  
+**Status:** Active delivery plan; MNE-01 and MNE-02 code implemented and validated; owner review pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -21,7 +21,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 6 | Modeling | Define typed schemas, canonical serialization, revision/hash envelope and event model | Schema fixtures and model invariants | PARTIAL — SCHEMA + CONTRACT VALIDATOR IMPLEMENTED |
 | 7 | Architecture Design | Define package boundaries, adapters, read-only projection and integration contracts | ADR and interface contracts | MNE-02 projection boundary implemented |
 | 8 | Engineering | Implement pure domain engine and immutable operations | Code + unit tests | PARTIAL — MNE-02 read-only projection |
-| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | PENDING EXACT-HEAD CI |
+| 9 | Validation | Schema, property, deterministic, negative and adversarial tests | Reproducible test evidence | CODE CANDIDATE CI PASSED; DOC SNAPSHOT CI PENDING |
 | 10 | Problem Diagnosis & Resolution | Resolve defects and rerun affected branch plus regression | Defect ledger and rerun evidence | NOT STARTED |
 | 11 | Integration & System Testing | Integrate Tree/PIM projection, PNE/CIE read-only consumers | Exact-head CI and integration evidence | NOT STARTED |
 | 12 | Optimization | Profile traversal, serialization and memory; tune explicit budgets | Benchmarks and regression-safe changes | NOT STARTED |
@@ -45,7 +45,8 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] Produce deterministic snapshot envelope and content hash.
 - [x] Verify stale revision and content-hash mismatch behavior.
 - [x] Prove tree move/reorder preserves vertex identity and source PIM is not mutated.
-- [ ] Exact-head CI and owner review.
+- [x] Code-candidate CI: 76 WHALE FLIGHT tests, 82 NEXUS Core tests (14 projection tests), governance validator passed.
+- [ ] Exact documentation-head CI and owner review.
 
 ### MNE-03 — Typed exploration domain
 - [ ] Add vertex/edge validation and relation registry.
@@ -88,7 +89,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 
 - Architecture mapping: prior HIA document exists.
 - MNE-01: contract/schema validator implemented; owner review pending.
-- MNE-02: read-only PIM projection implemented; exact-head CI pending.
+- MNE-02: read-only PIM projection implemented; code-candidate CI passed; exact documentation-head CI pending.
 - MNE-03 onward: not implemented.
 - PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
