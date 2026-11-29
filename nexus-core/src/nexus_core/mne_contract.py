@@ -192,6 +192,10 @@ def validate_mne_snapshot(snapshot: dict[str, Any], *, known_pim_refs: set[str] 
         refs = (proposal["target_refs"] + proposal["origin_refs"]
                 + proposal.get("support_refs", []) + proposal.get("contradiction_refs", [])
                 + proposal.get("goal_refs", []) + proposal.get("constraint_refs", []))
+        for field in ("target_refs", "origin_refs", "support_refs", "contradiction_refs", "goal_refs", "constraint_refs"):
+            values = proposal.get(field, [])
+            if len(values) != len(set(values)):
+                _fail(f"proposal {proposal['proposal_id']} contains duplicate {field}")
         unknown = sorted(set(refs) - set(vertex_by_id))
         if unknown:
             _fail(f"proposal {proposal['proposal_id']} has unresolved refs: {', '.join(unknown)}")
