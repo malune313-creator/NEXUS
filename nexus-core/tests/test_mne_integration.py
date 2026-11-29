@@ -86,6 +86,33 @@ class MNEIntegrationTests(unittest.TestCase):
         self.assertEqual(report["alignment_state"], "CONFLICTED")
         self.assertEqual(report["extra_dependency_edges"], ["fake-parentage"])
 
+    def test_external_knowledge_reference_does_not_break_pim_alignment(self):
+        p = sample()
+        snap = make_snapshot(p)
+        snap["vertices"].append({
+            "vertex_id": "external:manual-1", "kind": "EXTERNAL_KNOWLEDGE_REF",
+            "canonical_ref": "external:manual-1", "title": "External note",
+            "description": "Non-canonical source", "epistemic_status": "ASSERTED",
+            "lifecycle": "ACTIVE", "provenance": {
+                "source_type": "EXTERNAL", "source_ref": "https://example.invalid/note",
+                "actor_ref": "tester", "observed_at": None, "recorded_at": STAMP,
+                "method": "MANUAL_REFERENCE", "source_hash": None,
+            }, "tags": [],
+        })
+        snap["content_hash"] = _snapshot_hash(snap)
+        self.assertEqual(verify_hybrid_alignment(p, snap)["alignment_state"], "ALIGNED")
+
+    def test_duplicate_canonical_reference_is_conflicted(self):
+        p = sample()
+        snap = make_snapshot(p)
+        duplicate = copy.deepcopy(next(v for v in snap["vertices"] if v["canonical_ref"] == "pim_node_ref:api"))
+        duplicate["vertex_id"] = "pim:duplicate-api-ref"
+        snap["vertices"].append(duplicate)
+        snap["content_hash"] = _snapshot_hash(snap)
+        report = verify_hybrid_alignment(p, snap)
+        self.assertEqual(report["alignment_state"], "CONFLICTED")
+        self.assertIn("pim_node_ref:api", report["duplicate_refs"])
+
     def test_missing_canonical_dependency_is_conflicted(self):
         p = sample()
         snap = make_snapshot(p)
