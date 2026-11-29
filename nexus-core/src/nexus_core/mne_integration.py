@@ -13,7 +13,7 @@ from typing import Any
 
 from .engine import ValidationError, analyze_change_impact, validate_project_map
 from .mne_contract import REFERENCE_KINDS, validate_mne_snapshot
-from .mne_domain import _validate_event_log, traverse_mne
+from .mne_domain import _snapshot_hash, _validate_event_log, traverse_mne
 from .mne_projection import canonical_pim_hash, verify_mne_pim_projection
 from .tree import build_project_tree, get_node_path
 
@@ -88,34 +88,47 @@ def verify_hybrid_alignment(
             "network_revision": snapshot.get("network_revision"),
         }
 
-    binding = verify_mne_pim_projection(snapshot, project)
-    if not binding.get("binding_match"):
+    # Verify the snapshot hash and PIM binding locally. External knowledge
+    # vertices are valid MNE records, but are not canonical PIM references.
+    if snapshot.get("content_hash") != _snapshot_hash(snapshot):
         return {
-            "alignment_state": binding.get("alignment_state", "INVALID"),
-            "binding_match": False, "reason": binding.get("reason", "PIM_BINDING_FAILED"),
+            "alignment_state": "INVALID", "binding_match": False,
+            "reason": "SNAPSHOT_CONTENT_HASH_MISMATCH",
+            "pim_revision": project["revision"],
+            "network_revision": snapshot.get("network_revision"),
+        }
+    current_hash = canonical_pim_hash(project)
+    if (snapshot.get("project_id") != project["project_id"]
+            or snapshot.get("pim_revision") != project["revision"]
+            or snapshot.get("pim_content_hash") != current_hash):
+        return {
+            "alignment_state": "STALE", "binding_match": False,
+            "reason": "PIM_REVISION_OR_CONTENT_HASH_MISMATCH",
             "pim_revision": project["revision"],
             "network_revision": snapshot.get("network_revision"),
         }
 
     expected_refs = _expected_reference_kinds(project)
-    actual_refs = {
-        vertex["canonical_ref"]: vertex["kind"]
-        for vertex in snapshot["vertices"]
+    canonical_vertices = [
+        vertex for vertex in snapshot["vertices"]
         if vertex["kind"] in REFERENCE_KINDS
         and vertex["kind"] != "EXTERNAL_KNOWLEDGE_REF"
-    }
+    ]
+    actual_counts = Counter(vertex["canonical_ref"] for vertex in canonical_vertices)
+    actual_refs = {vertex["canonical_ref"]: vertex["kind"] for vertex in canonical_vertices}
     missing_refs = sorted(set(expected_refs) - set(actual_refs))
     extra_refs = sorted(set(actual_refs) - set(expected_refs))
+    duplicate_refs = sorted(ref for ref, count in actual_counts.items() if count != 1)
     wrong_kinds = sorted(
         ref for ref in set(expected_refs) & set(actual_refs)
         if expected_refs[ref] != actual_refs[ref]
     )
-    if missing_refs or extra_refs or wrong_kinds:
+    if missing_refs or extra_refs or duplicate_refs or wrong_kinds:
         return {
             "alignment_state": "CONFLICTED", "binding_match": True,
             "reason": "CANONICAL_REFERENCE_COVERAGE_MISMATCH",
             "missing_refs": missing_refs, "extra_refs": extra_refs,
-            "wrong_kinds": wrong_kinds,
+            "wrong_kinds": wrong_kinds, "duplicate_refs": duplicate_refs,
             "pim_revision": project["revision"],
             "network_revision": snapshot["network_revision"],
         }
