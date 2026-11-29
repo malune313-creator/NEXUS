@@ -16,7 +16,7 @@ def make_snapshot(project):
     return build_mne_pim_projection(project, created_at=STAMP)["snapshot"]
 
 
-def add_exploratory(snapshot, *, vertex_id="hyp-1", target="pim:pim_node_ref:api"):
+def add_exploratory(snapshot, *, vertex_id="hyp-1", target="pim:pim_node_ref:ui"):
     result = copy.deepcopy(snapshot)
     result["vertices"].append({
         "vertex_id": vertex_id, "kind": "HYPOTHESIS", "canonical_ref": None,
@@ -28,17 +28,30 @@ def add_exploratory(snapshot, *, vertex_id="hyp-1", target="pim:pim_node_ref:api
             "source_hash": None,
         }, "tags": [],
     })
-    result["edges"].append({
-        "edge_id": "explore-affects-api", "source_vertex_id": vertex_id,
-        "target_vertex_id": target, "relation_type": "AFFECTS",
-        "directionality": "DIRECTED", "epistemic_status": "HYPOTHESIS",
-        "lifecycle": "ACTIVE", "provenance": {
-            "source_type": "USER", "source_ref": "note:1", "actor_ref": "tester",
-            "observed_at": None, "recorded_at": STAMP, "method": "EXPLORATORY_HYPOTHESIS",
-            "source_hash": None,
-        }, "rationale": "Candidate relationship, not proven impact",
-        "confidence": None, "confidence_method": None, "assessor_ref": None,
-    })
+    result["edges"].extend([
+        {
+            "edge_id": "explore-associated-root", "source_vertex_id": "pim:pim_node_ref:root",
+            "target_vertex_id": vertex_id, "relation_type": "ASSOCIATED_WITH",
+            "directionality": "UNDIRECTED", "epistemic_status": "HYPOTHESIS",
+            "lifecycle": "ACTIVE", "provenance": {
+                "source_type": "USER", "source_ref": "note:1", "actor_ref": "tester",
+                "observed_at": None, "recorded_at": STAMP, "method": "EXPLORATORY_ASSOCIATION",
+                "source_hash": None,
+            }, "rationale": "Exploratory association only",
+            "confidence": None, "confidence_method": None, "assessor_ref": None,
+        },
+        {
+            "edge_id": "explore-affects-ui", "source_vertex_id": vertex_id,
+            "target_vertex_id": target, "relation_type": "AFFECTS",
+            "directionality": "DIRECTED", "epistemic_status": "HYPOTHESIS",
+            "lifecycle": "ACTIVE", "provenance": {
+                "source_type": "USER", "source_ref": "note:1", "actor_ref": "tester",
+                "observed_at": None, "recorded_at": STAMP, "method": "EXPLORATORY_HYPOTHESIS",
+                "source_hash": None,
+            }, "rationale": "Candidate relationship, not proven impact",
+            "confidence": None, "confidence_method": None, "assessor_ref": None,
+        },
+    ])
     result["content_hash"] = _snapshot_hash(result)
     return result
 
@@ -91,6 +104,7 @@ class MNEIntegrationTests(unittest.TestCase):
         p = sample()
         snap = make_snapshot(p)
         snap["vertices"] = [v for v in snap["vertices"] if v["canonical_ref"] != "pim_node_ref:ui"]
+        snap["edges"] = [e for e in snap["edges"] if e["source_vertex_id"] != "pim:pim_node_ref:ui" and e["target_vertex_id"] != "pim:pim_node_ref:ui"]
         snap["content_hash"] = _snapshot_hash(snap)
         report = verify_hybrid_alignment(p, snap)
         self.assertEqual(report["alignment_state"], "CONFLICTED")
@@ -101,7 +115,9 @@ class MNEIntegrationTests(unittest.TestCase):
         snap = add_exploratory(make_snapshot(p))
         report = analyze_hybrid_change_impact(p, snap, ["root"])
         self.assertEqual(report["canonical_cie"]["affected_nodes"], ["api", "root", "ui"])
-        self.assertEqual(report["exploratory_candidate_node_ids"], [])
+        self.assertEqual(report["exploratory_candidate_node_ids"], ["ui"])
+        self.assertNotIn("ui", report["canonical_cie"]["affected_nodes"])
+        self.assertEqual(report["exploratory_paths"][0]["classification"], "EXPLORATORY_CANDIDATE_NOT_PROVEN_IMPACT")
         self.assertEqual(report["canonical_cie"]["execution_permitted"], False)
         self.assertFalse(report["reconciliation"]["exploratory_candidates_promoted"])
 
