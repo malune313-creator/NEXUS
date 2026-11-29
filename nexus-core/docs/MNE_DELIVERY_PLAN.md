@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 and MNE-02 validated; MNE-03 typed exploration code implemented; exact-head CI pending  
+**Status:** Active delivery plan; MNE-01 through MNE-03 implemented and CI-validated; owner review pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -56,7 +56,8 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [ ] Conflict/quarantine lifecycle mutations (deferred to a separate safe slice).
 - [x] Add bounded deterministic breadth-first typed traversal with explicit relation/direction/depth/expansion/result filters.
 - [x] Enforce exploratory-only vertex creation, non-VERIFIED claims, provenance cycle rules and snapshot hash integrity.
-- [ ] Exact-head CI and owner review.
+- [x] Exact-head CI: 76 WHALE FLIGHT tests, 96 NEXUS Core tests (including 14 MNE-03 tests), governance validator passed.
+- [ ] Owner review.
 
 ### MNE-04 — Proposal lifecycle
 - [ ] Add proposal records and transitions.
@@ -93,7 +94,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - Architecture mapping: prior HIA document exists.
 - MNE-01: contract/schema validator implemented; owner review pending.
 - MNE-02: read-only PIM projection implemented; code-candidate CI passed; exact documentation-head CI pending.
-- MNE-03: typed exploration operations and bounded traversal implemented; exact-head CI pending. Conflict/quarantine lifecycle deferred.
+- MNE-03: typed exploration operations and bounded traversal implemented; exact-head CI passed. Conflict/quarantine lifecycle deferred.
 - PNE/CIE/WFE integration: not started.
 - Release acceptance: not started.
 
