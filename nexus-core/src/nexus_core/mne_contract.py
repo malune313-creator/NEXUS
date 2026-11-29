@@ -189,10 +189,31 @@ def validate_mne_snapshot(snapshot: dict[str, Any], *, known_pim_refs: set[str] 
 
     _check_unique_ids(snapshot["proposals"], "proposal_id", all_ids)
     for proposal in snapshot["proposals"]:
-        refs = proposal["target_refs"] + proposal["origin_refs"] + proposal.get("support_refs", []) + proposal.get("contradiction_refs", [])
+        refs = (proposal["target_refs"] + proposal["origin_refs"]
+                + proposal.get("support_refs", []) + proposal.get("contradiction_refs", [])
+                + proposal.get("goal_refs", []) + proposal.get("constraint_refs", []))
         unknown = sorted(set(refs) - set(vertex_by_id))
         if unknown:
             _fail(f"proposal {proposal['proposal_id']} has unresolved refs: {', '.join(unknown)}")
+        for field in ("goal_refs",):
+            for ref in proposal.get(field, []):
+                if vertex_by_id[ref]["kind"] != "PIM_NODE_REF":
+                    _fail(f"proposal {proposal['proposal_id']} {field} must reference PIM_NODE_REF")
+        for ref in proposal.get("constraint_refs", []):
+            if vertex_by_id[ref]["kind"] not in {"CONSTRAINT", "PIM_NODE_REF"}:
+                _fail(f"proposal {proposal['proposal_id']} constraint_refs must reference CONSTRAINT or PIM_NODE_REF")
+        for field in ("support_refs", "contradiction_refs"):
+            for ref in proposal.get(field, []):
+                if vertex_by_id[ref]["kind"] not in {"EVIDENCE_REF", "OBSERVATION", "EXTERNAL_KNOWLEDGE_REF"}:
+                    _fail(f"proposal {proposal['proposal_id']} {field} must reference evidence/observation/knowledge vertices")
+        assessment_ref = proposal.get("boundary_assessment_ref")
+        if assessment_ref is not None:
+            if assessment_ref not in vertex_by_id or vertex_by_id[assessment_ref]["kind"] != "DECISION_REF":
+                _fail(f"proposal {proposal['proposal_id']} boundary_assessment_ref must reference DECISION_REF")
+        decision_ref = proposal.get("decision_ref")
+        if decision_ref is not None:
+            if decision_ref not in vertex_by_id or vertex_by_id[decision_ref]["kind"] != "DECISION_REF":
+                _fail(f"proposal {proposal['proposal_id']} decision_ref must reference DECISION_REF")
 
     for conflict in snapshot["conflicts"]:
         unknown = sorted(set(conflict["record_refs"]) - all_ids)
