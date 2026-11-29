@@ -133,7 +133,7 @@ Implementation candidate `f2df71931ff1b836dc5b504fa2e4b1463122ea26` passed GitHu
 
 ## MNE-04 — proposal lifecycle implementation candidate
 
-**Status:** Implemented candidate; exact-head CI and owner review pending.
+**Status:** Implemented; code-candidate CI passed; documentation-inclusive exact-head CI and owner review pending.
 
 - Added `nexus-core/src/nexus_core/mne_proposals.py` with append-only `PROPOSAL_ADDED` and `PROPOSAL_TRANSITIONED` events.
 - Proposals begin in DRAFT. Review readiness requires explicit goal references, supporting evidence, contradiction and constraint lists, and a PASS hard-boundary assessment linked to a canonical DECISION_REF.
@@ -144,3 +144,8 @@ Implementation candidate `f2df71931ff1b836dc5b504fa2e4b1463122ea26` passed GitHu
 - Proposal acceptance does not mutate PIM/tree/goals/owners/dependencies and does not authorize dispatch or execution.
 
 **Boundary:** in-memory only; caller must atomically persist snapshot and event log. The hard-boundary PASS is a host-recorded assessment, not an independent MNE policy evaluation. Authenticated RBAC, durable persistence, proposal editing/version supersession, promotion, PNE/CIE/WFE integration and release acceptance remain open. Exact-head CI pending.
+
+
+### MNE-04 code-candidate validation
+
+Code candidate `a88dfeace1059b6d3b1e3599a8c69c2df6117d84` passed GitHub Actions run [46269465032](https://github.com/malune313-creator/NEXUS/actions/runs/46269465032): 76/76 WHALE FLIGHT tests, 108/108 NEXUS Core tests (including 12 MNE-04 tests), Draft 2020-12 schema meta-validation and governance validator (9/9 invalid completion claims rejected). The run completed successfully. This validates the code candidate; the subsequent documentation-inclusive head still requires exact-head CI.
