@@ -92,3 +92,18 @@ Real v4.5.3 migration compatibility, CIE test-runner integration, WFE L3 integra
 - Validator is read-only and has no PIM mutation, dependency promotion, proposal approval or execution authority.\n- Implementation commit `7fa72f101dfa8bb1b026e2ce963ed55875c92eb9` passed [GitHub Actions run 46266507658](https://github.com/malune313-creator/NEXUS/actions/runs/46266507658). The refined final contract (including relation-edge confidence assessor requirements) passed exact-head run [46266655303](https://github.com/malune313-creator/NEXUS/actions/runs/46266655303) on `224ae12ff27ba539f91d037f17bffcde628b7324`; package installation, WHALE FLIGHT tests, NEXUS Core tests and governance validator all succeeded.
 
 **Not yet complete:** canonical serialization/content-hash implementation, PIM projection, alignment monitor, revisioned MNE operations, persistence and PNE/CIE/WFE integration. This slice is not a completed MNE engine or production release.
+
+
+## MNE-02 — read-only PIM projection
+
+**Status:** Implemented; exact-head CI and owner review pending.
+
+- Added `nexus-core/src/nexus_core/mne_projection.py` with canonical PIM SHA-256, deterministic snapshot construction, stable namespaced references for nodes/evidence/decisions and explicitly present interface contracts.
+- Canonical BLOCKS and REQUIRES dependencies are projected as DEPENDS_ON relations. Other dependency types are listed as excluded; tree parentage is never converted to a graph edge.
+- Snapshot integrity hash, revision precondition, stale-binding verifier and schema/semantic validation are included.
+- Added 14 focused tests for determinism, empty/multiple-root maps, tree move/reorder identity, revision mismatch, timezone requirements, no source mutation, stale binding, tamper detection and interface validation.
+- Exported the projection API through the NEXUS Core package.
+- The projection reports NOT_VERIFIED even when its exact PIM binding is verified. Global alignment monitoring and full dependency reconciliation are not implemented, so ALIGNED is deliberately never claimed.
+- The projection has no PIM mutation, proposal approval, dependency promotion, dispatch or execution authority.
+
+**Not included:** MNE graph exploration, MNE event persistence, conflict/quarantine workflows, proposal lifecycle, alignment monitor, PNE/CIE/WFE integration or release acceptance. Exact-head CI evidence will be appended after the branch head is validated.
