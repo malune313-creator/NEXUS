@@ -1,6 +1,6 @@
 # MNE Delivery Plan — NEXUS 14-Stage Lifecycle
 
-**Status:** Active delivery plan; MNE-01 through MNE-04 implemented and CI-validated; owner review pending  
+**Status:** Active delivery plan; MNE-01 through MNE-05 implemented; MNE-05 exact-head CI and owner review pending  
 **Branch:** `feature/whale-flight-core`  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Design spec:** `MNE_DESIGN_SPEC.md`
@@ -59,6 +59,13 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] Exact-head CI: 76 WHALE FLIGHT tests, 96 NEXUS Core tests (including 14 MNE-03 tests), governance validator passed.
 - [ ] Owner review.
 
+### MNE-05 — Hybrid integration
+- [x] Revision-bound alignment monitor and canonical dependency reconciliation.
+- [x] CIE canonical impact kept distinct from exploratory MNE paths.
+- [x] PNE → WFE context packet, revision/hash bound and read-only.
+- [x] 13 focused integration tests.
+- [ ] Exact-head CI and owner review.
+
 ### MNE-04 — Proposal lifecycle
 - [x] Add append-only DRAFT proposal creation and explicit lifecycle transitions.
 - [x] Require goal references, supporting evidence, explicit contradiction/constraint lists and a host-recorded PASS hard-boundary assessment before review.
@@ -112,3 +119,8 @@ Code candidate `a88dfeace1059b6d3b1e3599a8c69c2df6117d84` passed GitHub Actions 
 ### MNE-04 documentation-inclusive validation
 
 Documentation-inclusive branch head `ef05cfb3aa6920eda9e311628ddafbc1ebada527` passed GitHub Actions run [46269538158](https://github.com/malune313-creator/NEXUS/actions/runs/46269538158): 76/76 WHALE FLIGHT tests, 108/108 NEXUS Core tests, Draft 2020-12 schema meta-validation and governance validator (9/9 invalid completion claims rejected). All workflow steps completed successfully.
+
+
+## MNE-05 implementation boundaries
+
+MNE-05 adds read-only adapters only. It does not provide durable MNE persistence, authenticated RBAC, cross-store atomic commits, WFE provider execution, proposal promotion, dispatch or experiment execution. See `MNE_HYBRID_INTEGRATION.md` for the normative adapter contract.
