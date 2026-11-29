@@ -237,6 +237,28 @@ def apply_event(project: dict[str, Any], event: dict[str, Any], *, expected_revi
         e=payload.get("evidence")
         if not isinstance(e,dict) or not _nonempty(e.get("evidence_id")) or not _nonempty(e.get("source")): raise ValidationError("evidence id and source required")
         result["evidence"].append(e)
+    elif event["type"]=="NODE_CREATED":
+        node=payload.get("node")
+        if not isinstance(node,dict) or not _nonempty(node.get("node_id")) or node.get("status") not in NODE_STATES:
+            raise ValidationError("new node requires a unique ID and valid status")
+        if node.get("parent_id") is not None and node.get("parent_id") not in {n["node_id"] for n in result["nodes"]}:
+            raise ValidationError("new node parent does not exist")
+        if node.get("node_type","TASK") not in {"PROJECT","WORKSTREAM","BRANCH","SUB_BRANCH","COMPONENT","WORK_PACKAGE","TASK","DELIVERABLE","MILESTONE","ISSUE","TEST"}:
+            raise ValidationError("invalid node_type")
+        result["nodes"].append(deepcopy(node))
+    elif event["type"]=="NODE_PARENT_CHANGED":
+        nodes={n["node_id"]:n for n in result["nodes"]}
+        nid=payload.get("node_id"); parent=payload.get("parent_id")
+        if nid not in nodes: raise ValidationError("unknown node")
+        if parent is not None and parent not in nodes: raise ValidationError("unknown parent")
+        if parent==nid: raise ValidationError("node cannot parent itself")
+        nodes[nid]["parent_id"]=parent
+    elif event["type"]=="NODE_ORDER_CHANGED":
+        nodes={n["node_id"]:n for n in result["nodes"]}
+        nid=payload.get("node_id"); order=payload.get("sort_order")
+        if nid not in nodes: raise ValidationError("unknown node")
+        if isinstance(order,bool) or not isinstance(order,int): raise ValidationError("sort_order must be an integer")
+        nodes[nid]["sort_order"]=order
     else: raise ValidationError(f"unsupported event type: {event['type']}")
     result["revision"]+=1
     result["change_log"].append({"event_id":event["event_id"],"type":event["type"],"actor":event["actor"],"timestamp":event["timestamp"],"reason":event["reason"],"payload":deepcopy(payload),"revision":result["revision"]})
