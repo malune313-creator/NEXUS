@@ -292,5 +292,40 @@ class MNEIntegrationTests(unittest.TestCase):
         self.assertEqual(report["reason"], "SNAPSHOT_CONTENT_HASH_MISMATCH")
 
 
+    def test_wfe_handoff_rejects_unresolved_constraint_evidence(self):
+        p = sample()
+        p["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]
+        with self.assertRaisesRegex(ValidationError, "must resolve"):
+            build_wfe_handoff(
+                p, make_snapshot(p), request_id="req-unresolved-evidence",
+                focus_node_ids=["api"], trigger="owner request",
+                constraints=[{"id": "c", "class": "C1", "statement": "hard boundary",
+                              "evidence": [{"ref": "made-up-evidence"}]}],
+            )
+
+    def test_wfe_handoff_accepts_explicit_external_knowledge_evidence(self):
+        p = sample()
+        p["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]
+        snap = make_snapshot(p)
+        snap["vertices"].append({
+            "vertex_id": "external:policy-note-1", "kind": "EXTERNAL_KNOWLEDGE_REF",
+            "canonical_ref": "external:policy-note-1", "title": "Policy note",
+            "description": "External source reference", "epistemic_status": "ASSERTED",
+            "lifecycle": "ACTIVE", "provenance": {
+                "source_type": "EXTERNAL", "source_ref": "https://example.invalid/policy",
+                "actor_ref": "tester", "observed_at": None, "recorded_at": STAMP,
+                "method": "TEST_REFERENCE", "source_hash": None,
+            }, "tags": [],
+        })
+        snap["content_hash"] = _snapshot_hash(snap)
+        packet = build_wfe_handoff(
+            p, snap, request_id="req-external-evidence", focus_node_ids=["api"],
+            trigger="owner request",
+            constraints=[{"id": "c", "class": "C1", "statement": "hard boundary",
+                          "evidence": [{"ref": "external:policy-note-1"}]}],
+        )
+        self.assertEqual(packet["constraints"][0]["evidence"][0]["ref"], "external:policy-note-1")
+
+
 if __name__ == "__main__":
     unittest.main()
