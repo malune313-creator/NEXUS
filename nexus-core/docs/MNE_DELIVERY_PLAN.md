@@ -105,7 +105,31 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 
 ## Current boundaries
 
-MNE-05 supplies pure, read-only adapter functions. It does not provide durable MNE event storage, authenticated RBAC, cross-store atomic transactions, a production PNE runtime, direct WFE provider invocation, proposal promotion, dispatch or experiment execution. The host must persist the MNE snapshot and complete event log atomically and authenticate all actors.
+MNE-05 supplies pure, read-only adapters. The local SQLite `ProjectStore`
+can also persist MNE independently of WFE reviews. An append commits the
+event and network snapshot in one transaction after checking the current
+PIM revision and alignment. The host still authenticates actors and supplies
+trusted decision references. Governed promotion, cross-service transactions,
+production runtime, dispatch and experiment execution remain open.
+
+### Local MNE persistence
+
+1. Call `create_mne_network(project_id, created_at=..., expected_pim_revision=...)`
+   to persist the canonical projection for the current PIM revision.
+2. Call `append_mne_event` with expected PIM and network revisions. The
+   store delegates to existing exploration and proposal rules. Replaying a
+   previously applied identical event on the same PIM revision adds no row.
+3. Call `load_mne_network(project_id, network_id, pim_revision=...)` for a
+   verified snapshot and complete event log. Pass both to the hybrid review
+   or stored WFE review.
+
+When the PIM advances, the previous network remains available for audit and
+cannot accept additional events. Creating a network for the new PIM revision
+starts a fresh projection. Exploratory records are retained in the historical
+network and require explicit reconciliation before they can be used on the
+new revision. Hashes detect inconsistent records in this local store. A
+privileged database operator can rewrite unanchored history.
+
 
 The latest exact-head CI proves the repository's configured test and governance workflows pass on the recorded branch head. It does not constitute independent security review, benchmark evidence, owner acceptance, production deployment or release.
 
