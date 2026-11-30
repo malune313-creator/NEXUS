@@ -1,6 +1,6 @@
 import json, sqlite3, tempfile, unittest
 from pathlib import Path
-from nexus_core.engine import RevisionConflict
+from nexus_core.engine import RevisionConflict, ValidationError
 from nexus_core.store import ProjectStore, StoreIntegrityError
 from test_engine import sample
 
@@ -16,6 +16,27 @@ class CheckpointPersistenceTests(unittest.TestCase):
         return self.store.create_checkpoint(
             "demo", checkpoint_id=checkpoint_id, actor="owner",
             reason="pause for review", timestamp="2026-11-28T12:00:00Z")
+
+    def test_new_project_requires_revision_zero(self):
+        project = sample()
+        project["project_id"] = "imported"
+        project["revision"] = 5
+        with self.assertRaisesRegex(ValidationError, "revision zero"):
+            self.store.create(project)
+        with self.assertRaises(KeyError):
+            self.store.load("imported")
+
+    def test_append_rejects_corrupted_snapshot_without_recording_event(self):
+        project = sample()
+        project["goal_contract"]["approved_goal"] = "Altered goal"
+        with sqlite3.connect(self.path) as connection:
+            connection.execute("UPDATE projects SET project_json=?", (json.dumps(project),))
+        event = {"event_id": "evt1", "type": "EVIDENCE_REGISTERED", "actor": "owner",
+                 "reason": "add evidence", "timestamp": "2026-11-28T12:01:00Z",
+                 "payload": {"evidence": {"evidence_id": "ev2", "source": "test://new"}}}
+        with self.assertRaisesRegex(StoreIntegrityError, "snapshot hash"):
+            self.store.append_event("demo", event, expected_revision=0)
+        self.assertEqual(self.store.events("demo"), [])
 
     def test_checkpoint_persists_and_roundtrips(self):
         created = self.create()

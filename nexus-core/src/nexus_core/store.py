@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib, json, sqlite3
 from pathlib import Path
 from typing import Any
-from .engine import RevisionConflict, apply_event, validate_project_map
+from .engine import RevisionConflict, ValidationError, apply_event, validate_project_map
 from .navigation import create_checkpoint, reconcile_checkpoint
 
 class StoreIntegrityError(RuntimeError):
@@ -62,6 +62,8 @@ class ProjectStore:
 
     def create(self, project: dict[str, Any]) -> None:
         validate_project_map(project)
+        if project["revision"] != 0:
+            raise ValidationError("new projects must start at revision zero")
         encoded = _canonical(project)
         try:
             with self._connect() as c:
@@ -90,16 +92,21 @@ class ProjectStore:
     def append_event(self, project_id: str, event: dict[str, Any], *, expected_revision: int) -> dict[str, Any]:
         with self._connect() as c:
             c.execute("BEGIN IMMEDIATE")
-            row = c.execute("SELECT revision,project_json FROM projects WHERE project_id=?",
+            row = c.execute("SELECT revision,project_json,project_hash FROM projects WHERE project_id=?",
                             (project_id,)).fetchone()
             if row is None:
                 c.rollback()
                 raise KeyError(project_id)
-            rev, encoded = row
+            rev, encoded, digest = row
             if rev != expected_revision:
                 c.rollback()
                 raise RevisionConflict(f"expected {expected_revision}, found {rev}")
-            updated = apply_event(json.loads(encoded), event, expected_revision=expected_revision)
+            if _sha(encoded) != digest:
+                raise StoreIntegrityError("snapshot hash mismatch")
+            project = json.loads(encoded)
+            if project.get("revision") != rev or project.get("project_id") != project_id:
+                raise StoreIntegrityError("snapshot metadata mismatch")
+            updated = apply_event(project, event, expected_revision=expected_revision)
             prior = c.execute("SELECT event_hash FROM project_events WHERE project_id=? ORDER BY sequence DESC LIMIT 1",
                               (project_id,)).fetchone()
             prev = prior[0] if prior else "GENESIS"

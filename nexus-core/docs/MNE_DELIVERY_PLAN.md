@@ -78,6 +78,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [ ] Complete structured adversarial review against every required gate below.
 - [x] Add negative tests for truncated/reordered event logs, cross-project snapshots and snapshot-content tampering.
 - [x] Require WFE constraint evidence to resolve to canonical PIM evidence or an MNE evidence/external-knowledge reference; reject unresolved and duplicate references.
+- [x] Add regression coverage for corrupted PIM write rejection, project initialization at revision zero, deep tree traversal, canonical MNE vertex IDs, malformed snapshots, and detached WFE handoff data.
 - [ ] Continue gap-based negative/property testing where the current suite does not prove an invariant.
 - [ ] Review proposal decision immutability, authorization trust boundary and replay semantics.
 - [ ] Review cross-project references, stale PIM/network state, tampering, truncation, reordering and event-log completeness.

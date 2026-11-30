@@ -12,6 +12,18 @@ class ProjectTreeTests(unittest.TestCase):
   self.assertEqual([x["node_id"] for x in t["roots"]],["root"])
   self.assertEqual([x["node_id"] for x in t["roots"][0]["children"]],["ui","api"])
   self.assertEqual([x["node_id"] for x in flatten_project_tree(p)],["root","ui","api"])
+ def test_deep_tree_build_flatten_and_descendants(self):
+  project = sample()
+  count = 1100
+  project["nodes"] = [
+   {"node_id": str(index), "parent_id": str(index - 1) if index else None,
+    "status": "PLANNED"}
+   for index in range(count)
+  ]
+  project["dependencies"] = []
+  self.assertEqual(build_project_tree(project)["summary"]["max_depth"], count - 1)
+  self.assertEqual(flatten_project_tree(project)[-1]["depth"], count - 1)
+  self.assertEqual(get_descendants(project, "0"), list(map(str, range(1, count))))
  def test_multiple_roots(self):
   p=sample(); p["nodes"][1]["parent_id"]=None; p["nodes"][2]["parent_id"]=None
   self.assertEqual(len(build_project_tree(p)["roots"]),3)

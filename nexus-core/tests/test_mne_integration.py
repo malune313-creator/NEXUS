@@ -177,6 +177,39 @@ class MNEIntegrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "complete event_log"):
             analyze_hybrid_change_impact(p, snap, ["root"])
 
+    def test_alignment_rejects_noncanonical_vertex_id(self):
+        project = sample()
+        snapshot = make_snapshot(project)
+        evidence = next(vertex for vertex in snapshot["vertices"] if vertex["kind"] == "EVIDENCE_REF")
+        evidence["vertex_id"] = "renamed-evidence"
+        snapshot["content_hash"] = _snapshot_hash(snapshot)
+        result = verify_hybrid_alignment(project, snapshot)
+        self.assertEqual(result["alignment_state"], "CONFLICTED")
+        self.assertEqual(result["wrong_vertex_ids"], [evidence["canonical_ref"]])
+
+    def test_alignment_returns_invalid_for_non_object_snapshot(self):
+        result = verify_hybrid_alignment(sample(), None)
+        self.assertEqual(result["alignment_state"], "INVALID")
+        self.assertIsNone(result["network_revision"])
+
+    def test_wfe_handoff_does_not_share_mutable_inputs(self):
+        project = sample()
+        project["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]
+        project["scope"] = {"include": ["api"]}
+        constraints = [{"id": "c1", "class": "C1", "statement": "Keep data",
+                        "evidence": [{"ref": "ev1"}]}]
+        original_project = copy.deepcopy(project)
+        original_constraints = copy.deepcopy(constraints)
+        packet = build_wfe_handoff(
+            project, make_snapshot(project), request_id="req-1",
+            focus_node_ids=["api"], trigger="review", constraints=constraints,
+        )
+        packet["dependency_refs"][0]["type"] = "IMPACTS"
+        packet["scope"]["include"].clear()
+        packet["constraints"][0]["evidence"][0]["ref"] = "modified"
+        self.assertEqual(project, original_project)
+        self.assertEqual(constraints, original_constraints)
+
     def test_wfe_handoff_is_revision_bound_and_read_only(self):
         p = sample()
         p["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]

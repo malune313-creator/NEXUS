@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable, Mapping
+from copy import deepcopy
 from typing import Any
 
 from .engine import ValidationError, analyze_change_impact, next_action, validate_project_map
@@ -85,7 +86,7 @@ def verify_hybrid_alignment(
         return {
             "alignment_state": "INVALID", "binding_match": False,
             "reason": str(exc), "pim_revision": project["revision"],
-            "network_revision": snapshot.get("network_revision"),
+            "network_revision": snapshot.get("network_revision") if isinstance(snapshot, dict) else None,
         }
 
     # Verify the snapshot hash and PIM binding locally. External knowledge
@@ -123,12 +124,18 @@ def verify_hybrid_alignment(
         ref for ref in set(expected_refs) & set(actual_refs)
         if expected_refs[ref] != actual_refs[ref]
     )
-    if missing_refs or extra_refs or duplicate_refs or wrong_kinds:
+    wrong_vertex_ids = sorted(
+        vertex["canonical_ref"] for vertex in canonical_vertices
+        if vertex["canonical_ref"] in expected_refs
+        and vertex["vertex_id"] != f'pim:{vertex["canonical_ref"]}'
+    )
+    if missing_refs or extra_refs or duplicate_refs or wrong_kinds or wrong_vertex_ids:
         return {
             "alignment_state": "CONFLICTED", "binding_match": True,
             "reason": "CANONICAL_REFERENCE_COVERAGE_MISMATCH",
             "missing_refs": missing_refs, "extra_refs": extra_refs,
             "wrong_kinds": wrong_kinds, "duplicate_refs": duplicate_refs,
+            "wrong_vertex_ids": wrong_vertex_ids,
             "pim_revision": project["revision"],
             "network_revision": snapshot["network_revision"],
         }
@@ -428,7 +435,7 @@ def build_wfe_handoff(
             "goal_invariants": list(invariants),
             "forbidden_tradeoffs": list(forbidden),
         },
-        "scope": dict(scope),
+        "scope": deepcopy(dict(scope)),
         "pne_navigation": next_action(project),
         "lifecycle_position": {
             "stage": project["lifecycle_position"]["stage"],
@@ -439,8 +446,8 @@ def build_wfe_handoff(
         "focus_tree_paths": {
             node_id: get_node_path(project, node_id) for node_id in sorted(focus_node_ids)
         },
-        "dependency_refs": relevant_dependencies,
-        "constraints": normalized_constraints,
+        "dependency_refs": deepcopy(relevant_dependencies),
+        "constraints": deepcopy(normalized_constraints),
         "evidence_refs": evidence_refs,
         "mne_context": {
             "schema_version": snapshot["schema_version"],
