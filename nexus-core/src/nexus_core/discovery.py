@@ -17,8 +17,8 @@ _CHECKBOX = re.compile(r"^\s*[-*+]\s+\[ \]\s+(.+?)\s*$")
 _MARKDOWN_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.+?)\s*$")
 _FENCE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
 _REQUIREMENT_LINE = re.compile(r"^\s*[-*+]\s+(?:\*\*)?(?:requirement|todo|required)(?:\*\*)?\s*:\s*(.+)", re.I)
-_ROADMAP = {"roadmap", "planned work", "next steps", "remaining work", "requirements", "open issues"}
-_BULLET = re.compile(r"^\s*[-*+]\s+(?!\[)(.+?)\s*$")
+_ROADMAP = {"roadmap", "planned work", "next steps", "remaining work", "requirements", "open issues", "next increments", "release gates"}
+_BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(?!\[)(.+?)\s*$")
 _MAX_RESPONSE = 8 * 1024 * 1024
 _MAX_DOCUMENT = 256 * 1024
 
@@ -70,7 +70,7 @@ def _document_signals(body: str):
             continue
         heading = _MARKDOWN_HEADING.match(line)
         if heading:
-            section = heading[1].lower().rstrip(" .:#")
+            section = re.split(r"\s+[—–-]\s+", heading[1], maxsplit=1)[0].lower().rstrip(" .:#")
             continue
         signal = _CHECKBOX.match(line) or _REQUIREMENT_LINE.match(line)
         if not signal and section in _ROADMAP:

@@ -14,8 +14,8 @@ class GitHubDiscoveryTests(unittest.TestCase):
 ```markdown
 - [ ] Example only
 ```
-## Roadmap
-- Archive raw input
+## Next increments — ordered, not yet implemented
+1. Archive raw input
 ## Other
 - Ignore this note
 """
