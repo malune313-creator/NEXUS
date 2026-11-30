@@ -2,10 +2,10 @@
 
 **Repository:** `malune313-creator/NEXUS`  
 **Branch:** `feature/whale-flight-core`  
-**Adversarial code-test head:** `e09ce237e699332fec1915a704c13ea9555a53a4`  
+**Adversarial code-test head:** `7c5e4b56782c89d947e25d9d41b5e3a552a5450f`  
 **Pull request:** [#1 — Draft, open, unmerged](https://github.com/malune313-creator/NEXUS/pull/1)  
 **Base branch:** `main` — unchanged; feature branch was 213 commits ahead and 0 behind at verification  
-**Exact-head CI:** [Run 46486780061](https://github.com/malune313-creator/NEXUS/actions/runs/46486780061) — success on the adversarial code-test head  
+**Exact-head CI:** [Run 46487201495](https://github.com/malune313-creator/NEXUS/actions/runs/46486780061) — success on the adversarial code-test head  
 **Release status:** Not released; owner acceptance pending
 
 ## Verified CI evidence
@@ -13,7 +13,7 @@
 The workflow associated with the verified branch head completed successfully:
 
 - WHALE FLIGHT: 76/76 tests passed.
-- NEXUS Core: 130/130 tests passed, including the MNE-05 integration tests.
+- NEXUS Core: 132/132 tests passed, including the MNE-05 integration tests.
 - Draft 2020-12 schema meta-validation passed.
 - Valid governance completion record passed.
 - Governance validator rejected 9/9 deliberately invalid completion claims.
@@ -89,7 +89,7 @@ Implemented slices:
 
 The MNE delivery plan tracks all 14 NEXUS lifecycle stages. MNE-01 through MNE-05 are implemented and covered by the successful exact-head CI above. MNE-06 (adversarial acceptance and release) remains open.
 
-MNE-06 has added and CI-validated four adversarial cases: truncated event-log rejection, reordered event-log rejection, cross-project snapshot rejection by CIE, and snapshot-content tampering detection. Further MNE-06 review remains open and must cover:
+MNE-06 has added and CI-validated six additional adversarial cases: truncated event-log rejection, reordered event-log rejection, cross-project snapshot rejection by CIE, snapshot-content tampering detection, rejection of unresolved WFE constraint evidence, and acceptance of an explicitly referenced external-knowledge evidence vertex. WFE constraint evidence must now resolve to canonical PIM evidence or an MNE evidence/external-knowledge reference; duplicate references are rejected. Further MNE-06 review remains open and must cover:
 - stale project/network revisions and cross-project reference confusion;
 - snapshot tampering and event-log truncation, reordering, duplicate IDs and incomplete history;
 - canonical-reference duplication/omission and dependency parity;
