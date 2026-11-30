@@ -100,3 +100,18 @@ identity and approval, recovery feedback, and execution. This path invokes
 reasoning and does not advance or persist a WF-1…WF-6 workflow. A provider may
 perform network I/O depending on host configuration. The fixture tests do not
 establish live provider behavior or L3/L4 acceptance.
+
+### Durable proposal review
+
+Use `review_stored_project_routes` with a `ProjectStore` to retain the
+proposal-only result together with the source MNE snapshot and event log.
+`ProjectStore.load_route_review(project_id, request_id)` retrieves the
+historical record. A repeated request with the same project revision, provider
+ID and inputs reuses the saved result. A reused ID with different inputs
+raises a revision conflict. The save checks the current PIM revision and hash
+inside the SQLite write transaction. Transient provider errors can be retried.
+
+The store deduplicates committed records. Simultaneous requests can still
+invoke the provider twice before one result is committed. A provider ID should
+identify the configured reasoner consistently. SQLite records are local to the
+host. This does not add a writable MNE event store or an approval mechanism.

@@ -6,12 +6,14 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from .engine import RevisionConflict, ValidationError, validate_project_map
+from .mne_domain import _digest
 from .mne_integration import analyze_hybrid_change_impact, build_wfe_handoff
 from .mne_projection import canonical_pim_hash
 from .navigation import reconcile_checkpoint
 
 if TYPE_CHECKING:
     from whale_flight import ReasoningProvider
+    from .store import ProjectStore
 
 
 def review_project_routes(
@@ -113,3 +115,63 @@ def review_project_routes(
         "authorization_granted": False,
         "execution_performed": False,
     }
+
+
+def review_stored_project_routes(
+    store: ProjectStore,
+    project_id: str,
+    snapshot: dict[str, Any],
+    provider: ReasoningProvider,
+    *,
+    request_id: str,
+    timestamp: str,
+    expected_project_revision: int,
+    expected_project_hash: str,
+    focus_node_ids: list[str],
+    trigger: str,
+    constraints: list[dict[str, Any]],
+    event_log: list[dict[str, Any]] | None = None,
+    checkpoint: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Reuse a recorded review or atomically record a fresh advisory result."""
+    project = store.load(project_id)
+    if type(expected_project_revision) is not int:
+        raise ValidationError("expected_project_revision must be an integer")
+    if (project["revision"] != expected_project_revision
+            or canonical_pim_hash(project) != expected_project_hash):
+        raise RevisionConflict("project revision or hash does not match the review request")
+    provider_id = getattr(provider, "provider_id", None)
+    if not isinstance(provider_id, str) or not provider_id.strip():
+        raise ValidationError("a stable provider_id is required for stored reviews")
+    if not isinstance(request_id, str) or not request_id.strip():
+        raise ValidationError("request_id is required")
+
+    network, options = deepcopy((snapshot, {
+        "request_id": request_id,
+        "timestamp": timestamp,
+        "expected_project_revision": expected_project_revision,
+        "expected_project_hash": expected_project_hash,
+        "focus_node_ids": focus_node_ids,
+        "trigger": trigger,
+        "constraints": constraints,
+        "event_log": event_log,
+        "checkpoint": checkpoint,
+    }))
+    request_hash = _digest({"provider_id": provider_id, "network": network, "options": options})
+    try:
+        stored = store.load_route_review(project_id, request_id)
+    except KeyError:
+        pass
+    else:
+        if stored["request_hash"] != request_hash:
+            raise RevisionConflict("request_id already belongs to a different route review")
+        return store._save_route_review(stored)["result"]
+
+    result = review_project_routes(project, network, provider, **options)
+    if result["status"] == "PROVIDER_ERROR":
+        return result
+    record = {
+        "request_hash": request_hash, "result": result,
+        "network_snapshot": network, "network_event_log": options["event_log"],
+    }
+    return store._save_route_review(record)["result"]

@@ -96,3 +96,70 @@ class ProjectRouteReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValidationError, "next_discriminating_test"):
             review_project_routes(self.project, self.snapshot, provider, **self.options)
         self.assertEqual(provider.calls, 0)
+
+
+class StoredRouteReviewTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+        from nexus_core import ProjectStore
+
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "projects.sqlite"
+        self.store = ProjectStore(self.path)
+        self.project = sample()
+        self.project["goal_contract"]["forbidden_tradeoffs"] = ["No unsafe writes"]
+        self.store.create(self.project)
+        self.snapshot = make_snapshot(self.project)
+        self.options = {
+            "request_id": "stored-1", "timestamp": STAMP, "expected_project_revision": 0,
+            "expected_project_hash": canonical_pim_hash(self.project), "focus_node_ids": ["api"],
+            "trigger": "Validate API dependency", "constraints": [{
+                "id": "hard", "class": "C2", "statement": "Keep mandatory checks",
+                "evidence": [{"ref": "ev1"}],
+            }],
+        }
+
+    def run_review(self, provider, **overrides):
+        from nexus_core import review_stored_project_routes
+        return review_stored_project_routes(
+            self.store, "demo", self.snapshot, provider, **(self.options | overrides),
+        )
+
+    def test_reopen_and_replay_without_calling_provider(self):
+        from nexus_core import ProjectStore
+        result = self.run_review(FixtureProvider())
+        self.store = ProjectStore(self.path)
+        provider = FixtureProvider()
+        self.assertEqual(self.run_review(provider), result)
+        self.assertEqual(provider.calls, 0)
+        record = self.store.load_route_review("demo", "stored-1")
+        self.assertEqual(record["network_snapshot"], self.snapshot)
+        self.assertEqual(self.store.load("demo"), self.project)
+        with self.assertRaises(RevisionConflict):
+            self.run_review(provider, trigger="Different request")
+        self.assertEqual(provider.calls, 0)
+
+    def test_stale_result_is_not_recorded(self):
+        class AdvancingProvider(FixtureProvider):
+            def propose_routes(inner, request):
+                self.store.append_event("demo", {
+                    "event_id": "advance", "type": "EVIDENCE_REGISTERED", "actor": "owner",
+                    "reason": "New evidence", "timestamp": STAMP,
+                    "payload": {"evidence": {"evidence_id": "new", "source": "test://new"}},
+                }, expected_revision=0)
+                return super().propose_routes(request)
+
+        with self.assertRaisesRegex(RevisionConflict, "advanced"):
+            self.run_review(AdvancingProvider())
+        with self.assertRaises(KeyError):
+            self.store.load_route_review("demo", "stored-1")
+
+    def test_provider_error_can_be_retried(self):
+        class FailingProvider(FixtureProvider):
+            def propose_routes(self, request):
+                raise RuntimeError("offline")
+
+        self.assertEqual(self.run_review(FailingProvider())["status"], "PROVIDER_ERROR")
+        self.assertEqual(self.run_review(FixtureProvider())["status"], "PASS")

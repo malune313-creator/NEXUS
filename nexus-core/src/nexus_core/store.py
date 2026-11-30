@@ -4,6 +4,7 @@ import hashlib, json, sqlite3
 from pathlib import Path
 from typing import Any
 from .engine import RevisionConflict, ValidationError, apply_event, validate_project_map
+from .mne_projection import canonical_pim_hash
 from .navigation import create_checkpoint, reconcile_checkpoint
 
 class StoreIntegrityError(RuntimeError):
@@ -51,6 +52,16 @@ class ProjectStore:
                 BEGIN SELECT RAISE(ABORT,'immutable checkpoint'); END;
             CREATE TRIGGER IF NOT EXISTS checkpoints_no_delete BEFORE DELETE ON project_checkpoints
                 BEGIN SELECT RAISE(ABORT,'immutable checkpoint'); END;
+            CREATE TABLE IF NOT EXISTS project_route_reviews(
+                project_id TEXT NOT NULL, request_id TEXT NOT NULL,
+                request_hash TEXT NOT NULL, record_json TEXT NOT NULL, record_hash TEXT NOT NULL,
+                PRIMARY KEY(project_id, request_id),
+                FOREIGN KEY(project_id) REFERENCES projects(project_id)
+            );
+            CREATE TRIGGER IF NOT EXISTS route_reviews_no_update BEFORE UPDATE ON project_route_reviews
+                BEGIN SELECT RAISE(ABORT,'immutable route review'); END;
+            CREATE TRIGGER IF NOT EXISTS route_reviews_no_delete BEFORE DELETE ON project_route_reviews
+                BEGIN SELECT RAISE(ABORT,'immutable route review'); END;
             """)
 
     def _connect(self):
@@ -88,6 +99,63 @@ class ProjectStore:
             raise StoreIntegrityError("snapshot metadata mismatch")
         validate_project_map(p)
         return p
+
+    def _read_route_review(self, connection, project_id: str, request_id: str):
+        row = connection.execute(
+            "SELECT request_hash,record_json,record_hash FROM project_route_reviews "
+            "WHERE project_id=? AND request_id=?", (project_id, request_id),
+        ).fetchone()
+        if row is None:
+            return None
+        request_hash, encoded, record_hash = row
+        if _sha(encoded) != record_hash:
+            raise StoreIntegrityError("route review hash mismatch")
+        record = json.loads(encoded)
+        request = record["result"]["request"]
+        if (record["request_hash"] != request_hash
+                or request["project_id"] != project_id or request["request_id"] != request_id):
+            raise StoreIntegrityError("route review metadata mismatch")
+        return record
+
+    def load_route_review(self, project_id: str, request_id: str) -> dict[str, Any]:
+        """Read a historical proposal review, including its network provenance."""
+        with self._connect() as connection:
+            record = self._read_route_review(connection, project_id, request_id)
+        if record is None:
+            raise KeyError((project_id, request_id))
+        return record
+
+    def _save_route_review(self, record: dict[str, Any]) -> dict[str, Any]:
+        request = record["result"]["request"]
+        project_id, request_id = request["project_id"], request["request_id"]
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT revision,project_json,project_hash FROM projects WHERE project_id=?",
+                (project_id,),
+            ).fetchone()
+            if row is None:
+                raise KeyError(project_id)
+            revision, encoded, digest = row
+            if _sha(encoded) != digest:
+                raise StoreIntegrityError("snapshot hash mismatch")
+            project = json.loads(encoded)
+            if project.get("project_id") != project_id or project.get("revision") != revision:
+                raise StoreIntegrityError("snapshot metadata mismatch")
+            if (revision != request["project_revision"]
+                    or canonical_pim_hash(project) != request["project_hash"]):
+                raise RevisionConflict("project advanced before review could be recorded")
+            previous = self._read_route_review(connection, project_id, request_id)
+            if previous is not None:
+                if previous["request_hash"] != record["request_hash"]:
+                    raise RevisionConflict("request_id already belongs to a different route review")
+                return previous
+            payload = _canonical(record)
+            connection.execute(
+                "INSERT INTO project_route_reviews VALUES(?,?,?,?,?)",
+                (project_id, request_id, record["request_hash"], payload, _sha(payload)),
+            )
+        return json.loads(payload)
 
     def append_event(self, project_id: str, event: dict[str, Any], *, expected_revision: int) -> dict[str, Any]:
         with self._connect() as c:

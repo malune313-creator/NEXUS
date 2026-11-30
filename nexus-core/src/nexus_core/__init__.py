@@ -10,10 +10,10 @@ from .mne_proposals import apply_mne_proposal_event
 from .mne_integration import verify_hybrid_alignment, analyze_hybrid_change_impact, build_wfe_handoff
 from .tree import build_project_tree, flatten_project_tree, get_node_path, get_descendants, get_siblings, summarize_project_tree, create_node, move_node, reorder_node
 
-from .wfe_integration import review_project_routes
+from .wfe_integration import review_project_routes, review_stored_project_routes
 
 __all__ = [
-    "review_project_routes",
+    "review_project_routes", "review_stored_project_routes",
     "NEXUSError", "ValidationError", "RevisionConflict", "validate_project_map",
     "completion_gate", "next_action", "analyze_change_impact", "apply_event",
     "create_checkpoint", "reconcile_checkpoint", "ProjectStore", "StoreIntegrityError",
