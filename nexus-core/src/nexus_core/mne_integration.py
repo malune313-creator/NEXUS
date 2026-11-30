@@ -332,6 +332,16 @@ def build_wfe_handoff(
         raise ValidationError("WFE handoff requires an explicit non-empty constraint register")
     constraint_ids: set[str] = set()
     vertex_map = {item["vertex_id"]: item for item in snapshot["vertices"]}
+    valid_constraint_evidence_refs: set[str] = set()
+    for item in project["evidence"]:
+        evidence_id = item["evidence_id"]
+        valid_constraint_evidence_refs.update({evidence_id, f"evidence_ref:{evidence_id}"})
+    for vertex in snapshot["vertices"]:
+        if vertex["kind"] in {"EVIDENCE_REF", "EXTERNAL_KNOWLEDGE_REF"}:
+            valid_constraint_evidence_refs.add(vertex["vertex_id"])
+            canonical_ref = vertex.get("canonical_ref")
+            if isinstance(canonical_ref, str) and canonical_ref.strip():
+                valid_constraint_evidence_refs.add(canonical_ref)
     normalized_constraints = []
     for index, constraint in enumerate(constraints):
         if not isinstance(constraint, dict):
@@ -344,13 +354,24 @@ def build_wfe_handoff(
         if not isinstance(statement, str) or not statement.strip():
             raise ValidationError(f"constraints[{index}].statement is required")
         evidence = constraint.get("evidence")
-        if not isinstance(evidence, list) or not evidence or any(
-            not isinstance(item, dict) or not any(
-                isinstance(item.get(field), str) and item[field].strip()
-                for field in ("ref", "source", "id")
-            ) for item in evidence
-        ):
+        if not isinstance(evidence, list) or not evidence:
             raise ValidationError(f"constraints[{index}].evidence must contain stable references")
+        seen_evidence_refs: set[str] = set()
+        for evidence_index, evidence_item in enumerate(evidence):
+            if not isinstance(evidence_item, dict):
+                raise ValidationError(f"constraints[{index}].evidence[{evidence_index}] must be an object")
+            evidence_ref = next((
+                evidence_item[field] for field in ("ref", "id")
+                if isinstance(evidence_item.get(field), str) and evidence_item[field].strip()
+            ), None)
+            if evidence_ref is None or evidence_ref not in valid_constraint_evidence_refs:
+                raise ValidationError(
+                    f"constraints[{index}].evidence[{evidence_index}] must resolve to "
+                    "canonical PIM evidence or an MNE evidence/external-knowledge reference"
+                )
+            if evidence_ref in seen_evidence_refs:
+                raise ValidationError(f"constraints[{index}].evidence contains duplicate reference: {evidence_ref}")
+            seen_evidence_refs.add(evidence_ref)
         mne_vertex_id = constraint.get("mne_vertex_id")
         if mne_vertex_id is not None:
             vertex = vertex_map.get(mne_vertex_id)
