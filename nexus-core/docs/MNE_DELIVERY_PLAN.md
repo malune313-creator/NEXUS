@@ -3,8 +3,8 @@
 **Workstream:** Mycelial Network Engine (MNE)  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Branch:** `feature/whale-flight-core`  
-**Latest adversarial code-test head:** `e09ce237e699332fec1915a704c13ea9555a53a4`  
-**Latest exact-head CI:** [Run 46486780061](https://github.com/malune313-creator/NEXUS/actions/runs/46486780061) — successful on the adversarial code-test head  
+**Latest adversarial code-test head:** `7c5e4b56782c89d947e25d9d41b5e3a552a5450f`  
+**Latest exact-head CI:** [Run 46487201495](https://github.com/malune313-creator/NEXUS/actions/runs/46486780061) — successful on the adversarial code-test head  
 **Release state:** Not accepted, not released, PR remains Draft
 
 ## Delivery rule
@@ -71,12 +71,13 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] PNE → WFE handoff includes deterministic next-action recommendation and is revision/hash-bound and read-only.
 - [x] Missing goal invariants/forbidden trade-offs fail closed; C6 requires a discriminating test.
 - [x] Focused integration tests.
-- [x] Exact documentation-inclusive branch-head CI: run 46277522067, 76/76 WHALE FLIGHT tests, 130/130 NEXUS Core tests, schema meta-validation and governance validator all passed.
+- [x] Exact documentation-inclusive branch-head CI: run 46277522067, 76/76 WHALE FLIGHT tests, 132/132 NEXUS Core tests, schema meta-validation and governance validator all passed.
 - [ ] Owner review.
 
 ### MNE-06 — Adversarial acceptance and release
 - [ ] Complete structured adversarial review against every required gate below.
 - [x] Add negative tests for truncated/reordered event logs, cross-project snapshots and snapshot-content tampering.
+- [x] Require WFE constraint evidence to resolve to canonical PIM evidence or an MNE evidence/external-knowledge reference; reject unresolved and duplicate references.
 - [ ] Continue gap-based negative/property testing where the current suite does not prove an invariant.
 - [ ] Review proposal decision immutability, authorization trust boundary and replay semantics.
 - [ ] Review cross-project references, stale PIM/network state, tampering, truncation, reordering and event-log completeness.
