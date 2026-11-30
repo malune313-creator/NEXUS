@@ -273,5 +273,24 @@ class MNEIntegrationTests(unittest.TestCase):
         self.assertEqual(snap, snap_before)
 
 
+    def test_cross_project_snapshot_is_stale_and_cannot_feed_cie(self):
+        p = sample()
+        snap = make_snapshot(p)
+        foreign_project = copy.deepcopy(p)
+        foreign_project["project_id"] = "another-project"
+        report = verify_hybrid_alignment(foreign_project, snap)
+        self.assertEqual(report["alignment_state"], "STALE")
+        with self.assertRaisesRegex(ValidationError, "requires ALIGNED"):
+            analyze_hybrid_change_impact(foreign_project, snap, ["root"])
+
+    def test_snapshot_content_tampering_is_invalid(self):
+        p = sample()
+        snap = make_snapshot(p)
+        snap["created_at"] = "2026-11-29T15:00:00Z"
+        report = verify_hybrid_alignment(p, snap)
+        self.assertEqual(report["alignment_state"], "INVALID")
+        self.assertEqual(report["reason"], "SNAPSHOT_CONTENT_HASH_MISMATCH")
+
+
 if __name__ == "__main__":
     unittest.main()
