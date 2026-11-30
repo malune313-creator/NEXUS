@@ -104,9 +104,16 @@ def _blockers(project, node_id):
 
 def next_action(project: dict[str, Any]) -> dict[str, Any]:
     validate_project_map(project)
-    candidates = [n for n in project["nodes"] if n["status"] in {"PLANNED","READY","ACTIVE"} and not _blockers(project,n["node_id"])]
+    actionable = [
+        node for node in project["nodes"]
+        if node["status"] in {"PLANNED", "READY", "ACTIVE"}
+        or (node["status"] == "COMPLETED_UNVERIFIED"
+            and any(check["status"] == "FAILED" for check in node.get("acceptance_criteria", [])))
+    ]
+    assessed = [(node, _blockers(project, node["node_id"])) for node in actionable]
+    candidates = [node for node, blockers in assessed if not blockers]
     if not candidates:
-        blocked=[{"node_id":n["node_id"],"blockers":_blockers(project,n["node_id"])} for n in project["nodes"] if n["status"] in {"PLANNED","READY","ACTIVE"}]
+        blocked = [{"node_id": node["node_id"], "blockers": blockers} for node, blockers in assessed]
         return {"status":"NO_JUSTIFIED_ACTION","action":None,"rationale":"No eligible node; inspect blockers or owner decisions.","blocked_nodes":blocked}
     candidates.sort(key=lambda n:(n.get("priority",100),n.get("created_order",0),n["node_id"]))
     n=candidates[0]
@@ -223,6 +230,36 @@ def apply_event(project: dict[str, Any], event: dict[str, Any], *, expected_revi
         if status=="ACCEPTED" and not _nonempty(payload.get("decision_id")): raise ValidationError("acceptance requires decision reference")
         if status=="ACCEPTED" and payload["decision_id"] not in {d["decision_id"] for d in result["decisions"]}: raise ValidationError("acceptance decision does not exist")
         nodes[nid]["status"]=status
+    elif event["type"] == "NODE_VERIFICATION_RECORDED":
+        node_id = payload.get("node_id")
+        node = next((item for item in result["nodes"] if item["node_id"] == node_id), None)
+        if node is None or node["status"] not in {"PLANNED", "READY", "ACTIVE", "COMPLETED_UNVERIFIED"}:
+            raise ValidationError("node is unavailable for verification")
+        if _blockers(result, node_id):
+            raise ValidationError("node prerequisites must be verified before recording verification")
+        criteria = node.get("acceptance_criteria", [])
+        observations = payload.get("criteria")
+        if not isinstance(observations, list):
+            raise ValidationError("verification criteria must be a list")
+        reviewed = _unique(observations, "criterion_id", "verification criterion")
+        if not criteria or set(reviewed) != {item["criterion_id"] for item in criteria}:
+            raise ValidationError("verification must cover every node criterion")
+        evidence = {
+            item["evidence_id"] for item in result["evidence"]
+            if isinstance(item.get("subject_node_ids"), list) and node_id in item["subject_node_ids"]
+        }
+        for criterion in criteria:
+            observation = reviewed[criterion["criterion_id"]]
+            status, refs = observation.get("status"), observation.get("evidence_refs")
+            if status not in ("PASSED", "FAILED"):
+                raise ValidationError("criterion result must be PASSED or FAILED")
+            if (not isinstance(refs, list) or not refs
+                    or any(not _nonempty(ref) or ref not in evidence for ref in refs)):
+                raise ValidationError("criterion result requires registered evidence linked to the node")
+            criterion.update(status=status, evidence_refs=list(refs))
+        node["status"] = (
+            "VERIFIED" if completion_gate(result, node_id)["eligible"] else "COMPLETED_UNVERIFIED"
+        )
     elif event["type"]=="LIFECYCLE_STAGE_CHANGED":
         stage=payload.get("stage")
         if stage not in LIFECYCLE: raise ValidationError("unknown lifecycle stage")
