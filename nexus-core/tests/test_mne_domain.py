@@ -180,5 +180,31 @@ class MNEDomainTests(unittest.TestCase):
                 max_depth=2, max_expansions=10, max_results=10)
 
 
+    def test_truncated_event_log_is_rejected(self):
+        first = apply_mne_event(self.base(), event("ev-1", "VERTEX_ADDED",
+            {"vertex": vertex("hyp-a", "HYPOTHESIS")}),
+            expected_pim_revision=0, expected_network_revision=0)
+        second = apply_mne_event(first["snapshot"], event("ev-2", "VERTEX_ADDED",
+            {"vertex": vertex("hyp-b", "HYPOTHESIS")}, revision=1),
+            event_log=first["event_log"], expected_pim_revision=0, expected_network_revision=1)
+        with self.assertRaisesRegex(ValueError, "event log head"):
+            apply_mne_event(second["snapshot"], event("ev-3", "VERTEX_ADDED",
+                {"vertex": vertex("hyp-c", "HYPOTHESIS")}, revision=2),
+                event_log=first["event_log"], expected_pim_revision=0, expected_network_revision=2)
+
+    def test_reordered_event_log_is_rejected(self):
+        first = apply_mne_event(self.base(), event("ev-1", "VERTEX_ADDED",
+            {"vertex": vertex("hyp-a", "HYPOTHESIS")}),
+            expected_pim_revision=0, expected_network_revision=0)
+        second = apply_mne_event(first["snapshot"], event("ev-2", "VERTEX_ADDED",
+            {"vertex": vertex("hyp-b", "HYPOTHESIS")}, revision=1),
+            event_log=first["event_log"], expected_pim_revision=0, expected_network_revision=1)
+        reordered = list(reversed(second["event_log"]))
+        with self.assertRaisesRegex(ValueError, "predecessor mismatch"):
+            apply_mne_event(second["snapshot"], event("ev-3", "VERTEX_ADDED",
+                {"vertex": vertex("hyp-c", "HYPOTHESIS")}, revision=2),
+                event_log=reordered, expected_pim_revision=0, expected_network_revision=2)
+
+
 if __name__ == "__main__":
     unittest.main()
