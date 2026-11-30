@@ -3,8 +3,8 @@
 **Workstream:** Mycelial Network Engine (MNE)  
 **Parent architecture:** `NXS-ARCH-HIA-001`  
 **Branch:** `feature/whale-flight-core`  
-**Current verified head before this documentation update:** `da222cac604299b2b9b96118a2d67d5382ac37cf`  
-**Latest exact-head CI:** [Run 46277522067](https://github.com/malune313-creator/NEXUS/actions/runs/46277522067) — successful  
+**Latest adversarial code-test head:** `e09ce237e699332fec1915a704c13ea9555a53a4`  
+**Latest exact-head CI:** [Run 46486780061](https://github.com/malune313-creator/NEXUS/actions/runs/46486780061) — successful on the adversarial code-test head  
 **Release state:** Not accepted, not released, PR remains Draft
 
 ## Delivery rule
@@ -23,7 +23,7 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 | 6 | Modeling | Typed schemas, canonical serialization, revision/hash envelope and event model | IMPLEMENTED BASELINE; OWNER REVIEW REQUIRED |
 | 7 | Architecture Design | Package boundaries, read-only projection, alignment and integration contracts | IMPLEMENTED |
 | 8 | Engineering | Domain operations, proposal lifecycle and hybrid adapters | MNE-01…05 IMPLEMENTED |
-| 9 | Validation | Schema, deterministic, negative and integration tests | EXACT-HEAD CI PASSED; additional adversarial review remains open |
+| 9 | Validation | Schema, deterministic, negative and integration tests | ADVERSARIAL CODE-TEST CI PASSED; final docs-inclusive exact-head CI still required |
 | 10 | Problem Diagnosis & Resolution | Resolve defects and rerun affected branch plus regression | ACTIVE; no known CI failure at verified head |
 | 11 | Integration & System Testing | Tree/PIM projection, PNE/CIE read-only consumers and WFE handoff | ADAPTER CONTRACTS TESTED; host runtime and provider invocation incomplete |
 | 12 | Optimization | Profile traversal, serialization and memory; tune explicit budgets | NOT STARTED |
@@ -71,16 +71,18 @@ The project-level 14-stage lifecycle governs the full MNE workstream. Within eac
 - [x] PNE → WFE handoff includes deterministic next-action recommendation and is revision/hash-bound and read-only.
 - [x] Missing goal invariants/forbidden trade-offs fail closed; C6 requires a discriminating test.
 - [x] Focused integration tests.
-- [x] Exact documentation-inclusive branch-head CI: run 46277522067, 76/76 WHALE FLIGHT tests, 126/126 NEXUS Core tests, schema meta-validation and governance validator all passed.
+- [x] Exact documentation-inclusive branch-head CI: run 46277522067, 76/76 WHALE FLIGHT tests, 130/130 NEXUS Core tests, schema meta-validation and governance validator all passed.
 - [ ] Owner review.
 
 ### MNE-06 — Adversarial acceptance and release
-- [ ] Perform a structured adversarial review against every required gate below.
-- [ ] Add missing negative/property tests where the current suite does not prove the invariant.
+- [ ] Complete structured adversarial review against every required gate below.
+- [x] Add negative tests for truncated/reordered event logs, cross-project snapshots and snapshot-content tampering.
+- [ ] Continue gap-based negative/property testing where the current suite does not prove an invariant.
 - [ ] Review proposal decision immutability, authorization trust boundary and replay semantics.
 - [ ] Review cross-project references, stale PIM/network state, tampering, truncation, reordering and event-log completeness.
 - [ ] Review C1/C2 hard-boundary preservation and C6 assumption-test requirements at the WFE boundary.
 - [ ] Reconcile code, schema, docs, CI workflow and public exports.
+- [x] Adversarial code-test candidate passed CI (run 46486780061).
 - [ ] Run exact-head CI after all MNE-06 code/documentation changes.
 - [ ] Owner review and explicit acceptance.
 - [ ] Keep PR Draft until owner explicitly approves; no automatic merge.
