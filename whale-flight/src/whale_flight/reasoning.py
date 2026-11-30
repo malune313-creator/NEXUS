@@ -5,6 +5,7 @@ record shape and declared C1/C2 boundaries; it does not verify evidence truth.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from typing import Any, Mapping, Protocol, Sequence
 
 from .exploration import suggest_strategy_families
@@ -270,7 +271,7 @@ def explore_with_provider(
         constraints=constraints,
     )
     try:
-        raw_response = provider.propose_routes(request)
+        raw_response = provider.propose_routes(deepcopy(request))
     except Exception as exc:
         return {
             "status": "PROVIDER_ERROR",

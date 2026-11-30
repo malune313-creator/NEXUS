@@ -77,3 +77,26 @@ Return BLOCKED or NOT_VERIFIED when required goal invariants, authorization cont
 8. CIE receives affected-node hints and produces a regression-review set.
 
 No L3 integration claim is permitted until these tests are implemented and executed.
+
+## Implemented offline route review
+
+Install both packages from the repository root with
+`python -m pip install -e ./whale-flight -e './nexus-core[test]'`.
+Call `nexus_core.review_project_routes` with the current project and MNE
+snapshot, expected project revision/hash, focus nodes, explicit constraints,
+and a host-configured WFE reasoning provider. Supply the complete MNE event
+log for a nonzero network revision and optionally a PNE checkpoint.
+
+The adapter validates the handoff before invoking the provider and returns a
+proposal-only result bound to the source request. Declared C1/C2 violations,
+missing C6 tests, unresolved proposal evidence, and unknown affected node IDs
+are rejected. Successful routes feed CIE regression review while MNE candidate
+paths remain exploratory. Provider inputs are detached from canonical data.
+The offline tests under `nexus-core/tests/test_wfe_integration.py` exercise
+this path with a local fixture provider.
+
+The host still owns durable request idempotency, append-only proposal storage,
+identity and approval, recovery feedback, and execution. This path invokes
+reasoning and does not advance or persist a WF-1…WF-6 workflow. A provider may
+perform network I/O depending on host configuration. The fixture tests do not
+establish live provider behavior or L3/L4 acceptance.

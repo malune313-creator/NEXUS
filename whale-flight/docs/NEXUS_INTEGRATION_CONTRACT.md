@@ -3,7 +3,7 @@
 **Contract version:** 0.1.0  
 **Target architecture:** NEXUS v4.6.0-candidate  
 **WFE package:** 0.3.0  
-**Status:** Design contract only — no executable PNE/CIE adapter is implemented.
+**Status:** Offline route-review adapter implemented. Production integration gates remain open.
 
 ## 1. Authority and component ownership
 
@@ -70,7 +70,7 @@ Reject or quarantine the handoff if project/request identity mismatches, project
 
 No score, novelty claim, urgency or estimated benefit may override a hard boundary.
 
-## 7. Integration acceptance tests (not yet implemented)
+## 7. Integration acceptance criteria
 
 | ID | Test | Acceptance condition |
 |---|---|---|
@@ -85,7 +85,7 @@ No score, novelty claim, urgency or estimated benefit may override a hard bounda
 | NEX-WFE-009 | Recovery feedback | Recovery evidence updates project state only after validation |
 | NEX-WFE-010 | Resume | PNE resumes from last verified checkpoint and preserves WFE run provenance |
 
-These tests are acceptance criteria, not evidence of integration. No L3/L4 readiness claim is permitted until the adapter, host persistence and tests exist.
+The offline fixture covers read-only transfer, stale revision rejection, affected-node mapping, downstream CIE review and declared hard-boundary violations. Host persistence, request idempotency, approval, recovery and release acceptance remain open.
 
 ## 8. Hybrid Tree / Mycelial Network alignment
 
@@ -99,4 +99,4 @@ NEXUS may supply WFE with a problem context that includes both the active Projec
 - A stale or conflicted MPSN snapshot must be marked and excluded from any claim that depends on it; reload/reconcile before promotion.
 - If an approved WFE route is promoted, the canonical work item must retain references to the WFE run, originating MPSN proposal, PIM revision, evidence and approval event.
 
-This section is a design extension only. No WFE↔MPSN adapter or end-to-end integration test is implemented.
+The [offline route-review adapter](../../docs/architecture/WFE_INTEGRATION_CONTRACT.md#implemented-offline-route-review) exercises the aligned MNE context and proposal feedback path. Governed promotion and live validation remain open.
