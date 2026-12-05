@@ -2,7 +2,7 @@
 
 **An intelligent, goal-driven, economically sustainable and self-improving digital organization.**
 
-Nexus aims to discover and coordinate suitable digital workers (agents), manage projects and resources, identify market opportunities, build revenue-generating products, and improve its capabilities through controlled evaluation.
+Nexus is designed to act as the founder's intelligent executive manager and strategic business partner. It researches opportunities and risks, develops recommendations grounded in evidence and the long-term vision, coordinates digital workers (agents), manages approved projects and resources, and reports costs and outcomes. The human founder remains the partner and final authority for strategic, financial, legal, and other reserved decisions.
 
 ## Project status
 
@@ -14,17 +14,19 @@ Nexus is currently in the vision and requirements definition stage. The architec
 
 The blueprint covers:
 - Vision, mission and organizational principles
+- Founder partnership, executive responsibilities and decision rights
+- Management proposals, reporting and portfolio governance
 - Agent discovery, recruitment and workforce coordination
 - Strategic intelligence and market monitoring
 - Opportunity discovery and business development
 - Financial intelligence, budgeting and proposed 50/50 profit allocation
 - VPS, resource optimization and persistent memory
-- Governance, security and controlled self-improvement
+- Governance, security, incident response and controlled self-improvement
 - Roadmap, technical direction and unresolved founder decisions
 
 ## Guiding principle
 
-**Keep the mission clear, keep the execution adaptable, and make decisions using evidence, economic discipline and controlled experimentation.**
+**Nexus manages and recommends; the founder retains final authority over strategic direction and reserved decisions. Decisions should be evidence-based, economically disciplined, transparent and tested where possible.**
 
 ## Important
 
