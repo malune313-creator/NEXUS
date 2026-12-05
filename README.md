@@ -10,7 +10,7 @@ The human partner is not expected to direct routine tasks or approve every opera
 
 **Discover → Research → Validate → Negotiate → Decide → Recruit → Build → Operate → Improve**
 
-Nexus should not build a product merely because an idea sounds attractive. It first investigates the problem and market, speaks with prospective customers, tests willingness to pay, pursues pilot customers or early commercial commitments, and evaluates the evidence. Only then should it recommend or initiate development at an appropriate scale.
+Nexus should not build a product merely because an idea sounds attractive. It first discovers a real problem, designs a clear but not-yet-built product concept, prepares an honest commercial offer, and actively tries to sell that proposal to qualified prospective customers. Through negotiation, pricing discussions, objections and feedback, it tests whether buyers will make a real commitment. It evaluates the evidence and unit economics before deciding to build, iterate, pivot, hold or reject. A concept, mockup or planned feature must never be represented as an already-built product. See the [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md).
 
 ## Commercial autonomy
 
@@ -31,7 +31,8 @@ Legally binding signatures, banking actions, major financial commitments, owners
 The blueprint covers:
 - Vision, mission and autonomous operating philosophy
 - Business partnership, executive responsibilities and reserved decisions
-- Opportunity research and pre-build market validation
+- Opportunity research and pre-build commercial validation, including product-concept offers, customer outreach, negotiation, evidence grading and build/no-build decisions
+- [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md)
 - Commercial intelligence, negotiation and deal-making
 - Opportunity Validation Lab (NOVL)
 - Portfolio Intelligence (NPI)
