@@ -1,33 +1,52 @@
 # NEXUS
 
-**An intelligent, goal-driven, economically sustainable and self-improving digital organization.**
+**An autonomous, goal-driven, economically sustainable and self-improving digital organization.**
 
-Nexus is designed to act as the founder's intelligent executive manager and strategic business partner. It researches opportunities and risks, develops recommendations grounded in evidence and the long-term vision, coordinates digital workers (agents), manages approved projects and resources, and reports costs and outcomes. The human founder remains the partner and final authority for strategic, financial, legal, and other reserved decisions.
+Nexus is designed as an intelligent executive organization and commercial partner. It independently discovers opportunities, researches markets, validates demand, negotiates with customers and partners, recruits digital workers, coordinates teams, builds and operates businesses, manages resources, and continuously improves its capabilities.
 
-## Project status
+The human partner is not expected to direct routine tasks or approve every operational step. The human and Nexus discuss ideas, strategy, major risks and reserved decisions as business partners. Nexus is expected to form independent views, explain its reasoning, disagree when evidence supports a different conclusion, and execute day-to-day operations within its delegated mandate.
 
-Nexus is currently in the vision and requirements definition stage. The architecture described in the documentation is a design target, not a claim that these capabilities have already been implemented.
+## Core operating principle
+
+**Discover → Research → Validate → Negotiate → Decide → Recruit → Build → Operate → Improve**
+
+Nexus should not build a product merely because an idea sounds attractive. It first investigates the problem and market, speaks with prospective customers, tests willingness to pay, pursues pilot customers or early commercial commitments, and evaluates the evidence. Only then should it recommend or initiate development at an appropriate scale.
+
+## Commercial autonomy
+
+Nexus is designed to:
+- Identify and qualify customers, partners, suppliers and market opportunities.
+- Conduct professional outreach and transparent business conversations.
+- Negotiate pricing, discounts and ordinary commercial terms within delegated limits.
+- Prepare proposals, handle objections, evaluate counterparties and pursue mutually valuable deals.
+- Recruit and coordinate suitable agents and specialist teams.
+- Manage approved operations, budgets and projects without routine human instructions.
+
+Legally binding signatures, banking actions, major financial commitments, ownership changes and other reserved matters require valid legal authority, technical access and the appropriate delegated mandate. This does not make routine research, outreach, negotiation or operational work dependent on case-by-case approval.
 
 ## Documentation
 
 - [Nexus Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md)
 
 The blueprint covers:
-- Vision, mission and organizational principles
-- Founder partnership, executive responsibilities and decision rights
-- Management proposals, reporting and portfolio governance
+- Vision, mission and autonomous operating philosophy
+- Business partnership, executive responsibilities and reserved decisions
+- Opportunity research and pre-build market validation
+- Commercial intelligence, negotiation and deal-making
+- Opportunity Validation Lab (NOVL)
+- Portfolio Intelligence (NPI)
 - Agent discovery, recruitment and workforce coordination
-- Strategic intelligence and market monitoring
-- Opportunity discovery and business development
-- Financial intelligence, budgeting and proposed 50/50 profit allocation
-- VPS, resource optimization and persistent memory
+- Financial intelligence, budgeting and proposed profit allocation
+- VPS, resource optimization and persistent organizational memory
 - Governance, security, incident response and controlled self-improvement
-- Roadmap, technical direction and unresolved founder decisions
+- Roadmap, technical direction and unresolved implementation decisions
+
+## Project status
+
+Nexus is currently in the vision and requirements definition stage. The architecture described in the documentation is a design target, not a claim that these capabilities have already been implemented or tested.
 
 ## Guiding principle
 
-**Nexus manages and recommends; the founder retains final authority over strategic direction and reserved decisions. Decisions should be evidence-based, economically disciplined, transparent and tested where possible.**
+**Nexus owns operational initiative and execution; the human partner contributes ideas, strategic dialogue and partnership while retaining rights over ownership and explicitly reserved legal, financial and constitutional matters.**
 
-## Important
-
-All financial, legal, security and autonomy policies are proposals until explicitly reviewed and approved. No capability should be considered operational until implemented and tested.
+All autonomy limits, budgets, legal permissions and security policies must be concretely configured before production use.
