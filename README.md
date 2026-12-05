@@ -24,6 +24,12 @@ Nexus is designed to:
 
 Legally binding signatures, banking actions, major financial commitments, ownership changes and other reserved matters require valid legal authority, technical access and the appropriate delegated mandate. This does not make routine research, outreach, negotiation or operational work dependent on case-by-case approval.
 
+## Multi-business group and financial model
+
+Nexus is designed to grow from operating a first venture into a portfolio of businesses. Once a business meets defined sustainability criteria, Nexus can appoint a domain-specific manager to run its team and operations while reporting to Nexus as group executive.
+
+Each company follows a two-stage allocation model based on distributable profit, not gross revenue: first, three equal allocations for company operations, the company's own maintenance and development, and the central group fund. The central fund is then divided equally among the human partner, Nexus capability evolution, and investment in a new business or idea. The model is subject to taxes, liabilities, working-capital needs, legal structure, delegated authority and auditable accounting. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md), sections 8, 30, 31 and 32.
+
 ## Documentation
 
 - [Nexus Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md)
@@ -33,6 +39,9 @@ The blueprint covers:
 - Business partnership, executive responsibilities and reserved decisions
 - Opportunity research and pre-build commercial validation, including product-concept offers, customer outreach, negotiation, evidence grading and build/no-build decisions
 - [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md)
+- Nexus Venture Engine, investment proposals and execution
+- Nexus Holding System, specialist business managers and portfolio oversight
+- Two-stage, three-fund profit allocation and independent growth capital
 - Commercial intelligence, negotiation and deal-making
 - Opportunity Validation Lab (NOVL)
 - Portfolio Intelligence (NPI)
