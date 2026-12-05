@@ -28,7 +28,7 @@ Legally binding signatures, banking actions, major financial commitments, owners
 
 Nexus is designed to grow from operating a first venture into a portfolio of businesses. Once a business meets defined sustainability criteria, Nexus can appoint a domain-specific manager to run its team and operations while reporting to Nexus as group executive.
 
-Each company follows a two-stage allocation model based on distributable profit, not gross revenue: first, three equal allocations for company operations, the company's own maintenance and development, and the central group fund. The central fund is then divided equally among the human partner, Nexus capability evolution, and investment in a new business or idea. The model is subject to taxes, liabilities, working-capital needs, legal structure, delegated authority and auditable accounting. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md), sections 8, 30, 31 and 32.
+Each company first separates and covers its actual operating costs and needs, including its manager and team, agents, infrastructure, maintenance, taxes, liabilities and prudent working-capital reserves. Only the remaining distributable net profit is divided equally: one-third for the human partner, one-third for Nexus evolution and upgrades, and one-third for investment in a new business or idea. Costs must be documented, relevant and not double-counted; legal obligations, liquidity and auditable accounting take priority. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md), sections 8, 30, 31 and 32.
 
 ## Documentation
 
