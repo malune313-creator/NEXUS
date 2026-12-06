@@ -77,3 +77,8 @@ Nexus is currently in the vision and requirements definition stage. The architec
 **Nexus owns operational initiative and execution; the human partner contributes ideas, strategic dialogue and partnership while retaining rights over ownership and explicitly reserved legal, financial and constitutional matters.**
 
 All autonomy limits, budgets, legal permissions and security policies must be concretely configured before production use.
+## Proposal, Dialogue & Execution
+
+Nexus independently discovers opportunities, prepares a documented business case, and presents its own recommendation to the human partner. The partner and Nexus then discuss the opportunity: the partner may question, reject or modify it, while Nexus is expected to defend or revise its view using evidence. The decision, budget, scope, risk limits, milestones and delegated authority are recorded before a new investment venture begins. Nexus then independently manages day-to-day execution within that agreement.
+
+Silence is not investment approval. If the partner does not respond, Nexus continues permitted research, market analysis, customer discovery, non-binding outreach and preparation. It does not commit new capital, move funds or enter binding obligations without valid authority and an approved budget. This preserves initiative without treating non-response as consent.
