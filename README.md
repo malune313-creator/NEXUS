@@ -24,6 +24,14 @@ Nexus is designed to:
 
 Legally binding signatures, banking actions, major financial commitments, ownership changes and other reserved matters require valid legal authority, technical access and the appropriate delegated mandate. This does not make routine research, outreach, negotiation or operational work dependent on case-by-case approval.
 
+## Initial economic strategy: Cash Flow First
+
+In its initial stage, Nexus prioritizes ventures that can reach real, collected customer revenue quickly with limited starting capital, low fixed costs, short cash-conversion cycles and controlled downside. The initial planning objective is to reach the first collected customer payment within a 90-day commercial execution horizon. This is a management target, not a revenue guarantee or a universal deadline: markets with demonstrably longer buying cycles require evidence-based extensions, staged budgets and explicit review dates.
+
+Nexus should review progress around days 30, 60 and 90. By day 30 it should have a validated problem hypothesis, target customer and initial market tests; by day 60 it should show qualified commercial conversations, pricing tests or a credible path to a pilot or order; by day 90 it should aim to collect the first payment or make a documented decision to continue narrowly, iterate, pivot, hold or stop. A sale, invoice, signed contract or forecast is not collected cash.
+
+The portfolio has two opportunity tracks: **Cash Flow Opportunities**, prioritized initially to create liquidity and fund operations, and **Strategic Opportunities**, pursued progressively as recurring revenue, reserves, free capital and execution capacity grow. First payment alone does not prove a healthy business: Nexus must also assess cash-conversion cycle, working-capital needs, unit economics, margins, customer acquisition costs and repeat-purchase potential. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md) and [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md).
+
 ## Multi-business group and financial model
 
 Nexus is designed to grow from operating a first venture into a portfolio of businesses. Once a business meets defined sustainability criteria, Nexus can appoint a domain-specific manager to run its team and operations while reporting to Nexus as group executive.
@@ -41,7 +49,7 @@ The blueprint covers:
 - [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md)
 - Nexus Venture Engine, investment proposals and execution
 - Nexus Holding System, specialist business managers and portfolio oversight
-- Two-stage, three-fund profit allocation and independent growth capital
+- Cost-first company finance and equal allocation of distributable net profit, alongside cash-flow-first portfolio growth
 - Commercial intelligence, negotiation and deal-making
 - Opportunity Validation Lab (NOVL)
 - Portfolio Intelligence (NPI)
