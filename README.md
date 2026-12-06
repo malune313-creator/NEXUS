@@ -30,7 +30,13 @@ In its initial stage, Nexus prioritizes ventures that can reach real, collected 
 
 Nexus should review progress around days 30, 60 and 90. By day 30 it should have a validated problem hypothesis, target customer and initial market tests; by day 60 it should show qualified commercial conversations, pricing tests or a credible path to a pilot or order; by day 90 it should aim to collect the first payment or make a documented decision to continue narrowly, iterate, pivot, hold or stop. A sale, invoice, signed contract or forecast is not collected cash.
 
-The portfolio has two opportunity tracks: **Cash Flow Opportunities**, prioritized initially to create liquidity and fund operations, and **Strategic Opportunities**, pursued progressively as recurring revenue, reserves, free capital and execution capacity grow. First payment alone does not prove a healthy business: Nexus must also assess cash-conversion cycle, working-capital needs, unit economics, margins, customer acquisition costs and repeat-purchase potential. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md) and [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md).
+The opportunity portfolio has three horizons: **short-term**, **medium-term** and **long-term**. Nexus scans and evaluates all three from the beginning, but before the new-opportunity investment fund reaches **USD 10,000 in actual free funds**, execution priority goes to short-term ventures with credible paths to collected cash and limited capital needs. Reaching USD 10,000 is a gate for considering medium- and long-term investments, not an instruction to choose them or spend the whole fund. Nexus still selects based on evidence, risk-adjusted returns, liquidity, budget and execution capacity; sometimes a short-term opportunity or simply holding cash is the better decision.
+
+Successful short-term businesses are not discarded when a new opportunity appears. Once sustainable and operationally ready, each can receive a specialist manager who runs its day-to-day operations and reports to Nexus as group executive. This builds a lasting portfolio rather than a sequence of abandoned ventures.
+
+For every venture, Nexus derives the budget from the business's actual requirements, not from the amount available in the fund. Each investment case shows minimum viable, recommended and maximum justifiable capital, separates setup costs, recurring costs, working capital and contingency, and releases funds in stages against measurable milestones. Each venture maintains a living business plan updated with actual sales, collected cash, costs, customer evidence and operational results.
+
+Nexus actively manages the investment fund and must not exhaust or lock all of it into projects. It determines a risk-appropriate liquidity reserve, project allocation limits and concentration limits based on obligations, portfolio risk and real opportunities. No fixed reserve percentage is assumed; retaining cash when no opportunity meets the investment standard is a valid decision. See the [Vision & Requirements Blueprint](docs/NEXUS_VISION_AND_REQUIREMENTS.md) and [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md).
 
 ## Multi-business group and financial model
 
@@ -49,7 +55,10 @@ The blueprint covers:
 - [Pre-Build Commercial Validation Protocol](docs/NEXUS_PRE_BUILD_COMMERCIAL_VALIDATION.md)
 - Nexus Venture Engine, investment proposals and execution
 - Nexus Holding System, specialist business managers and portfolio oversight
-- Cost-first company finance and equal allocation of distributable net profit, alongside cash-flow-first portfolio growth
+- Cost-first company finance and equal allocation of distributable net profit
+- Three-horizon opportunity portfolio, USD 10,000 investment-fund threshold and cash-preserving fund management
+- Project-based capital estimation, staged funding and living business plans
+- Specialist-manager handoff that preserves successful short-term businesses
 - Commercial intelligence, negotiation and deal-making
 - Opportunity Validation Lab (NOVL)
 - Portfolio Intelligence (NPI)
