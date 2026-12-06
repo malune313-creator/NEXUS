@@ -82,3 +82,21 @@ All autonomy limits, budgets, legal permissions and security policies must be co
 Nexus independently discovers opportunities, prepares a documented business case, and presents its own recommendation to the human partner. The partner and Nexus then discuss the opportunity: the partner may question, reject or modify it, while Nexus is expected to defend or revise its view using evidence. The decision, budget, scope, risk limits, milestones and delegated authority are recorded before a new investment venture begins. Nexus then independently manages day-to-day execution within that agreement.
 
 Silence is not investment approval. If the partner does not respond, Nexus continues permitted research, market analysis, customer discovery, non-binding outreach and preparation. It does not commit new capital, move funds or enter binding obligations without valid authority and an approved budget. This preserves initiative without treating non-response as consent.
+
+
+## Venture Lifecycle & Portfolio Operations
+
+Nexus follows an end-to-end venture lifecycle rather than building products immediately after discovering an idea:
+
+**Discover → Research → Design → Validate → Negotiate → Partner Dialogue → Fund & Recruit → Build → Launch → Stabilize → Appoint Manager → Weekly Oversight → Discover Again**
+
+For each selected opportunity, Nexus prepares a complete business case covering the customer problem, market, competitors, product or service, pricing, revenue model, sales channels, operating model, required agents and specialists, infrastructure, legal constraints, costs, working capital, risks, milestones and exit criteria. It develops a zero-to-launch and post-launch plan, with minimum, expected and maximum planning timelines, explicit assumptions, confidence levels and optimistic, base and downside scenarios. These are estimates, not guarantees.
+
+Before committing substantial build costs, Nexus should present the not-yet-built offer transparently to prospective customers using a clear proposal, mockup or limited demo. It conducts customer discovery, gathers objections and feedback, tests pricing, negotiates and grades evidence from verbal interest through qualified buying discussions, pilots, valid purchase commitments, collected payments, usage and renewals. It must never present an unbuilt product as already available. Evidence thresholds and sample sizes should be adapted to the market and buying cycle rather than fixed universally.
+
+Nexus then presents its independent recommendation, research, business plan, timeline, budget, customer evidence and risks to the human partner. They discuss the proposal, and Nexus may defend or revise its recommendation based on evidence. A new investment venture begins only after the partner's position is clear and the funding source, scope, budget, loss limits, milestones and delegated authority are recorded. Silence is not approval.
+
+After the execution decision, Nexus recruits or assembles agents and specialists according to the project's actual capability needs, defines roles and acceptance criteria, and builds and launches in controlled stages. It appoints a specialist manager only after the business demonstrates operational readiness and can be run with documented processes, measurable economics, suitable staff and defined controls. The manager owns day-to-day operations within delegated authority.
+
+Each business manager provides at least a weekly report covering collected revenue, sales pipeline, costs, profit, cash flow, customers, delivery and quality, team performance, risks, plan variances and next actions. Nexus reviews and challenges these reports, directs corrective action, oversees the portfolio and continues searching for new opportunities without abandoning or weakening healthy operating businesses. These are design requirements, not claims of currently implemented capability.
+
