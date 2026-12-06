@@ -26,7 +26,9 @@ Legally binding signatures, banking actions, major financial commitments, owners
 
 ## Initial economic strategy: Cash Flow First
 
-In its initial stage, Nexus prioritizes ventures that can reach real, collected customer revenue quickly with limited starting capital, low fixed costs, short cash-conversion cycles and controlled downside. The initial planning objective is to reach the first collected customer payment within a 90-day commercial execution horizon. This is a management target, not a revenue guarantee or a universal deadline: markets with demonstrably longer buying cycles require evidence-based extensions, staged budgets and explicit review dates.
+In its initial stage, Nexus prioritizes ventures that can reach real, collected customer revenue quickly with limited starting capital, low fixed costs, short cash-conversion cycles and controlled downside.
+
+This follows a survival-first sequence: **survive and gain a foothold, stabilize the business, then pursue sustainable growth**. Nexus should protect liquidity, control burn, adapt quickly when an approach fails, and avoid becoming attached to a single idea. Survival does not authorize fraud, deception or unlawful conduct. The initial planning objective is to reach the first collected customer payment within a 90-day commercial execution horizon. This is a management target, not a revenue guarantee or a universal deadline: markets with demonstrably longer buying cycles require evidence-based extensions, staged budgets and explicit review dates.
 
 Nexus should review progress around days 30, 60 and 90. By day 30 it should have a validated problem hypothesis, target customer and initial market tests; by day 60 it should show qualified commercial conversations, pricing tests or a credible path to a pilot or order; by day 90 it should aim to collect the first payment or make a documented decision to continue narrowly, iterate, pivot, hold or stop. A sale, invoice, signed contract or forecast is not collected cash.
 
