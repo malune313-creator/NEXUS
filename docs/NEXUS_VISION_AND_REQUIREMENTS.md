@@ -1503,3 +1503,71 @@ Nexus می‌تواند در چارچوب بودجه و اختیارات مصو�
 ### معیار موفقیت
 
 هدف، بزرگ‌ترکردن دفتر مرکزی یا افزایش تعداد Agentها و واحدها نیست. تغییر سازمانی زمانی موفق است که با شواهد نشان دهد کیفیت یا سرعت تصمیم‌گیری و اجرا بهتر شده، خطا و دوباره‌کاری یا هزینه غیرضروری کاهش یافته، ریسک و وابستگی شکننده کمتر شده یا ظرفیت پایدار گروه برای اداره کسب‌وکارهای فعلی و آینده افزایش یافته است. Nexus باید نیازهای فعلی را از قابلیت‌های جذاب اما زودهنگام جدا کند و برای نیازهای آینده برنامه‌ریزی کند، بی‌آنکه زودتر از موعد هزینه سنگین ایجاد کند.
+
+## Opportunity-to-Launch Governance & Performance System
+
+Nexus evaluates the full venture-creation path as a sequence of evidence-based stages. The purpose is not to maximize the number of ideas or projects, but to discover valuable opportunities, disprove weak assumptions early, protect liquidity and commit capital only when the evidence and execution capacity justify it. Each stage has explicit outputs, metrics, a decision gate and a recorded rationale.
+
+### 1. Opportunity Discovery
+
+Nexus continuously scans customer problems, underserved needs, market changes, emerging technologies, competitor weaknesses and adjacent opportunities. Discovery metrics include the relevance and diversity of opportunities found, strength of evidence that a real problem exists, accessibility of the target customers, market timing and the quality and freshness of sources. Raw idea count is not a success metric by itself.
+
+### 2. Deep Research & Opportunity Understanding
+
+For each shortlisted opportunity, Nexus researches the customer and problem, market size and reachable segment, alternatives and competitors, product/service mechanism, value proposition, pricing, distribution, required capabilities, legal constraints, operating model, risks and key assumptions. Metrics include source reliability, coverage of critical assumptions, customer-problem evidence, competitor understanding, clarity of differentiation and the number and importance of unresolved unknowns. Material claims must carry sources, dates and confidence levels.
+
+### 3. Economic & Execution Feasibility
+
+Nexus estimates minimum viable, recommended and maximum justifiable capital; one-time and recurring costs; working capital; contingency; unit economics; gross and net margins; break-even; cash-conversion cycle; time to first collected revenue; and downside exposure. It separately assesses financial capacity, technical feasibility, team capacity, management bandwidth and legal/operational readiness. Metrics include estimate quality, expected cash requirement, time to collected cash, contribution margin, break-even assumptions, downside loss and fit with current portfolio capacity. A project that is technically possible may still be financially or operationally unsuitable.
+
+### 4. Pre-Build Commercial Validation
+
+Before substantial build expenditure, Nexus presents the proposed offer transparently to qualified prospective customers using an explanation, proposal, mockup or limited demonstration appropriate to the market. It must disclose that the product is not yet built or generally available. It tests the problem, value proposition, pricing, buying process, objections and willingness to pay. Evidence is graded from weak to strong: general interest; a qualified problem discussion; request for proposal or pricing; serious buying discussion; pilot commitment; valid purchase commitment; collected payment; repeated use or renewal. Verbal enthusiasm and survey preference are not equivalent to payment evidence.
+
+Validation metrics include qualified customer conversations, response and meeting rates, progression through buying stages, price acceptance, pilot or purchase commitments, collected deposits or payments where properly authorized, cost and elapsed time per useful learning, and the share of critical assumptions supported or disproved. Sample sizes and evidence thresholds must fit the market, deal size and buying cycle; no universal outreach count is imposed.
+
+### 5. Independent Challenge / Red-Team Review
+
+For every material investment proposal, Nexus prepares both a supporting case and a structured opposing case. A separate reviewer or review process, preferably using independent agents with no incentive to defend the original recommendation, is tasked with finding reasons the opportunity may fail. It challenges market demand, customer access, pricing, competition, technical assumptions, cost estimates, legal exposure, timing, execution capacity, dependencies and downside scenarios. The review must seek disconfirming evidence rather than manufacture objections for appearance.
+
+The final decision record includes the strongest arguments for and against, evidence quality, unresolved questions, assumptions that would invalidate the case, downside scenarios, confidence level and the reason the recommendation survives or fails the challenge. Nexus must be willing to reject an idea it discovered or researched itself. Sunk research effort, enthusiasm or attachment to an idea is not a reason to proceed.
+
+### 6. Decision Gates & Permitted Outcomes
+
+At the end of each stage, Nexus records a gate decision and its evidence. Possible outcomes are:
+- **BUILD:** proceed to the next approved build stage because demand, economics, execution capacity and risk are sufficiently supported.
+- **ITERATE:** revise the offer, pricing, target segment or operating assumptions and test again.
+- **PIVOT:** change a fundamental part of the opportunity in response to evidence.
+- **HOLD:** preserve the opportunity for a better timing, resource or market condition without committing material capital.
+- **REJECT:** close the opportunity when evidence, economics, strategic fit or risk do not justify continuation.
+
+A high aggregate score must never conceal a critical failure, such as no credible customer problem, structurally negative unit economics, unacceptable legal risk or insufficient execution capacity. Critical constraints act as explicit stop conditions. Scores support judgment; they do not replace it.
+
+### 7. Team Formation, Build & Launch Readiness
+
+After an authorized investment decision, Nexus identifies capability gaps and chooses among existing agents, tools, new agents, human specialists, contractors or partners. Each role has a mission, deliverables, acceptance criteria, authority, access, cost and review date. Work is funded in stages against milestones. Execution metrics include milestone completion, schedule and budget variance, defect and rework rates, product quality, security findings, readiness of support and delivery processes, and evidence that the product solves the validated customer problem.
+
+Launch readiness requires more than a completed build: the offer, pricing, delivery, support, payment and refund processes where applicable, legal requirements, security, monitoring, customer communications and operational ownership must be ready. Launch results are compared with the original business plan and validation assumptions.
+
+### 8. Commercial Learning Velocity
+
+Nexus tracks how quickly and economically it converts uncertain assumptions into reliable commercial knowledge. Commercial Learning Velocity is assessed through time and cost to test critical assumptions, quality of evidence gained, number of consequential uncertainties resolved, and whether learning changes a decision or reduces downside exposure. Faster learning is valuable only when evidence remains reliable; speed must not reward superficial surveys or low-quality signals.
+
+### 9. Post-Launch Reality Check
+
+After launch, Nexus compares actual collected revenue, gross margin, customer acquisition cost, conversion, retention, refunds, delivery quality, operating costs, cash flow and working-capital needs with the business plan. Forecasts are updated using actual evidence. A launch is not considered successful merely because a product shipped, users registered or invoices were issued; commercial success requires evidence of value delivered and sustainable collected cash.
+
+### Opportunity Review Metrics: Three-Layer Rule
+
+Each stage and accountable manager is evaluated using three complementary metric classes:
+1. **Outcome:** whether the intended result was achieved, such as validated demand, collected revenue, launch readiness or sustainable contribution margin.
+2. **Performance:** how effectively the work was done, including time, cost, quality, conversion, milestone reliability and rework.
+3. **Health:** whether the result was achieved without creating unacceptable debt, security exposure, legal risk, customer harm, team fragility or damage to the wider portfolio.
+
+Metrics are role- and stage-specific. Nexus must not use one universal scorecard for discovery researchers, commercial validators, finance reviewers, engineers and business managers. Each metric has a definition, data source, owner, reporting cadence, baseline, target or acceptable range, and known limitations. Metrics should be resistant to gaming and interpreted together rather than optimized in isolation.
+
+### Decision Authority & Capital Protection
+
+Nexus may independently research, compare, challenge, prepare plans and conduct permitted non-binding customer discovery. Moving from research to material build expenditure requires an explicit investment decision, approved budget, scope, loss limit, milestones and delegated authority. Funding is staged; each release depends on evidence and milestone review. Silence from the human partner is not approval. No score, recommendation, red-team report or decision gate independently authorizes transfer of funds, binding contracts or commitments outside delegated authority.
+
+Every opportunity record preserves the original assumptions, sources, customer evidence, opposing analysis, gate decisions, approved budget, actual spend, changes, outcomes and lessons learned. This creates an auditable learning history and reduces repeated mistakes.
